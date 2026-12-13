@@ -22,7 +22,7 @@ const plain = (t: string): Line => [[t]];
 const err = (t: string): Line => [[t, 'err']];
 const done = (cmd: string, args: string[], lines: Line[], ok = true, wait = 0): RunResult => ({ cmd, args, chunks: [{ lines, wait }], ok });
 
-export const COMMANDS = ['ip', 'ping', 'nslookup', 'dig', 'host', 'traceroute', 'tracepath', 'hostname', 'whoami', 'cat', 'clear', 'help', 'history', 'man', 'ifconfig', 'ipconfig', 'sudo', 'exit', 'echo', 'uname'];
+export const COMMANDS = ['ip', 'ping', 'nslookup', 'dig', 'host', 'traceroute', 'tracepath', 'ethtool', 'hostname', 'whoami', 'cat', 'clear', 'help', 'history', 'man', 'ifconfig', 'ipconfig', 'sudo', 'exit', 'echo', 'uname'];
 
 const HELP: [string, string][] = [
   ['ip a', 'direcciones IP y estado de cada interfaz'],
@@ -34,6 +34,7 @@ const HELP: [string, string][] = [
   ['traceroute <destino>', 'por qué routers pasa el camino'],
   ['nslookup <nombre>', 'pregunta al DNS qué IP tiene un nombre'],
   ['dig <nombre> [tipo]', 'lo mismo con más detalle (A, MX, NS, CNAME…)'],
+  ['ethtool eth0', 'velocidad, dúplex y si hay enlace en el cable'],
   ['cat /etc/resolv.conf', 'qué servidor DNS usa el equipo'],
   ['hostname -I', 'las IP de este equipo'],
   ['clear', 'limpia la pantalla (o Ctrl+L)'],
@@ -249,6 +250,35 @@ function traceroute(net: SimNet, args: string[], cmd: string): RunResult {
   return { cmd, args, chunks, ok: !!last && last.ip === lk.ip };
 }
 
+function ethtool(net: SimNet, args: string[], sudo = false): RunResult {
+  if (args[0] === '-s') {
+    if (!sudo) return done('ethtool', args, [err('Cannot set new settings: Operation not permitted'), L(['Cambiar la tarjeta necesita permisos: empieza con ', 'mute'], ['sudo', 'key'])], false);
+    return done('ethtool', args, [L(['(simulador) Ajustes aplicados. Compruébalo con ', 'mute'], ['ethtool ' + (args[1] ?? 'eth0'), 'key'])]);
+  }
+  if (args[0] === '-S') return done('ethtool', args, [plain(`NIC statistics:`), plain('     rx_packets: 184223'), plain('     tx_packets: 120418'), L('     rx_crc_errors: ', ['0', 'ok']), L('     tx_late_collisions: ', ['0', 'ok'])]);
+  const dev = args.find((x) => !x.startsWith('-'));
+  if (!dev) return done('ethtool', args, [plain('Uso: ethtool <interfaz>   (por ejemplo: ethtool eth0)')], false);
+  const i = ifaces(net).find((x) => x.name === dev);
+  if (!i) return done('ethtool', args, [err(`netlink error: no device matches name (offset 24)`), err('netlink error: No such device')], false);
+  if (i.kind === 'loopback') return done('ethtool', args, [plain('Settings for lo:'), plain('\tLink detected: yes')]);
+  const link = i.up && i.carrier;
+  const fast = (i.maxSpeed ?? 1000) >= 1000;
+  const lines: Line[] = [
+    plain(`Settings for ${dev}:`),
+    plain('\tSupported ports: [ TP ]'),
+    plain('\tSupported link modes:   10baseT/Half 10baseT/Full'),
+    plain('\t                        100baseT/Half 100baseT/Full'),
+    plain('\t                        1000baseT/Full'),
+    plain(`\tAdvertised auto-negotiation: ${i.autoneg ? 'Yes' : 'No'}`),
+    L('\tSpeed: ', link ? [`${i.speed}Mb/s`, i.speed! < 1000 && fast ? 'warn' : 'hl'] : ['Unknown!', 'err']),
+    L('\tDuplex: ', link ? [i.duplex!, i.duplex === 'Half' ? 'warn' : 'hl'] : ['Unknown! (255)', 'err']),
+    plain('\tPort: Twisted Pair'),
+    L('\tAuto-negotiation: ', [i.autoneg ? 'on' : 'off', i.autoneg ? '' : 'warn']),
+    L('\tLink detected: ', [link ? 'yes' : 'no', link ? 'ok' : 'err']),
+  ];
+  return done('ethtool', args, lines, link, 150);
+}
+
 function cat(net: SimNet, args: string[]): RunResult {
   const f = args[0];
   if (f === '/etc/resolv.conf') return done('cat', args, [L(['# Generado por NetworkManager', 'mute']), ...(net.s.search ? [plain(`search ${net.s.search}`)] : []), ...net.s.dns.map((d) => L('nameserver ', [d, 'hl']))]);
@@ -323,6 +353,8 @@ export function exec(lineIn: string, net: SimNet, history: string[] = []): RunRe
     case 'traceroute':
     case 'tracepath':
       return traceroute(net, args, cmd);
+    case 'ethtool':
+      return ethtool(net, args, sudo);
     case 'cat':
       return cat(net, args);
     case 'hostname':

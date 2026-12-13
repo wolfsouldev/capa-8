@@ -108,3 +108,17 @@ describe('DNS', () => {
     expect(text(run('cat /etc/resolv.conf'))).toContain('nameserver 192.168.10.1');
   });
 });
+
+describe('ethtool', () => {
+  it('velocidad, dúplex y enlace', () => {
+    const t = text(run('ethtool eth0'));
+    expect(t).toContain('Speed: 1000Mb/s');
+    expect(t).toContain('Duplex: Full');
+    expect(t).toContain('Link detected: yes');
+  });
+  it('sin cable', () => {
+    const t = text(run('ethtool eth0', { iface: { ...demoSpec().iface, carrier: false } }));
+    expect(t).toContain('Speed: Unknown!');
+    expect(t).toContain('Link detected: no');
+  });
+});
