@@ -26,6 +26,29 @@ const DG: Record<string, () => string> = {
       ([[7, 'Aplicación'], [6, 'Presentación'], [5, 'Sesión'], [4, 'Transporte'], [3, 'Red'], [2, 'Enlace'], [1, 'Física']] as [number, string][]).map(([n, t], i) => bar(40, 32 + i * 42, 180, 36, LC[n], `${n} ${t}`, undefined, n === 2)).join('') +
       bar(350, 32, 180, 120, C7, 'Aplicación', 'HTTP, DNS, SSH…') + bar(350, 158, 180, 36, C4, 'Transporte', undefined) + bar(350, 200, 180, 36, C3, 'Internet', undefined) + bar(350, 242, 180, 78, C2, 'Acceso a la red', 'Ethernet, Wi-Fi', true) +
       [[50, 92], [176, 176], [218, 218], [260, 281]].map(([a, b]) => G.w([[224, (a as number)], [346, (b as number)]], LINE, { sw: 1.5, d: '4 4' })).join('')),
+  encap: () => {
+    const row = (y: number, parts: [string, number, string, boolean?][], lab: string) => {
+      let x = 640 - parts.reduce((a, p) => a + p[1] + 4, 0) - 20;
+      return G.t(20, y + 20, lab, { a: 'start', f: FONT.d, s: 13, w: 700, c: INK }) + parts.map(([t, w, c, d]) => { const s = blk(x, w, y, c, t, d); x += w + 4; return s; }).join('');
+    };
+    return G.svg(280, 'Cada capa añade su cabecera',
+      row(20, [['datos', 140, C7]], 'Aplicación: datos') +
+      row(70, [['TCP', 70, C4], ['datos', 140, C7]], 'Transporte: segmento') +
+      row(120, [['IP', 70, C3], ['TCP', 70, C4], ['datos', 140, C7]], 'Red: paquete') +
+      row(170, [['ETH', 80, C2, true], ['IP', 70, C3], ['TCP', 70, C4], ['datos', 140, C7], ['FCS', 44, C2, true]], 'Enlace: trama') +
+      G.t(20, 248, 'Física: bits', { a: 'start', f: FONT.d, s: 13, w: 700, c: INK }) + G.t(160, 248, '0100010100000000000000011100001110100110…', { a: 'start', f: FONT.m, s: 12.5, c: C1 }) +
+      G.hand(540, 272, 'al subir, cada capa quita la suya', ACC_D));
+  },
+  pdu: () =>
+    G.svg(220, 'Nombre de la unidad de datos en cada capa',
+      ([[7, 'datos', 'lo que crea la aplicación'], [4, 'segmento', 'TCP (en UDP: datagrama)'], [3, 'paquete', 'lleva las IP'], [2, 'trama', 'lleva las MAC y la FCS'], [1, 'bits', 'señal en el medio']] as [number, string, string][]).map(([n, t, d], i) =>
+        `<rect x="${20 + i * 122}" y="40" width="112" height="112" rx="12" fill="${SHEET}" stroke="${LC[n]}" stroke-width="3"/>` + `<rect x="${20 + i * 122}" y="40" width="112" height="30" rx="12" fill="${LC[n]}"/>` +
+        G.t(76 + i * 122, 61, `capa ${n}`, { f: FONT.m, s: 12, w: 700, c: n === 2 ? INK : '#fff' }) + G.t(76 + i * 122, 103, t, { f: FONT.d, s: 17, w: 800, c: INK }) + G.t(76 + i * 122, 128, d.split(' ').length > 3 ? [d.split(' ').slice(0, 3).join(' '), d.split(' ').slice(3).join(' ')] : d, { s: 11, c: MUTE })).join('') +
+      G.hand(320, 195, 'PDU: el nombre del paquete según la capa', ACC_D)),
+  protocolos: () =>
+    G.svg(250, 'Protocolos de cada capa',
+      ([[7, 'HTTP, HTTPS, DNS, DHCP, SSH, SMTP'], [4, 'TCP, UDP'], [3, 'IPv4, IPv6, ICMP'], [2, 'Ethernet, Wi-Fi (802.11), ARP, 802.1Q'], [1, 'UTP, fibra, radio']] as [number, string][]).map(([n, t], i) =>
+        bar(20, 14 + i * 46, 150, 40, LC[n], ['Aplicación', 'Transporte', 'Red', 'Enlace', 'Física'][i], undefined, n === 2) + G.t(186, 39 + i * 46, t, { a: 'start', f: FONT.m, s: 13, c: INK })).join('')),
 };
 
 export const CONCEPTS: ConceptSet = {
@@ -60,6 +83,35 @@ export const CONCEPTS: ConceptSet = {
       <p>En la práctica se mezclan: se usan los <b>números de OSI</b> (capa 2, capa 3, capa 7) para hablar de las capas de <b>TCP/IP</b>. Muchos libros usan un modelo híbrido de 5 capas: física, enlace, red, transporte y aplicación. Es el que verás en el laboratorio.</p>`,
       k: ['TCP/IP: aplicación, transporte, Internet y acceso a la red.', 'Es el que usan los equipos de verdad.', 'Los números se toman de OSI.'],
       rel: ['osi', 'encap'], les: 1, dg: DG.tcpip,
+    },
+    {
+      id: 'protocolos', sec: 1, t: 'Protocolos de cada capa', s: 'HTTP y DNS arriba, TCP y UDP en transporte, IP en red, Ethernet en enlace y el cable abajo.',
+      cap: 'Cada capa tiene sus protocolos. Saber dónde vive cada uno te dice qué puede fallar.',
+      b: `<p>Un <b>protocolo</b> es un acuerdo sobre cómo hablar en una capa concreta. Los más comunes:</p>
+      <ul><li><b>Aplicación</b>: HTTP y HTTPS (web), DNS (nombres), DHCP (dar IP), SSH, SMTP e IMAP (correo).</li><li><b>Transporte</b>: TCP (fiable, con conexión) y UDP (rápido, sin conexión).</li><li><b>Red</b>: IPv4, IPv6 e ICMP (el de <code>ping</code>).</li><li><b>Enlace</b>: Ethernet, Wi-Fi, ARP y 802.1Q (las VLAN).</li><li><b>Física</b>: no son protocolos sino medios y señales: UTP, fibra, radio.</li></ul>
+      <p>Detalle curioso: <b>ICMP</b> viaja dentro de IP pero no lleva TCP ni UDP. Por eso un <code>ping</code> no tiene puerto.</p>`,
+      k: ['HTTP y DNS: aplicación. TCP y UDP: transporte.', 'IP e ICMP: red. Ethernet y ARP: enlace.', 'ping usa ICMP: no tiene puerto.'],
+      err: 'Decir «el puerto del ping». ICMP no usa puertos; por eso un firewall que solo abre puertos TCP puede dejar pasar el ping o bloquearlo aparte.',
+      rel: ['osi', 'direcciones'], les: 3, dg: DG.protocolos,
+    },
+    {
+      id: 'encap', sec: 2, t: 'Encapsulación', s: 'Al bajar, cada capa envuelve lo que recibe con su cabecera. Al subir, cada capa quita la suya.',
+      cap: 'Datos, segmento, paquete y trama: cada capa añade su cabecera delante.',
+      b: `<p>Cuando tu navegador pide una página, los datos <b>bajan</b> por las capas de tu PC. Cada capa añade su propia <b>cabecera</b> (información de control) delante de lo que recibe:</p>
+      <ol><li>Aplicación: crea los datos (<code>GET / HTTP/1.1</code>).</li><li>Transporte: añade la cabecera TCP con los puertos.</li><li>Red: añade la cabecera IP con las direcciones IP.</li><li>Enlace: añade la cabecera Ethernet con las MAC, y una cola (FCS) al final para detectar errores.</li><li>Física: lo convierte todo en bits.</li></ol>
+      <p>En el otro extremo pasa lo contrario, la <b>desencapsulación</b>: cada capa lee su cabecera, la quita y entrega el resto a la de arriba.</p>
+      <p>Es como meter una carta en un sobre, el sobre en una saca y la saca en un camión.</p>`,
+      k: ['Bajar: cada capa añade su cabecera.', 'Subir: cada capa quita la suya.', 'La FCS va al final de la trama.'],
+      rel: ['pdu', 'router', 'porque'], les: 0, dg: DG.encap,
+    },
+    {
+      id: 'pdu', sec: 2, t: 'PDU: datos, segmento, paquete, trama, bits', s: 'Lo mismo se llama distinto según la capa en la que estés mirando.',
+      cap: 'Cada capa tiene su nombre para la unidad de datos.',
+      b: `<p>La <b>PDU</b> (unidad de datos del protocolo) es «lo que viaja» visto desde una capa. Cambia de nombre:</p>
+      <ul><li><b>Aplicación</b>: datos o mensaje.</li><li><b>Transporte</b>: segmento (TCP) o datagrama (UDP).</li><li><b>Red</b>: paquete.</li><li><b>Enlace</b>: trama.</li><li><b>Física</b>: bits.</li></ul>
+      <p>Usar bien estos nombres ayuda a entenderse: si alguien dice «el switch descarta la <b>trama</b>», sabes que habla de capa 2; si dice «el router descarta el <b>paquete</b>», de capa 3.</p>`,
+      k: ['Datos, segmento, paquete, trama, bits.', 'El nombre te dice de qué capa se habla.', 'UDP: datagrama.'],
+      rel: ['encap'], les: 2, dg: DG.pdu,
     },
   ],
 };
