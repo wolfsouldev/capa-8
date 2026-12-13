@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import HomeContinue from '../components/HomeContinue.svelte';
 import { MODULES, LEVELS, MODES, modulesOfLevel } from '../data/curriculum';
+import { CONCEPTS as VC } from '../modules/vlan/concepts';
 import { CONCEPTS as RC } from '../modules/red/concepts';
 const ready = MODULES.filter((m) => m.ready);
 const L = [
@@ -13,7 +14,7 @@ const L = [
   { n: 1, t: 'Física', c: 'var(--l1)' },
 ];
 const figA = RC.items.find((c) => c.id === 'topologias') ?? RC.items[0];
-const figB = RC.items.find((c) => c.id === 'dispositivos') ?? RC.items[1];
+const figB = VC.items[0];
 ---
 <Base>
   <section class="hero wrap">
@@ -95,8 +96,8 @@ const figB = RC.items.find((c) => c.id === 'dispositivos') ?? RC.items[1];
   <section class="wrap peek rev">
     <div class="txt">
       <h2>…y luego lo rompes en el laboratorio.</h2>
-      <p>Conectas equipos con cables, mandas mensajes y ves cada paso animado: por dónde viaja el paquete, qué hace el switch y qué pasa cuando un cable se suelta.</p>
-      <a class="btn acc" href="/m/que-es-una-red/aprender/">Probar el laboratorio</a>
+      <p>Conectas equipos, mandas tramas y ves cada paso animado: qué aprende el switch, por dónde sale el broadcast o por qué una VLAN no llega. Con casos reales: el switch, el firewall y el servidor Proxmox de un campus.</p>
+      <a class="btn acc" href="/m/vlan-8021q/aprender/">Probar el laboratorio de VLAN</a>
     </div>
     <figure class="sheet fig"><Fragment set:html={figB.dg()} /><figcaption class="hand">{figB.cap}</figcaption></figure>
   </section>
