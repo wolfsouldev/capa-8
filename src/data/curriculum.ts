@@ -68,7 +68,7 @@ export const MODULES: ModuleMeta[] = [
     summary: 'Cobre, fibra y radio: cómo se convierten los bits en señales y cómo elegir el medio de cada enlace.',
     goals: ['Bits como voltaje, luz y radio', 'Cable UTP, categorías y el límite de 100 m', 'Crimpar un RJ45 con T568B y probarlo', 'Fibra monomodo y multimodo, SFP', 'Wi-Fi 2,4 y 5 GHz, PoE', 'Velocidad, dúplex y autonegociación con ethtool'],
     prereqs: ['que-es-una-red'], tags: ['utp', 'fibra', 'sfp', 'rj45', 't568b', 'wifi', 'poe', 'duplex', 'ethtool', 'emi'] }),
-  M({ id: 'modelo-por-capas', n: 3, title: 'El modelo por capas', level: 'basico', block: 'fundamentos', layer: 7, min: 60,
+  M({ id: 'modelo-por-capas', n: 3, title: 'El modelo por capas', level: 'basico', block: 'fundamentos', layer: 7, min: 60, ready: true,
     summary: 'OSI y TCP/IP: por qué cada problema de red vive en una capa y cómo encontrarlo con el terminal.',
     goals: ['Las 7 capas de OSI y las 4 de TCP/IP', 'Encapsulación y PDU: datos, segmento, paquete, trama, bits', 'Qué mira cada aparato: switch, router, hub', 'Las MAC cambian en cada salto, las IP no', 'Diagnosticar de abajo arriba con ip, ping, nc, nslookup y curl'],
     prereqs: ['que-es-una-red'], tags: ['osi', 'tcp/ip', 'encapsulacion', 'pdu', 'diagnostico', 'capa 8', 'ip link', 'nslookup', 'curl'] }),
