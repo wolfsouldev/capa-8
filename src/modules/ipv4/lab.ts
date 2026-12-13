@@ -1,7 +1,7 @@
 // Módulo 5 · IPv4 y máscaras: lecciones, retos y escenarios.
 import type { Lesson, Challenge, Preset } from '../types';
 import { IP, iev, blank, scene, host, sceneOf, WAN, type IpS } from '../../labs/ip/store.svelte';
-import { sameNet, isIp, hostIpProblem, problems, pingSim } from '../../engine/ipv4';
+import { sameNet, isIp, hostIpProblem, problems, pingSim, kindOf } from '../../engine/ipv4';
 
 const S = (o: Partial<IpS> = {}): IpS => ({ ...blank(), ...o });
 const calcAt = (ip: string, prefix: number, o: Partial<IpS> = {}) => S({ calc: { ip, prefix }, ...o });
@@ -167,6 +167,66 @@ export const LESSONS: Lesson[] = [
       { q: 'Dos equipos están en la misma red si…', opts: ['Su primer número coincide', 'Al aplicar la máscara sale la misma dirección de red', 'Están en el mismo switch'], a: 1, why: 'Estar en el mismo switch no basta: lo que decide es la cuenta con la máscara.' },
     ],
     outro: 'PC-C está enchufado al mismo switch, pero con una IP de otra red. Vamos a arreglarlo.',
+  },
+  {
+    id: 'i5', title: 'Arregla la IP', th: 'warn', view: 'lab', setup: () => cuatro('ip'),
+    intro: `<p>PC-C está en el aula, pero alguien le puso a mano una IP de otra red. El cable está bien: lo que falla es la <b>configuración</b>.</p><p>Dale una IP libre de la red del aula, <code>192.168.10.0/24</code>. Recuerda: ni la <code>.0</code> ni la <code>.255</code>, y ninguna que ya tenga otro.</p>`,
+    points: [['warn', 'Una IP de otra red no se ve con las demás.'], ['check', 'Válidas: de .1 a .254 en un /24.'], ['broken', 'No repitas la IP de otro equipo.']],
+    steps: [
+      { t: 'Pulsa <b>PC-C</b> en el mapa para abrir su ficha.', ok: () => iev.has('sel-pc-c'), where: 'lab', focus: '[data-host="pc-c"]' },
+      { t: 'Ponle una IP libre de <code>192.168.10.0/24</code> (por ejemplo <code>192.168.10.40</code>) y pulsa <b>Guardar</b>.', ok: () => iev.has('save-pc-c') && okIn('pc-c', '192.168.10.0', 24), where: 'lab', focus: '[data-f="ip"],[data-save]' },
+      { t: 'Compruébalo: ping de <b>PC-A</b> a <b>PC-C</b>.', ok: () => iev.has('reply-pc-c'), where: 'lab', focus: '#ipsend' },
+    ],
+    quiz: [
+      { q: '¿Cuál de estas puedes ponerle a un PC de <code>192.168.10.0/24</code>?', opts: ['192.168.10.0', '192.168.10.255', '192.168.10.254'], a: 2, why: 'La .0 es la dirección de red y la .255 el broadcast. La .254 es la última válida.' },
+    ],
+    outro: 'Cambiar la IP fue fácil. Ahora un fallo más traicionero: la IP está bien, pero la máscara no.',
+  },
+  {
+    id: 'i6', title: 'La máscara equivocada', th: 'mask', view: 'lab', setup: mascara,
+    intro: `<p>PC-B tiene una IP de la red del aula, pero alguien le puso <code>/25</code> en lugar de <code>/24</code>. Con /25, PC-B cree que su red va solo de .128 a .255.</p><p>Lo curioso: el ping <b>llega</b> a PC-B. Lo que no vuelve es la respuesta. Mira la comparación que hace cada uno.</p>`,
+    points: [['mask', 'Cada equipo decide con su propia máscara.'], ['warn', 'Si no coinciden, la ida funciona y la vuelta no.'], ['check', 'El color del mapa lo delata.']],
+    steps: [
+      { t: 'Haz ping de <b>PC-A</b> a <b>PC-B</b> y lee las dos comparaciones: la de ida y la de vuelta.', ok: () => iev.has('ping-pc-a-no-reply'), where: 'lab', focus: '#ipsend' },
+      { t: 'Abre la ficha de <b>PC-B</b>, pon el prefijo en <b>/24</b> y pulsa <b>Guardar</b>.', ok: () => iev.has('save-pc-b') && H('pc-b')?.prefix === 24, where: 'lab', focus: '[data-host="pc-b"],[data-f="prefix"],[data-save]' },
+      { t: 'Repite el ping de PC-A a PC-B.', ok: () => iev.has('reply-pc-b'), where: 'lab', focus: '#ipsend' },
+    ],
+    quiz: [
+      { q: 'PC-B tiene <code>192.168.10.200/25</code>. ¿En qué red cree que está?', opts: ['192.168.10.0', '192.168.10.128', '192.168.10.200'], a: 1, why: '/25 parte el último octeto en dos bloques de 128: de 0 a 127 y de 128 a 255. El 200 cae en el segundo.' },
+      { q: 'Con una máscara mal puesta, lo típico es que…', opts: ['No funcione nada', 'Unos equipos se vean y otros no, o que solo vaya en un sentido', 'El cable se apague'], a: 1, why: 'Cada equipo hace su cuenta con su máscara. Si no coinciden, el resultado depende de con quién hables.' },
+    ],
+    outro: 'Ya has arreglado IP y máscara desde la ficha. Antes de ir al terminal: no todas las IP son iguales.',
+  },
+  {
+    id: 'i7', title: 'Privadas y especiales', th: 'learn', view: 'bits', setup: () => calcAt('192.168.10.23', 24, { drill: { k: 'cls', items: CLS1 } }),
+    intro: `<p>Las <b>IP privadas</b> se pueden repetir en millones de redes porque no salen a Internet tal cual: el router las traduce (NAT). Son tres rangos: <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code> y <code>192.168.0.0/16</code>.</p><p>Hay otras especiales: <code>127.0.0.1</code> es el propio equipo y <code>169.254.x.x</code> aparece cuando el DHCP no contesta.</p>`,
+    points: [['learn', '10, 172.16 a 172.31 y 192.168: privadas.'], ['warn', '169.254: el DHCP no contestó.'], ['check', '127.0.0.1: el propio equipo.']],
+    steps: [
+      { t: 'Escribe <code>169.254.10.20/16</code> en <b>IP y prefijo</b> y pulsa <b>Cargar</b>. Mira qué tipo marca arriba.', ok: () => iev.has('typed') && kindOf(IP.S.calc.ip) === 'apipa', where: 'bits', focus: '#bcidr' },
+      { t: 'Baja hasta <b>¿Qué tipo de dirección es?</b> y marca la columna de cada dirección.', ok: () => CLS1.every((i) => IP.S.ans[i]), where: 'bits', focus: '[data-cls]' },
+      { t: 'Pulsa <b>Comprobar</b> y corrige hasta que estén todas bien.', ok: () => iev.has('cls-ok'), where: 'bits', focus: '[data-check-cls]' },
+    ],
+    quiz: [
+      { q: '¿Cuál es privada?', opts: ['172.32.0.10', '172.20.0.10', '192.169.0.10'], a: 1, why: 'El rango privado 172.16.0.0/12 va de 172.16 a 172.31.' },
+      { q: 'Tu PC tiene <code>169.254.37.12</code>. ¿Qué pasa?', opts: ['Está perfecto', 'Pidió IP por DHCP y nadie le contestó', 'Tiene IP pública'], a: 1, why: 'Es una dirección de enlace local (APIPA) que el equipo se pone solo. Revisa el cable, la VLAN o el servidor DHCP.' },
+    ],
+    outro: 'Último paso: hacer todo esto desde el terminal de Linux, como en un servidor sin escritorio.',
+  },
+  {
+    id: 'i8', title: 'La IP en Linux', th: 'build', view: 'term', setup: consola,
+    intro: `<p>PC-Lab tiene una <code>169.254.x.x</code>: el DHCP no contestó. Vas a ponerle una IP fija desde el terminal, como se hace en un servidor sin escritorio.</p><p>Ver la configuración no necesita permisos. Cambiarla sí: hay que empezar con <code>sudo</code>.</p>`,
+    points: [['build', 'ip a: ver. sudo ip addr: cambiar.'], ['check', 'Siempre con el prefijo: /24.'], ['learn', 'ipcalc te hace las cuentas.']],
+    steps: [
+      { t: 'Mira la configuración actual: <code>ip a</code>.', ok: () => iev.has('ip-a'), where: 'term', focus: '.sug button' },
+      { t: 'Quita la IP de emergencia: <code>sudo ip addr del 169.254.37.12/16 dev eth0</code>.', ok: () => iev.has('ip-del'), where: 'term' },
+      { t: 'Pon la buena: <code>sudo ip addr add 192.168.10.40/24 dev eth0</code>.', ok: () => H('pc-lab')?.ip === '192.168.10.40' && H('pc-lab')?.prefix === 24, where: 'term' },
+      { t: 'Calcula tu red con <code>ipcalc 192.168.10.40/24</code>.', ok: () => iev.has('ipcalc'), where: 'term' },
+      { t: 'Comprueba que ves a PC-B: <code>ping -c 2 192.168.10.50</code>.', ok: () => iev.has('ping-ok'), where: 'term' },
+    ],
+    quiz: [
+      { q: '¿Qué pasa si escribes <code>sudo ip addr add 192.168.10.40 dev eth0</code>, sin el /24?', opts: ['Linux pone /24 solo', 'Linux pone /32: una red de un único equipo, sin vecinos', 'Da error'], a: 1, why: 'Sin prefijo, ip pone /32. El equipo no ve a nadie en su red: hay que indicar siempre el prefijo.' },
+    ],
+    outro: 'Has visto la IP en bits, la máscara, cuándo dos equipos se ven y cómo configurarla. Los retos te esperan.',
   },
 ];
 
