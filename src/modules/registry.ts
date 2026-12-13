@@ -6,6 +6,9 @@ import { LESSONS as redL, CHALLENGES as redCh } from './red/lab';
 import { CONCEPTS as meC } from './medios/concepts';
 import { QUIZ as meQ } from './medios/quiz';
 import { LESSONS as meL, CHALLENGES as meCh } from './medios/lab';
+import { CONCEPTS as kaC } from './capas/concepts';
+import { QUIZ as kaQ } from './capas/quiz';
+import { LESSONS as kaL, CHALLENGES as kaCh } from './capas/lab';
 
 export interface ModuleContent {
   concepts: ConceptSet;
@@ -18,6 +21,7 @@ const pick = (a: { id: string; title: string; lvl?: string }[]) => a.map(({ id, 
 export const CONTENT: Record<string, ModuleContent> = {
   'que-es-una-red': { concepts: redC, quiz: redQ, lessons: pick(redL), challenges: pick(redCh) },
   'medios-y-cables': { concepts: meC, quiz: meQ, lessons: pick(meL), challenges: pick(meCh) },
+  'modelo-por-capas': { concepts: kaC, quiz: kaQ, lessons: pick(kaL), challenges: pick(kaCh) },
 };
 
 export const totalsOf = (id: string) => {
