@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { stages, frame, rows, ADDR } from '../src/engine/layers';
+import { stages, frame, rows, want, trayFor, puzzleOk, ADDR } from '../src/engine/layers';
 
 const val = (h: { fields: [string, string][] }, k: string) => h.fields.find((f) => f[0] === k)?.[1];
 
@@ -41,5 +41,16 @@ describe('encapsulación', () => {
     expect(s.flatMap((x) => x.hdrs.map((h) => h.id))).not.toContain('tcp');
     expect(s[s.length - 1]).toMatchObject({ dev: 'srv', n: 3 });
     expect(s[0].hdrs.map((h) => h.id)).toEqual(['icmp']);
+  });
+});
+
+describe('puzzle', () => {
+  it('orden correcto y señuelos', () => {
+    expect(puzzleOk('web', want('web'))).toBe(true);
+    expect(puzzleOk('web', ['ip', 'eth', 'tcp', 'http', 'fcs'])).toBe(false);
+    const t = trayFor('ping', true);
+    expect(t).toContain('tcp');
+    expect(t.length).toBeGreaterThan(4);
+    expect([...trayFor('web')].sort()).toEqual([...want('web')].sort());
   });
 });

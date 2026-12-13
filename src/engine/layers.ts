@@ -125,3 +125,27 @@ export function stages(msg: Msg, model: Model): Stage[] {
   if (msg !== 'ping') st('srv', 7, srv, msg === 'web' ? 'El servidor web lee <code>GET /</code> y prepara la página. <b>Desencapsulación completa.</b>' : 'El servidor DNS busca el nombre y prepara la respuesta. <b>Desencapsulación completa.</b>');
   return out;
 }
+
+// ---------- puzzle de la trama ----------
+export const PIECES: Record<HdrId, { name: string; layer: Layer }> = {
+  eth: { name: 'Cabecera Ethernet', layer: 2 },
+  ip: { name: 'Cabecera IP', layer: 3 },
+  tcp: { name: 'Cabecera TCP', layer: 4 },
+  udp: { name: 'Cabecera UDP', layer: 4 },
+  icmp: { name: 'Mensaje ICMP', layer: 3 },
+  http: { name: 'Datos HTTP', layer: 7 },
+  dns: { name: 'Datos DNS', layer: 7 },
+  fcs: { name: 'Cola FCS', layer: 2 },
+};
+export const want = (msg: Msg): HdrId[] => frame(msg, 'lan').map((h) => h.id);
+export function trayFor(msg: Msg, decoys = false): HdrId[] {
+  const w = want(msg);
+  const extra: HdrId[] = decoys ? (['tcp', 'udp', 'http', 'dns'] as HdrId[]).filter((x) => !w.includes(x)) : [];
+  const all = [...w, ...extra];
+  // orden mezclado pero fijo
+  return all.map((x, i) => [x, (i * 7 + 3) % all.length] as const).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+}
+export const puzzleOk = (msg: Msg, slots: (HdrId | null)[]) => {
+  const w = want(msg);
+  return slots.length === w.length && slots.every((s, i) => s === w[i]);
+};
