@@ -1,5 +1,6 @@
 // Intérprete de órdenes Linux simulado. Devuelve la salida en trozos con retardos para animarla.
 import { SimNet, isIp, netOf, bcastOf, jitter, type Iface } from './net';
+import { info, bitsOf, wildIp, prefixOf, kindOf, classOf, CLASS_PREFIX } from '../ipv4';
 
 export type Seg = [string, string?];
 export type Line = Seg[];
@@ -22,7 +23,7 @@ const plain = (t: string): Line => [[t]];
 const err = (t: string): Line => [[t, 'err']];
 const done = (cmd: string, args: string[], lines: Line[], ok = true, wait = 0): RunResult => ({ cmd, args, chunks: [{ lines, wait }], ok });
 
-export const COMMANDS = ['ip', 'ping', 'nslookup', 'dig', 'host', 'traceroute', 'tracepath', 'ethtool', 'curl', 'nc', 'ss', 'hostname', 'whoami', 'cat', 'clear', 'help', 'history', 'man', 'ifconfig', 'ipconfig', 'sudo', 'exit', 'echo', 'uname'];
+export const COMMANDS = ['ip', 'ipcalc', 'ping', 'nslookup', 'dig', 'host', 'traceroute', 'tracepath', 'ethtool', 'curl', 'nc', 'ss', 'hostname', 'whoami', 'cat', 'clear', 'help', 'history', 'man', 'ifconfig', 'ipconfig', 'sudo', 'exit', 'echo', 'uname'];
 
 const HELP: [string, string][] = [
   ['ip a', 'direcciones IP y estado de cada interfaz'],
@@ -30,6 +31,7 @@ const HELP: [string, string][] = [
   ['ip link', 'solo el enlace: si la interfaz está UP y si hay cable'],
   ['ip route', 'tabla de rutas y puerta de enlace'],
   ['ip neigh', 'caché ARP: IP y MAC de los vecinos'],
+  ['ipcalc <ip>/<prefijo>', 'red, broadcast y rango de hosts de una dirección'],
   ['ping -c 4 <destino>', '¿responde ese equipo? (ICMP)'],
   ['traceroute <destino>', 'por qué routers pasa el camino'],
   ['nslookup <nombre>', 'pregunta al DNS qué IP tiene un nombre'],
@@ -356,6 +358,51 @@ function cat(net: SimNet, args: string[]): RunResult {
   return done('cat', args, [err(`cat: ${f ?? ''}: No such file or directory`)], false);
 }
 
+/** ipcalc al estilo del de Debian: red, máscara, comodín, rango y broadcast, con los bits */
+function ipcalc(args: string[]): RunResult {
+  const a = args.filter((x) => !x.startsWith('-'));
+  if (!a.length) return done('ipcalc', args, [plain('Usage: ipcalc [options] <ADDRESS>[[/]<NETMASK>] [NETMASK]'), L(['Ejemplo: ', 'mute'], ['ipcalc 192.168.10.23/24', 'key'])], false);
+  const [addr, m1] = a[0].split('/');
+  const mtxt = m1 ?? a[1];
+  if (!isIp(addr)) return done('ipcalc', args, [err(`INVALID ADDRESS: ${addr}`)], false);
+  let p: number | null;
+  if (mtxt === undefined) {
+    const c = classOf(addr);
+    p = c === 'A' || c === 'B' || c === 'C' ? CLASS_PREFIX[c] : 24;
+  } else p = /^\d{1,2}$/.test(mtxt) ? +mtxt : prefixOf(mtxt);
+  if (p == null || p > 32) return done('ipcalc', args, [err(`INVALID MASK1:   ${mtxt}`)], false);
+  const I = info(addr, p);
+  const bits = (ip: string): Seg[] => {
+    const b = bitsOf(ip);
+    let n = '';
+    let h = '';
+    b.forEach((v, i) => {
+      const sep = i > 0 && i % 8 === 0 ? '.' : '';
+      if (i < p!) n += sep + v;
+      else h += (i === p ? (sep ? sep + ' ' : ' ') : sep) + v;
+    });
+    if (p === 0) h = h.replace(/^ /, '');
+    return [[n, 'key'], [h, 'val']];
+  };
+  const nob = args.includes('-b') || args.includes('--nobinary');
+  const row = (lab: string, val: string, ip: string | null, cls = 'hl'): Line => [[lab.padEnd(11, ' '), 'mute'], [nob ? val : val.padEnd(21, ' '), cls], ...(ip && !nob ? bits(ip) : [])];
+  const k = kindOf(addr);
+  const c = classOf(addr);
+  const tag = k === 'privada' ? 'Private Internet' : k === 'loopback' ? 'Loopback' : k === 'apipa' ? 'Link-local' : k === 'multicast' ? 'Multicast' : '';
+  const lines: Line[] = [
+    row('Address:', addr, addr),
+    row('Netmask:', `${I.mask} = ${p}`, I.mask),
+    row('Wildcard:', wildIp(p), wildIp(p)),
+    L(['=>', 'mute']),
+    row('Network:', `${I.net}/${p}`, I.net),
+  ];
+  if (p <= 30) lines.push(row('HostMin:', I.first, I.first), row('HostMax:', I.last, I.last), row('Broadcast:', I.bcast, I.bcast));
+  else if (p === 31) lines.push(row('HostMin:', I.first, I.first), row('HostMax:', I.last, I.last), L(['PtP Network', 'mute']));
+  else lines.push(L(['Hostroute', 'mute']));
+  lines.push(L(['Hosts/Net: ', 'mute'], [String(I.usable).padEnd(21, ' '), 'ok'], ['Class ' + c + (tag ? ', ' + tag : ''), 'mute']));
+  return done('ipcalc', args, lines);
+}
+
 function ipCmd(net: SimNet, args: string[]): RunResult {
   const a = [...args];
   let brief = false;
@@ -402,6 +449,8 @@ export function exec(lineIn: string, net: SimNet, history: string[] = []): RunRe
       return { cmd, args, chunks: [], ok: true, clear: true };
     case 'history':
       return done(cmd, args, history.map((h, k) => plain(`${String(k + 1).padStart(5, ' ')}  ${h}`)));
+    case 'ipcalc':
+      return ipcalc(args);
     case 'ip': {
       if (sudo && args[0] === 'link' && args[1] === 'set') {
         const [, , d, st] = args;

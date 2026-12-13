@@ -1,8 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { info, prefixOf, parseCidr, kindOf, catOf, hostIpProblem, pingSim, problems, allTalk, bitsOf, fromBits, binIp, samePair, type IpScene, type IpHost } from '../src/engine/ipv4';
+import { exec } from '../src/engine/term/shell';
+import { SimNet, demoSpec } from '../src/engine/term/net';
 
 const H = (id: string, ip: string, prefix = 24, gw = '', kind: IpHost['kind'] = 'pc'): IpHost => ({ id, name: id.toUpperCase(), kind, ip, prefix, gw });
 const sc = (hosts: IpHost[], internet = true): IpScene => ({ hosts, internet, wan: [{ ip: '203.0.113.10', name: 'web.example.com' }] });
+const text = (r: ReturnType<typeof exec>) => r.chunks.flatMap((c) => c.lines.map((l) => l.map((s) => s[0]).join(''))).join('\n');
 
 describe('bits y máscaras', () => {
   it('convierte entre decimal y binario', () => {
@@ -91,5 +94,21 @@ describe('ping en la red del aula', () => {
     const s = sc([H('a', '192.168.10.23'), H('x', '192.168.10.0')]);
     expect(pingSim(s, 'a', '192.168.10.255').res).toBe('bcast');
     expect(pingSim(s, 'x', '192.168.10.23').res).toBe('bad-ip');
+  });
+});
+
+describe('terminal: ipcalc e ip addr', () => {
+  it('ipcalc como el de Debian', () => {
+    const t = text(exec('ipcalc 192.168.10.23/26', new SimNet(demoSpec())));
+    expect(t).toContain('Network:   192.168.10.0/26');
+    expect(t).toContain('11000000.10101000.00001010.00 010111');
+    expect(t).toContain('Broadcast: 192.168.10.63');
+    expect(t).toContain('Hosts/Net: 62');
+    expect(t).toContain('Class C, Private Internet');
+    expect(text(exec('ipcalc 10.1.2.3', new SimNet(demoSpec())))).toContain('255.0.0.0 = 8');
+    expect(text(exec('ipcalc 192.168.1.5 255.255.255.128', new SimNet(demoSpec())))).toContain('= 25');
+  });
+  it('ping al broadcast', () => {
+    expect(text(exec('ping 192.168.10.255', new SimNet(demoSpec())))).toContain('Do you want to ping broadcast');
   });
 });
