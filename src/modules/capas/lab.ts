@@ -1,6 +1,6 @@
 // Módulo 3 · El modelo por capas: lecciones, retos y escenarios.
 import type { Lesson, Challenge, Preset } from '../types';
-import { LY, lev, blank, puzzle, classify, type LayersS } from '../../labs/layers/store.svelte';
+import { LY, lev, blank, puzzle, classify, ALL_ITEMS, type LayersS } from '../../labs/layers/store.svelte';
 import { UI } from '../../labs/shell/ui.svelte';
 import type { Fault, Msg } from '../../engine/layers';
 
@@ -128,6 +128,48 @@ export const LESSONS: Lesson[] = [
 ];
 
 export const CHALLENGES: Challenge[] = [
+  {
+    id: 'kc1', lvl: 'BÁSICO', title: 'La trama del ping', th: 'mac', view: 'build', setup: () => S({ pz: puzzle('ping', true) }),
+    brief: `<p>Arma la trama que sale de tu PC al hacer un <b>ping</b>. Hay piezas de sobra en la bandeja: no todas hacen falta.</p>`,
+    hints: ['Un ping no usa ni TCP ni UDP.', 'Son cuatro piezas: Ethernet, IP, ICMP y la FCS.'],
+    checks: [['La trama del ping está bien armada', () => lev.has('pz-ok-ping')]],
+  },
+  {
+    id: 'kc2', lvl: 'INTERMEDIO', title: 'Todo en su capa', th: 'learn', view: 'build', setup: () => S({ ...classify([...ALL_ITEMS]) }),
+    brief: `<p>Quince elementos: protocolos, direcciones, aparatos y medios. Pon cada uno en su capa y compruébalo.</p>`,
+    hints: ['Los puertos son de transporte.', 'ICMP va dentro de IP: capa 3.', 'Una trama es la PDU de la capa 2.'],
+    checks: [['Los 15 elementos están en su capa', () => lev.has('cls-ok')]],
+  },
+  {
+    id: 'kc3', lvl: 'INTERMEDIO', title: 'Después de la mudanza', th: 'switch', view: 'diag', setup: () => fault('vlan', WHO.vlan),
+    brief: `<p>Movieron el switch del aula y un PC se ha quedado sin red. El cable está puesto. Encuentra la capa de la avería.</p>`,
+    hints: ['Mira primero ip link: ¿hay señal?', 'Si hay señal pero no llegas ni al gateway, mira ip neigh: ¿conoces su MAC?', 'Un ARP que falla con el cable bien suele ser una VLAN equivocada en el switch.'],
+    checks: [
+      ['Avería encontrada', () => lev.has('diag-ok')],
+      ['Probaste la capa 1 antes de decidir', () => lev.has('ip-link') || lev.has('ethtool')],
+      ['Comprobado con curl después del arreglo', () => lev.has('curl-ok')],
+    ],
+  },
+  {
+    id: 'kc4', lvl: 'INTERMEDIO', title: 'El alumno curioso', th: 'warn', view: 'diag', setup: () => fault('ip', WHO.ip),
+    brief: `<p>Alguien tocó la configuración de red del PC. Diagnostica sin fallar la capa.</p>`,
+    hints: ['ip a: ¿la IP está en la red 192.168.10.0/24?', 'Si la IP es de otra red, no hay ruta al gateway: «Network is unreachable».'],
+    checks: [
+      ['Avería encontrada', () => lev.has('diag-ok')],
+      ['Sin fallar ninguna vez', () => lev.has('diag-ok') && LY.S.guesses.length === 0],
+      ['Miraste la configuración IP', () => lev.has('ip-addr') || lev.has('ip-route')],
+    ],
+  },
+  {
+    id: 'kc5', lvl: 'AVANZADO', title: 'Se queda cargando', th: 'fw', view: 'diag', setup: () => fault('port', WHO.port),
+    brief: `<p>El ping a la intranet funciona, pero el navegador se queda cargando hasta que da error. Encuentra la capa exacta y demuéstralo con la orden que corresponde.</p>`,
+    hints: ['Si el ping funciona, las capas 1, 2 y 3 están bien.', 'Prueba el puerto con nc -zv intranet 80.', 'Un puerto que no contesta (timed out) suele ser un firewall.'],
+    checks: [
+      ['Avería encontrada sin fallar', () => lev.has('diag-ok') && LY.S.guesses.length === 0],
+      ['Probaste el puerto con nc', () => lev.has('cmd-nc')],
+      ['Comprobado con curl después del arreglo', () => lev.has('curl-ok')],
+    ],
+  },
 ];
 
 const RANDOM: Exclude<Fault, 'none'>[] = ['cable', 'vlan', 'ip', 'port', 'dns', 'http'];
