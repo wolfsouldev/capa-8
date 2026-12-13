@@ -1,6 +1,6 @@
 // Módulo 5 · IPv4 y máscaras: fichas de concepto con diagramas.
 import type { ConceptSet } from '../types';
-import { G, INK, MUTE, SOFT, FONT, ACC_D, LAYER, SHEET, LINE } from '../../kit/diagram';
+import { G, INK, MUTE, SOFT, FONT, BAD, ACC_D, LAYER, SHEET, LINE } from '../../kit/diagram';
 import { bin8 } from '../../engine/ipv4';
 
 const NET = LAYER[3],
@@ -75,6 +75,27 @@ const DG: Record<string, () => string> = {
       byteRow(190, 128, 64, (i) => (i < 2 ? 'n' : 'h'), 30, true) +
       G.t(530, 62, '1 AND 1 = 1', { a: 'start', f: FONT.m, s: 12.5, c: SOFT }) + G.t(530, 82, '1 AND 0 = 0', { a: 'start', f: FONT.m, s: 12.5, c: SOFT }) + G.t(530, 102, '0 AND x = 0', { a: 'start', f: FONT.m, s: 12.5, c: SOFT }) +
       G.hand(320, 205, ['la parte de red pasa tal cual;', 'la de host se queda a 0'], ACC_D)),
+  redBcast: () =>
+    G.svg(200, 'En 192.168.10.0/24 la primera es la red, la última el broadcast y el resto para equipos',
+      `<rect x="40" y="60" width="560" height="40" rx="8" fill="${HOST_T}" stroke="${HOST}" stroke-width="1.5"/>` +
+      `<rect x="40" y="60" width="60" height="40" rx="8" fill="${NET}"/><rect x="540" y="60" width="60" height="40" rx="8" fill="${BAD}"/>` +
+      G.t(70, 85, '.0', { f: FONT.m, s: 14, w: 700, c: '#fff' }) + G.t(570, 85, '.255', { f: FONT.m, s: 14, w: 700, c: '#fff' }) +
+      G.t(320, 85, '.1 a .254: equipos', { f: FONT.m, s: 14, w: 700, c: INK }) +
+      G.t(70, 125, ['red', 'host a 0'], { s: 12.5, c: SOFT }) + G.t(570, 125, ['broadcast', 'host a 1'], { s: 12.5, c: SOFT }) +
+      G.t(320, 40, '192.168.10.0/24', { f: FONT.m, s: 15, w: 700, c: INK }) +
+      G.hand(320, 185, 'ni la primera ni la última se ponen a un equipo', ACC_D)),
+  hosts: () => {
+    const R: [number, number][] = [[24, 254], [25, 126], [26, 62], [27, 30], [28, 14], [30, 2]];
+    return G.svg(250, 'Equipos que caben según el prefijo',
+      R.map(([p, n], i) => G.t(60, 40 + i * 34, '/' + p, { a: 'end', f: FONT.m, s: 15, w: 700, c: INK }) + `<rect x="72" y="${24 + i * 34}" width="${Math.max(6, (n / 254) * 420)}" height="22" rx="5" fill="${NET}"/>` + G.t(80 + Math.max(6, (n / 254) * 420), 40 + i * 34, `${n} = 2${'⁰¹²³⁴⁵⁶⁷⁸'[32 - p]} − 2`, { a: 'start', f: FONT.m, s: 13, c: SOFT })).join('') +
+      G.hand(470, 160, ['cada bit más de red', 'parte el bloque a la mitad'], ACC_D));
+  },
+  misma: () =>
+    G.svg(270, 'Cada equipo compara su red con la del destino usando su máscara',
+      G.dev(100, 60, 'pc', 'PC-A', '192.168.10.23/24', NET) + G.dev(320, 60, 'pc', 'PC-B', '192.168.10.50', NET) + G.dev(540, 60, 'pc', 'PC-C', '192.168.1.40', BAD) +
+      G.t(320, 126, ['192.168.10.0', '= 192.168.10.0'], { f: FONT.m, s: 12.5, w: 700, c: NET }) + G.ok(320, 166, 10) + G.t(320, 198, 'misma red: directo', { s: 12.5, c: SOFT }) +
+      G.t(540, 126, ['192.168.10.0', '≠ 192.168.1.0'], { f: FONT.m, s: 12.5, w: 700, c: BAD }) + G.bad(540, 166, 10) + G.t(540, 198, 'otra red: al gateway', { s: 12.5, c: SOFT }) +
+      G.hand(110, 140, ['PC-A hace la', 'cuenta con su /24'], ACC_D)),
 };
 
 export const CONCEPTS: ConceptSet = {
@@ -155,6 +176,37 @@ export const CONCEPTS: ConceptSet = {
       <p>Truco: con prefijos múltiplos de 8 (/8, /16, /24) no hace falta binario: copias los octetos de red y pones a 0 los demás. Con /26, /27… solo hay que hacer la cuenta en el octeto donde cae el corte.</p>`,
       k: ['Red = IP AND máscara.', 'Parte de red: igual. Parte de host: a 0.', 'Solo hay que calcular el octeto del corte.'],
       rel: ['mascara', 'red-broadcast', 'misma-red'], les: 1, dg: DG.and,
+    },
+    {
+      id: 'red-broadcast', sec: 2, t: 'Dirección de red y broadcast', s: 'En cada red, la primera dirección es la de la red y la última la de broadcast. Ninguna se pone a un equipo.',
+      cap: 'En 192.168.10.0/24 quedan para equipos de la .1 a la .254.',
+      b: `<p>Dentro del bloque de una red hay dos direcciones reservadas:</p>
+      <ul><li>La <b>dirección de red</b>: todos los bits de host a <b>0</b>. Es el nombre de la red, por ejemplo <code>192.168.10.0/24</code>. Aparece en las tablas de rutas.</li>
+      <li>La de <b>broadcast</b>: todos los bits de host a <b>1</b>, por ejemplo <code>192.168.10.255</code>. Un paquete a esa dirección lo reciben <b>todos</b> los equipos de la red.</li></ul>
+      <p>El resto, de la primera a la penúltima, son para equipos. Normalmente el router se queda con la primera (<code>.1</code>) o la última (<code>.254</code>), por costumbre.</p>`,
+      k: ['Red: host a 0.', 'Broadcast: host a 1.', 'Equipos: todas las de en medio.'],
+      err: 'Configurar un equipo con la .0 o la .255 de un /24. Linux lo deja hacer, pero el equipo no funcionará bien.',
+      rel: ['hosts', 'and'], les: 2, dg: DG.redBcast,
+    },
+    {
+      id: 'hosts', sec: 2, t: '¿Cuántos equipos caben?', s: 'Con h bits de host caben 2 elevado a h direcciones; menos la de red y la de broadcast, quedan 2^h − 2 equipos.',
+      cap: 'Cada bit que pasa de host a red parte el bloque por la mitad.',
+      b: `<p>Si la máscara deja <b>h bits de host</b>, el bloque tiene 2<sup>h</sup> direcciones. Quitando la de red y la de broadcast:</p>
+      <p><b>equipos = 2<sup>h</sup> − 2</b></p>
+      <ul><li>/24: h = 8, 256 − 2 = <b>254</b>.</li><li>/26: h = 6, 64 − 2 = <b>62</b>.</li><li>/30: h = 2, 4 − 2 = <b>2</b>, justo para unir dos routers.</li></ul>
+      <p>El tamaño del bloque también te dice dónde empiezan las redes: con /26 los bloques son de 64, así que las redes empiezan en .0, .64, .128 y .192. Esto es la base de las <b>subredes</b> (módulo 11).</p>`,
+      k: ['Equipos = 2^h − 2.', '/24: 254. /26: 62. /30: 2.', 'Bloques de 2^h: ahí empieza cada red.'],
+      rel: ['red-broadcast', 'prefijo'], les: 2, dg: DG.hosts,
+    },
+    {
+      id: 'misma-red', sec: 2, t: '¿Están en la misma red?', s: 'Un equipo aplica su máscara a su IP y a la del destino. Si sale la misma red, entrega directo; si no, al gateway.',
+      cap: 'PC-A llega directo a PC-B. Para llegar a PC-C necesita un router.',
+      b: `<p>Es la decisión más importante de la capa 3, y cada equipo la toma <b>antes de enviar cada paquete</b>:</p>
+      <ol><li>Calcula su red: su IP AND su máscara.</li><li>Calcula la red del destino con <b>su misma máscara</b>.</li><li>Si coinciden, el destino está en su red: lo entrega directamente (averigua su MAC con ARP, módulo 6).</li><li>Si no, se lo manda a su <b>gateway</b>, el router de su red (módulo 7). Si no tiene gateway: «Network is unreachable».</li></ol>
+      <p>Ojo: estar enchufados al mismo switch <b>no basta</b>. Si las IP son de redes distintas, los equipos no se hablan directamente aunque el cable sea el mismo.</p>`,
+      k: ['Compara las dos redes con tu máscara.', 'Iguales: directo. Distintas: gateway.', 'Mismo switch no significa misma red.'],
+      net: 'Si conectas tu portátil con IP fija de casa (192.168.1.x) a la red del aula (192.168.10.x), verás el enlace activo pero no llegarás a nadie.',
+      rel: ['and', 'mascara', 'errores'], les: 3, dg: DG.misma,
     },
   ],
 };
