@@ -1,6 +1,6 @@
 // Módulo 4 · Ethernet, MAC y switch — fichas. Cuatro vienen de Aprende VLAN (lan, mac, bcast, mactab).
 import type { ConceptSet, Concept } from '../types';
-import { G, INK, MUTE, FONT, OK, ACC, ACC_D, ACC_T, ACC_S, LAYER, GREY } from '../../kit/diagram';
+import { G, INK, MUTE, FONT, OK, ACC, ACC_D, ACC_T, ACC_S, LAYER, GREY, WARN } from '../../kit/diagram';
 import { CX, DG as VDG } from '../vlan/legacy-concepts';
 
 const legacy = (id: string, sec: number, les: number | undefined, extra: Partial<Concept> = {}): Concept => {
@@ -47,6 +47,16 @@ const DG = {
       `<rect x="350" y="86" width="270" height="96" rx="10" fill="#fffdf8" stroke="${ACC_S}"/>` + G.t(364, 108, 'A LOS 300 s', { a: 'start', f: FONT.m, s: 10, c: ACC_D, w: 600, ls: '.1em' }) +
       G.t(364, 134, '…:0A   puerto 1', { a: 'start', f: FONT.m, s: 12, c: INK }) + `<path d="M364 156h140" stroke="${LAYER[8]}" stroke-width="2"/>` + G.t(364, 160, '…:0B   puerto 2', { a: 'start', f: FONT.m, s: 12, c: '#b9b2a2' }) +
       G.hand(500, 210, 'la próxima vez, inunda', ACC_D)),
+  dominios: () => {
+    const pan = (ox: number, title: string, hub: boolean) =>
+      G.panel(ox, 8, 300, 220) + G.title(ox + 150, 32, title) +
+      (hub ? `<ellipse cx="${ox + 150}" cy="120" rx="130" ry="62" fill="${WARN}" opacity=".12" stroke="${WARN}" stroke-dasharray="5 4"/>`
+        : [0, 1, 2, 3].map((i) => `<ellipse cx="${ox + 45 + i * 70}" cy="${i % 2 ? 150 : 90}" rx="30" ry="24" fill="${OK}" opacity=".12" stroke="${OK}" stroke-dasharray="4 3"/>`).join('')) +
+      `<rect x="${ox + 115}" y="110" width="70" height="22" rx="${hub ? 11 : 5}" fill="${hub ? '#4d5464' : '#262c38'}"/>` +
+      [0, 1, 2, 3].map((i) => { const x = ox + 45 + i * 70, y = i % 2 ? 150 : 90; return G.w([[x, y], [ox + 150, 121]], ORA, { sw: 2.2 }) + G.mini(x, y, INK); }).join('') +
+      G.t(ox + 150, 206, hub ? 'un solo dominio de colisión' : 'un dominio de colisión por puerto', { s: 12, c: INK, w: 700 });
+    return G.svg(236, 'Dominios de colisión con hub y con switch', pan(10, 'HUB', true) + pan(330, 'SWITCH', false));
+  },
 };
 
 export const CONCEPTS: ConceptSet = {
@@ -78,6 +88,14 @@ export const CONCEPTS: ConceptSet = {
       k: ['Aging time típico: 300 s.', 'Cada trama del equipo renueva su entrada.', 'Tabla sin entrada → se inunda.'],
       err: 'Interpretar como avería que «al principio el switch manda tráfico a todos». Es normal: está aprendiendo.',
       rel: ['mactab', 'hubswitch'], les: 4, dg: DG.aging,
+    },
+    legacy('bcast', 2, 3, { rel: ['tipos-trama', 'dominios', 'mactab'] }),
+    {
+      id: 'dominios', sec: 2, t: 'Dominio de colisión y de broadcast', s: 'Un switch separa colisiones en cada puerto, pero todos siguen en el mismo dominio de broadcast.',
+      cap: 'Con hub todo es un dominio de colisión. Con switch, cada puerto es el suyo.',
+      b: `<p>Un <b>dominio de colisión</b> es el grupo de equipos que, si transmiten a la vez, se pisan la señal. Con un hub, todos los equipos conectados son un único dominio de colisión. Con un switch, <b>cada puerto</b> es un dominio separado, y en full-duplex las colisiones desaparecen.</p><p>Un <b>dominio de broadcast</b> es el grupo de equipos a los que llega un broadcast. El switch <b>no lo parte</b>: un broadcast llega a todos sus puertos y a los switches conectados. Para partirlo hace falta un <b>router</b> o crear <b>VLAN</b>.</p>`,
+      k: ['Switch: un dominio de colisión por puerto.', 'Switch: un solo dominio de broadcast.', 'Para partir el broadcast: VLAN o router.'],
+      rel: ['bcast', 'hubswitch'], les: 3, dg: DG.dominios,
     },
   ],
 };
