@@ -13,11 +13,12 @@ pnpm preview
 
 ## Dónde está cada cosa
 
-- `src/data/curriculum.ts`: los 29 módulos (nivel, bloque, capa, prerrequisitos). `ready: true` = tiene laboratorio. Por ahora solo el módulo 1.
+- `src/data/curriculum.ts`: los 29 módulos (nivel, bloque, capa, prerrequisitos). `ready: true` = tiene laboratorio. Por ahora los módulos 1 y 2.
 - `src/engine/net.ts`: motor L1/L2 (cables, hub, switch, tabla MAC, broadcast, bucles).
 - `src/labs/shell/`: `LabShell` genérico (guía, retos, escenarios, consola, carrusel).
-- `src/labs/net/`: escenario, ficha y consola del laboratorio de red.
+- `src/labs/net/` y `src/labs/media/`: escenario, ficha y consola de cada laboratorio.
 - `src/modules/<id>/`: `concepts.ts`, `lab.ts` (lecciones, retos y escenarios), `quiz.ts`, `Lab.svelte`.
+- `src/engine/media.ts`: medios (UTP, fibra, Wi-Fi), distancias, ruido, cableado T568A/B, autonegociación y dúplex.
 - `src/engine/term/`: terminal Linux simulado. `net.ts` es la red (`SimNet`, `demoSpec`) y `shell.ts` las órdenes (`ip`, `ping`, `nslookup`, `dig`, `traceroute`, `ethtool`, `curl`, `nc`, `ss`…).
 - `src/components/Terminal.svelte`: el terminal interactivo (historial, Tab, Ctrl+C, sugerencias).
 - `src/progress/store.svelte.ts`: XP, rangos, insignias, prerrequisitos, ubicación y exámenes.
@@ -29,7 +30,7 @@ pnpm preview
 3. Añade su `Lab` en `src/pages/m/[id]/[mode].astro`.
 4. Pon `ready: true` en `curriculum.ts`.
 
-Una lección o un reto puede abrir otra vista del laboratorio con `view: '<id>'`. Las condiciones de los pasos deben apoyarse en eventos ya ocurridos (`nev`, `lab.note`) y no en el estado de la interfaz en ese instante.
+Una lección o un reto puede abrir otra vista del laboratorio con `view: '<id>'`. Las condiciones de los pasos deben apoyarse en eventos ya ocurridos (`nev`/`mev`, `lab.note`) y no en el estado de la interfaz en ese instante.
 
 ## Estilo
 

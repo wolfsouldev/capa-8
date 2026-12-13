@@ -64,7 +64,7 @@ export const MODULES: ModuleMeta[] = [
     summary: 'Equipos, cables y un switch: lo mínimo para que dos ordenadores se hablen.',
     goals: ['Distinguir nodo, enlace y medio', 'Conectar equipos con un switch', 'Reconocer topologías y tipos de red (LAN, WAN, Internet)', 'Detectar un cable roto'],
     prereqs: [], tags: ['topologia', 'lan', 'wan', 'internet', 'cable', 'nodo'] }),
-  M({ id: 'medios-y-cables', n: 2, title: 'Medios y cables', level: 'basico', block: 'fundamentos', layer: 1, min: 60,
+  M({ id: 'medios-y-cables', n: 2, title: 'Medios y cables', level: 'basico', block: 'fundamentos', layer: 1, min: 60, ready: true,
     summary: 'Cobre, fibra y radio: cómo se convierten los bits en señales y cómo elegir el medio de cada enlace.',
     goals: ['Bits como voltaje, luz y radio', 'Cable UTP, categorías y el límite de 100 m', 'Crimpar un RJ45 con T568B y probarlo', 'Fibra monomodo y multimodo, SFP', 'Wi-Fi 2,4 y 5 GHz, PoE', 'Velocidad, dúplex y autonegociación con ethtool'],
     prereqs: ['que-es-una-red'], tags: ['utp', 'fibra', 'sfp', 'rj45', 't568b', 'wifi', 'poe', 'duplex', 'ethtool', 'emi'] }),
