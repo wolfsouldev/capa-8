@@ -32,6 +32,8 @@ const HELP: [string, string][] = [
   ['ip route', 'tabla de rutas y puerta de enlace'],
   ['ip neigh', 'caché ARP: IP y MAC de los vecinos'],
   ['ipcalc <ip>/<prefijo>', 'red, broadcast y rango de hosts de una dirección'],
+  ['sudo ip addr add <ip>/<p> dev eth0', 'pone una IP a la interfaz (del para quitarla)'],
+  ['sudo ip route add default via <ip>', 'pone el gateway'],
   ['ping -c 4 <destino>', '¿responde ese equipo? (ICMP)'],
   ['traceroute <destino>', 'por qué routers pasa el camino'],
   ['nslookup <nombre>', 'pregunta al DNS qué IP tiene un nombre'],
@@ -403,6 +405,60 @@ function ipcalc(args: string[]): RunResult {
   return done('ipcalc', args, lines);
 }
 
+/** sudo ip addr add|del|flush y sudo ip route add|del|replace default; null si no es una de esas */
+function ipChange(net: SimNet, args: string[], sudo: boolean): RunResult | null {
+  const a = args.filter((x) => !['-4', '-c', '-color'].includes(x));
+  const obj = a[0] ?? '';
+  const verb = a[1] ?? '';
+  const isAddr = ['a', 'addr', 'address'].includes(obj);
+  const isRoute = ['r', 'ro', 'route'].includes(obj);
+  if (!((isAddr && ['add', 'del', 'delete', 'flush', 'replace'].includes(verb)) || (isRoute && ['add', 'del', 'delete', 'replace'].includes(verb)))) return null;
+  if (!sudo) return done('ip', args, [err('RTNETLINK answers: Operation not permitted'), L(['Pista: cambiar la configuración necesita permisos. Empieza con ', 'mute'], ['sudo', 'key'])], false);
+  const dAt = a.indexOf('dev');
+  const dev = dAt >= 0 ? a[dAt + 1] : undefined;
+  if (isAddr) {
+    if (dev && dev !== net.i.name) return done('ip', args, [err(`Cannot find device "${dev}"`)], false);
+    if (verb === 'flush') {
+      if (!dev) return done('ip', args, [err('Flush requires arguments.')], false);
+      net.i.ip = undefined;
+      net.i.prefix = undefined;
+      return done('ip', args, []);
+    }
+    const spec = a[2];
+    if (!spec || spec === 'dev') return done('ip', args, [err('Uso: sudo ip addr add 192.168.10.40/24 dev eth0')], false);
+    if (!dev) return done('ip', args, [err('Not enough information: "dev" argument is required.')], false);
+    const [ipS, pS] = spec.split('/');
+    if (!isIp(ipS) || (pS !== undefined && !(/^\d{1,2}$/.test(pS) && +pS <= 32))) return done('ip', args, [err(`Error: any valid prefix is expected rather than "${spec}".`)], false);
+    const p = pS === undefined ? 32 : +pS;
+    if (verb === 'del' || verb === 'delete') {
+      if (net.i.ip !== ipS || (pS !== undefined && net.i.prefix !== p)) return done('ip', args, [err('RTNETLINK answers: Cannot assign requested address')], false);
+      net.i.ip = undefined;
+      net.i.prefix = undefined;
+      return done('ip', args, pS === undefined ? [plain('Warning: Executing wildcard deletion to stay compatible with old scripts.'), plain(`         Explicitly specify the prefix length (${ipS}/32) to avoid this warning.`)] : []);
+    }
+    if (verb === 'add' && net.i.ip === ipS) return done('ip', args, [err('RTNETLINK answers: File exists')], false);
+    if (verb === 'add' && net.i.ip) return done('ip', args, [L(['En el simulador cada interfaz tiene una sola IP. Quita antes la que tiene: ', 'mute'], [`sudo ip addr del ${net.i.ip}/${net.i.prefix} dev ${net.i.name}`, 'key'])], false);
+    net.i.ip = ipS;
+    net.i.prefix = p;
+    net.i.dhcp = false;
+    return done('ip', args, []);
+  }
+  const target = a[2];
+  if (target !== 'default' && target !== '0.0.0.0/0') return done('ip', args, [L(['En este simulador solo se puede cambiar la ruta por defecto: ', 'mute'], ['sudo ip route add default via <gateway>', 'key'])], false);
+  if (verb === 'del' || verb === 'delete') {
+    if (!net.s.gw) return done('ip', args, [err('RTNETLINK answers: No such process')], false);
+    net.s.gw = undefined;
+    return done('ip', args, []);
+  }
+  const vAt = a.indexOf('via');
+  const via = vAt >= 0 ? a[vAt + 1] : undefined;
+  if (!via || !isIp(via)) return done('ip', args, [err(`Error: inet address is expected rather than "${via ?? ''}".`)], false);
+  if (!net.i.ip || !net.local(via)) return done('ip', args, [err('Error: Nexthop has invalid gateway.')], false);
+  if (verb === 'add' && net.s.gw) return done('ip', args, [err('RTNETLINK answers: File exists')], false);
+  net.s.gw = via;
+  return done('ip', args, []);
+}
+
 function ipCmd(net: SimNet, args: string[]): RunResult {
   const a = [...args];
   let brief = false;
@@ -452,6 +508,8 @@ export function exec(lineIn: string, net: SimNet, history: string[] = []): RunRe
     case 'ipcalc':
       return ipcalc(args);
     case 'ip': {
+      const ch = ipChange(net, args, sudo);
+      if (ch) return ch;
       if (sudo && args[0] === 'link' && args[1] === 'set') {
         const [, , d, st] = args;
         if (d !== net.i.name || !['up', 'down'].includes(st)) return done('ip', args, [err('Uso en el simulador: sudo ip link set eth0 up|down')], false);

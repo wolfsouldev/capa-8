@@ -108,6 +108,24 @@ describe('terminal: ipcalc e ip addr', () => {
     expect(text(exec('ipcalc 10.1.2.3', new SimNet(demoSpec())))).toContain('255.0.0.0 = 8');
     expect(text(exec('ipcalc 192.168.1.5 255.255.255.128', new SimNet(demoSpec())))).toContain('= 25');
   });
+  it('cambiar la IP necesita sudo y una sola IP', () => {
+    const n = new SimNet(demoSpec());
+    expect(text(exec('ip addr add 192.168.10.40/24 dev eth0', n))).toContain('Operation not permitted');
+    expect(text(exec('sudo ip addr add 192.168.10.40/24 dev eth0', n))).toContain('sola IP');
+    exec(`sudo ip addr del ${n.i.ip}/${n.i.prefix} dev eth0`, n);
+    expect(n.i.ip).toBeUndefined();
+    exec('sudo ip addr add 192.168.10.40/24 dev eth0', n);
+    expect([n.i.ip, n.i.prefix]).toEqual(['192.168.10.40', 24]);
+    expect(text(exec('sudo ip addr add 192.168.10.40/24 dev eth0', n))).toContain('File exists');
+  });
+  it('gateway fuera de la red', () => {
+    const n = new SimNet(demoSpec());
+    exec('sudo ip route del default', n);
+    expect(n.s.gw).toBeUndefined();
+    expect(text(exec('sudo ip route add default via 10.9.9.9', n))).toContain('Nexthop has invalid gateway');
+    exec('sudo ip route add default via 192.168.10.1', n);
+    expect(n.s.gw).toBe('192.168.10.1');
+  });
   it('ping al broadcast', () => {
     expect(text(exec('ping 192.168.10.255', new SimNet(demoSpec())))).toContain('Do you want to ping broadcast');
   });
