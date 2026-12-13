@@ -93,3 +93,45 @@
     </section>
   {/if}
 </div>
+
+<style>
+  .build { flex: 1; min-height: 0; overflow: auto; padding: 16px 20px; display: grid; gap: 24px; align-content: start; }
+  .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h2 { font-size: 20px; margin: 0; }
+  .msg { font-family: var(--fm); font-size: 13px; color: var(--mute); }
+  .mut { color: var(--mute); margin: 4px 0 12px; font-size: 14.5px; }
+  .slots { display: grid; gap: 4px; }
+  .slot { min-height: 56px; border-radius: 8px; border: 2px solid var(--line-2); background: var(--sheet); font: inherit; font-weight: 700; font-size: 14px; padding: 4px 8px; cursor: pointer; color: var(--on-color); overflow-wrap: anywhere; min-width: 0; }
+  .slot.empty { border-style: dashed; color: var(--mute); background: var(--sheet-2); cursor: default; font-family: var(--fm); }
+  .slot.right { outline: 3px solid var(--ok); outline-offset: 2px; }
+  .slot.wrong { outline: 3px solid var(--bad); outline-offset: 2px; }
+  .tray { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .pc { border: 0; border-radius: 999px; padding: 8px 16px; font: inherit; font-weight: 700; font-size: 14px; color: var(--on-color); cursor: pointer; }
+  .pc:disabled { cursor: not-allowed; background: var(--paper-2); color: var(--mute); text-decoration: line-through; }
+  .slot.l7, .pc.l7 { background: var(--l7); border-color: var(--l7); }
+  .slot.l4, .pc.l4 { background: var(--l4); border-color: var(--l4); }
+  .slot.l3, .pc.l3 { background: var(--l3); border-color: var(--l3); }
+  .slot.l2, .pc.l2 { background: var(--l2); border-color: var(--l2); color: var(--ink); }
+  .pc.l2:disabled, .pc.l3:disabled, .pc.l4:disabled, .pc.l7:disabled { background: var(--paper-2); color: var(--mute); }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+  .res { font-size: 14.5px; color: var(--bad-ink); }
+  .res.ok { color: var(--ok-ink); font-weight: 700; }
+  .tbl { display: grid; gap: 2px; margin-top: 12px; }
+  .tr { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(5, minmax(0, 1fr)); gap: 4px; align-items: center; padding: 4px 8px; border-radius: 8px; }
+  .tr:nth-child(even) { background: var(--sheet-2); }
+  .tr.right { background: var(--ok-t); }
+  .tr.wrong { background: var(--bad-t); }
+  .th { font-size: 12.5px; color: var(--mute); }
+  .lh { text-align: center; }
+  .it { font-weight: 700; font-size: 14.5px; display: grid; }
+  .it small { font-weight: 400; font-size: 12.5px; color: var(--bad-ink); }
+  [role='cell'] { display: grid; place-items: center; }
+  .lb { width: 36px; height: 32px; border-radius: 8px; border: 1.5px solid var(--line-2); background: var(--sheet); font-family: var(--fm); font-weight: 700; cursor: pointer; color: var(--ink-2); }
+  .lb:hover { border-color: var(--ink-2); }
+  .lb.on { color: var(--on-color); }
+  .lb.on.l7 { background: var(--l7); border-color: var(--l7); }
+  .lb.on.l4 { background: var(--l4); border-color: var(--l4); }
+  .lb.on.l3 { background: var(--l3); border-color: var(--l3); }
+  .lb.on.l2 { background: var(--l2); border-color: var(--l2); color: var(--ink); }
+  .lb.on.l1 { background: var(--l1); border-color: var(--l1); }
+</style>
