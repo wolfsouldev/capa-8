@@ -3,10 +3,13 @@ import '../styles/global.css';
 import Logo from '../components/Logo.astro';
 import HudXp from '../components/HudXp.svelte';
 interface Props { title?: string; desc?: string; active?: string; bare?: boolean }
+import Analytics from '@vercel/analytics/astro'
+
 const { title, desc = 'Aprende redes de cero a cien con conceptos, laboratorios animados, retos y tests.', active = '', bare = false } = Astro.props;
 const full = title ? `${title} · Capa 8` : 'Capa 8 · Aprende redes de 0 a 100';
 const nav = [
   { href: '/catalogo/', label: 'Catálogo', id: 'catalogo' },
+  { href: '/comandos/', label: 'Comandos', id: 'comandos' },
   { href: '/ubicacion/', label: '¿Por dónde empiezo?', id: 'ubicacion' },
   { href: '/perfil/', label: 'Mi progreso', id: 'perfil' },
 ];
@@ -32,6 +35,7 @@ const nav = [
         <HudXp client:load />
       </div>
     </header>
+    <Analytics/>
     <main><slot /></main>
     {!bare && (
       <footer class="foot">
