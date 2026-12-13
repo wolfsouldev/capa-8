@@ -1,6 +1,6 @@
 // Módulo 4 · Ethernet, MAC y switch — lecciones, retos y escenarios.
 import type { Lesson, Challenge, Preset } from '../types';
-import { NL, nev, scene, D, knows, everDelivered, lastSend } from '../../labs/net/store.svelte';
+import { NL, nev, scene, D, knows, tableSize, everDelivered, lastSend, sentAny } from '../../labs/net/store.svelte';
 import { send, byName, BCAST, type NetState } from '../../engine/net';
 
 type Rec = NonNullable<ReturnType<typeof lastSend>>;
@@ -106,6 +106,33 @@ export const LESSONS: Lesson[] = [
 ];
 
 export const CHALLENGES: Challenge[] = [
+  {
+    id: 'ec1', lvl: 'BÁSICO', title: 'Tabla completa', th: 'learn',
+    brief: '<p>El switch acaba de arrancar y su tabla está vacía.</p><ul><li>Haz que la tabla tenga las <b>MAC de los cuatro PC</b>.</li><li>Usa <b>cuatro tramas o menos</b>.</li></ul>',
+    hints: ['El switch aprende de la MAC de ORIGEN, no de la de destino.', 'Basta con que cada PC envíe una trama, a quien sea.'],
+    setup: () => sw('switch', 4),
+    checks: [['La tabla tiene las 4 MAC', () => tableSize('Switch-1') === 4], ['Has usado entre 1 y 4 tramas', () => NL.hist.length > 0 && NL.hist.length <= 4]],
+  },
+  {
+    id: 'ec2', lvl: 'INTERMEDIO', title: 'El hub espía', th: 'spy',
+    brief: '<p>En esta oficina hay un hub. El PC llamado <b>Espía</b> se entera de todo lo que PC-A le envía a PC-B.</p><ul><li>Cambia la red para que eso deje de pasar, <b>sin tocar los cables</b>.</li><li>Demuéstralo: el último envío de PC-A a PC-B debe llegar <b>sin que Espía lo oiga</b>.</li></ul>',
+    hints: ['Pulsa el hub: en su ficha puedes cambiarlo por otro aparato.', 'Un switch nuevo no conoce a nadie: la primera trama la inunda. Haz que aprenda dónde está PC-B antes de la prueba.'],
+    setup: () =>
+      scene([['hub', 'Hub-1', 500, 300], ['pc', 'PC-A', 170, 130], ['pc', 'PC-B', 830, 130], ['pc', 'Espía', 500, 480]], [['PC-A', 'Hub-1'], ['PC-B', 'Hub-1'], ['Espía', 'Hub-1']]),
+    checks: [
+      ['Ya no hay ningún hub', () => !NL.S.devs.some((d) => d.kind === 'hub')],
+      ['Siguen los 3 cables', () => NL.S.links.length === 3],
+      ['El último envío de PC-A a PC-B llegó', () => !!lastSend('PC-A', 'PC-B')?.got.includes('PC-B')],
+      ['…y Espía no lo oyó', () => { const h = lastSend('PC-A', 'PC-B'); return !!h && !h.heard.includes('Espía'); }],
+    ],
+  },
+  {
+    id: 'ec3', lvl: 'INTERMEDIO', title: 'Las dos tablas', th: 'two',
+    brief: '<p>Dos switches en cascada, con dos PC cada uno. Sus tablas están vacías.</p><ul><li>Llena <b>las dos tablas</b> con las <b>cuatro MAC</b>.</li><li>Intenta hacerlo con el menor número de tramas.</li></ul>',
+    hints: ['Una trama que va de un switch al otro enseña algo a los dos.', 'Si cada PC envía un broadcast, los dos switches ven pasar su MAC de origen.'],
+    setup: cascade,
+    checks: [['SW-1 conoce las 4 MAC', () => tableSize('SW-1') === 4], ['SW-2 conoce las 4 MAC', () => tableSize('SW-2') === 4], ['Has enviado tráfico', () => sentAny()]],
+  },
 ];
 
 export const PRESETS: Preset[] = [
