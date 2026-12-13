@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { evalLink, receive, radioRange, MEDIA, type MLink } from '../src/engine/media';
+import { evalLink, testCable, receive, radioRange, MEDIA, T568A, T568B, emptyEnd, type MLink } from '../src/engine/media';
 
 const L = (o: Partial<MLink>): MLink => ({ id: 'x', a: 'a', b: 'b', dist: 40, env: 'oficina', need: 1000, medium: 'cat6', ...o });
 
@@ -53,5 +53,37 @@ describe('evalLink', () => {
   it('receive cambia bits solo con errores', () => {
     expect(receive('10110010', evalLink(L({}))).flipped).toHaveLength(0);
     expect(receive('10110010', evalLink(L({ env: 'nave', medium: 'cat5e' }))).flipped.length).toBeGreaterThan(0);
+  });
+});
+
+describe('testCable', () => {
+  it('T568B en los dos lados: directo, Gigabit', () => {
+    const t = testCable(T568B, T568B);
+    expect(t.kind).toBe('directo');
+    expect(t.speed).toBe(1000);
+  });
+  it('A y B: cruzado', () => {
+    expect(testCable(T568A, T568B).kind).toBe('cruzado');
+  });
+  it('mismo orden en los dos lados pero pares partidos', () => {
+    const bad = ['bn', 'n', 'a', 'bv', 'ba', 'v', 'bm', 'm'] as const;
+    expect(testCable([...bad], [...bad]).kind).toBe('par-partido');
+    const split = ['bn', 'n', 'bv', 'ba', 'a', 'v', 'bm', 'm'] as const; // 4 y 5 cambiados: siguen siendo par
+    expect(testCable([...split], [...split]).kind).toBe('directo');
+    const sp = ['bn', 'n', 'bv', 'bm', 'ba', 'a', 'v', 'm'] as const;
+    expect(testCable([...sp], [...sp]).kind).toBe('par-partido');
+  });
+  it('solo 4 hilos (1,2,3,6): 100 Mbps', () => {
+    const e = T568B.map((w, i) => ([0, 1, 2, 5].includes(i) ? w : null));
+    const t = testCable(e, e);
+    expect(t.kind).toBe('abierto');
+    expect(t.speed).toBe(100);
+  });
+  it('sin el par 3-6: sin enlace', () => {
+    const e = T568B.map((w, i) => (i === 2 || i === 5 ? null : w));
+    expect(testCable(e, e).speed).toBe(0);
+  });
+  it('vacío', () => {
+    expect(testCable(emptyEnd(), emptyEnd()).kind).toBe('vacio');
   });
 });
