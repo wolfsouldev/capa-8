@@ -110,6 +110,19 @@ const DG: Record<string, () => string> = {
       ([['A', '1 a 126', '/8', NET], ['B', '128 a 191', '/16', HOST], ['C', '192 a 223', '/24', LAYER[7]], ['D', '224 a 239', 'multicast', MUTE], ['E', '240 a 255', 'reservadas', MUTE]] as string[][]).map(([c, r, m, col], i) =>
         `<rect x="${20 + i * 122}" y="30" width="110" height="110" rx="12" fill="${SHEET}" stroke="${col}" stroke-width="2.5"/>` + G.t(75 + i * 122, 74, c, { f: FONT.d, s: 30, w: 800, c: col }) + G.t(75 + i * 122, 102, r, { f: FONT.m, s: 12, c: INK }) + G.t(75 + i * 122, 124, m, { f: FONT.m, s: 12, c: MUTE })).join('') +
       G.hand(320, 200, 'historia: desde 1993 manda el prefijo (CIDR), no la clase', ACC_D)),
+  configurar: () =>
+    G.svg(250, 'Ver y cambiar la IP en Linux',
+      `<rect x="20" y="16" width="600" height="160" rx="10" fill="#1d2330"/>` +
+      ([['$ ip -br a', '#9aa1ab'], ['eth0   UP   192.168.10.23/24', '#e9e3d4'], ['$ sudo ip addr add 192.168.10.40/24 dev eth0', '#9aa1ab'], ['$ sudo ip route add default via 192.168.10.1', '#9aa1ab'], ['$ ipcalc 192.168.10.40/24', '#9aa1ab']] as string[][]).map(([t, c], i) => G.t(40, 46 + i * 28, t, { a: 'start', f: FONT.m, s: 13.5, c })).join('') +
+      G.hand(320, 225, 'ver no necesita permisos; cambiar, sudo', ACC_D)),
+  errores: () =>
+    G.svg(250, 'Los cuatro fallos de configuración más típicos',
+      ([['Otra red', '192.168.1.40 en un aula 192.168.10.0/24'], ['Máscara distinta', '/25 en un equipo de un /24'], ['IP repetida', 'dos equipos con la .23'], ['IP de red o broadcast', '.0 o .255 en un /24']] as string[][]).map(([t, d], i) => {
+        const x = 20 + (i % 2) * 310,
+          y = 20 + Math.floor(i / 2) * 100;
+        return `<rect x="${x}" y="${y}" width="290" height="84" rx="10" fill="#fbe7e5" stroke="${BAD}" stroke-width="1.5"/>` + G.bad(x + 24, y + 28, 9) + G.t(x + 42, y + 33, t, { a: 'start', f: FONT.d, s: 15, w: 700, c: INK }) + G.t(x + 18, y + 62, d, { a: 'start', f: FONT.m, s: 12, c: SOFT });
+      }).join('') +
+      G.t(320, 235, 'En los cuatro casos el cable está bien: falla la configuración.', { s: 13, c: SOFT })),
 };
 
 export const CONCEPTS: ConceptSet = {
@@ -255,6 +268,29 @@ export const CONCEPTS: ConceptSet = {
       <p>Hoy las clases son historia, pero oirás «una clase C» para decir «un /24», e <code>ipcalc</code> todavía las muestra.</p>`,
       k: ['A: /8. B: /16. C: /24.', 'Se decidía por el primer octeto.', 'Hoy manda el prefijo (CIDR).'],
       rel: ['prefijo'], les: 2, dg: DG.clases,
+    },
+    {
+      id: 'configurar', sec: 4, t: 'Ver y poner la IP', s: 'En Linux, ip a para verla y sudo ip addr add para ponerla. En Windows, ipconfig.',
+      cap: 'Ver no necesita permisos; cambiar, sí.',
+      b: `<p><b>Linux</b>:</p>
+      <ul><li><code>ip a</code> (o <code>ip -br a</code>): tus IP con su prefijo.</li><li><code>ip route</code>: tu red y tu gateway.</li><li><code>sudo ip addr add 192.168.10.40/24 dev eth0</code>: pone una IP. Con <code>del</code> la quitas.</li><li><code>sudo ip route add default via 192.168.10.1</code>: pone el gateway.</li><li><code>ipcalc 192.168.10.40/24</code>: hace las cuentas de red, broadcast y rango.</li></ul>
+      <p>Lo que haces con <code>ip</code> se pierde al reiniciar. Para que se quede se guarda en la configuración del sistema: NetworkManager (<code>nmcli</code>) en escritorios, netplan en Ubuntu Server.</p>
+      <p><b>Windows</b>: <code>ipconfig</code> para verla y las propiedades del adaptador (IPv4) para cambiarla. Windows muestra la máscara en decimal, no el prefijo.</p>`,
+      k: ['ip a: ver.', 'sudo ip addr add IP/prefijo dev eth0: poner.', 'Sin prefijo, Linux pone /32.'],
+      err: 'Olvidar el prefijo: con «sudo ip addr add 192.168.10.40 dev eth0» Linux pone /32 y el equipo no ve a nadie.',
+      rel: ['especiales', 'errores'], les: 7, dg: DG.configurar,
+    },
+    {
+      id: 'errores', sec: 4, t: 'Errores típicos de configuración', s: 'IP de otra red, máscara distinta, IP repetida o IP de red o broadcast. El cable está bien; falla la cuenta.',
+      cap: 'Los cuatro fallos de configuración que más vas a ver.',
+      b: `<ul><li><b>IP de otra red</b>: el equipo tiene enlace pero no llega a nadie. Típico de un portátil con IP fija de casa.</li>
+      <li><b>Máscara distinta</b>: unos equipos lo ven y otros no, o el ping va pero no vuelve. Cada equipo hace la cuenta con su máscara.</li>
+      <li><b>IP repetida</b>: dos equipos con la misma IP. Funciona a ratos: el tráfico va a parar a uno u otro. Windows avisa de un «conflicto de direcciones IP».</li>
+      <li><b>IP de red o de broadcast</b>: la .0 o la .255 de un /24. No vale para un equipo.</li>
+      <li><b>Gateway fuera de la red</b>: el equipo no puede usarlo y no sale de su red.</li></ul>
+      <p>Para diagnosticar: <code>ip a</code> en el equipo, compara su red con la de los demás y la del gateway.</p>`,
+      k: ['Cable bien no significa red bien.', 'Compara red y máscara con las del resto.', 'Nunca dos equipos con la misma IP.'],
+      rel: ['misma-red', 'configurar', 'red-broadcast'], les: 5, dg: DG.errores,
     },
   ],
 };
