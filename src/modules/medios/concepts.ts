@@ -98,6 +98,39 @@ const DG: Record<string, () => string> = {
       `<rect x="300" y="20" width="10" height="240" fill="${LINE}"/><rect x="400" y="20" width="10" height="240" fill="${LINE}"/>` + G.t(355, 275, 'paredes', { s: 11.5, c: MUTE }) +
       G.w([[160, 140], [600, 140]], ACC_D, { sw: 5 }) + `<path d="M160 160 L330 160" stroke="${ACC}" stroke-width="5"/>` + `<path d="M330 160 L380 160" stroke="${ACC}" stroke-width="5" stroke-dasharray="3 5"/>` +
       G.t(470, 130, '2,4 GHz atraviesa mejor', { s: 12, c: ACC_D, w: 700 }) + G.t(470, 184, '5 GHz: más rápido, más corto', { s: 12, c: ACC, w: 700 })),
+  duplex: () =>
+    G.svg(250, 'Half dúplex y full dúplex',
+      G.title(160, 28, 'HALF DÚPLEX') + G.t(160, 46, 'por turnos, como un walkie', { s: 12, c: MUTE }) +
+      G.mini(60, 120, LAYER[3]) + G.mini(260, 120, LAYER[3]) + G.w([[90, 110], [228, 110]], ACC, { sw: 3, m: true }) + G.w([[228, 134], [90, 134]], LINE, { sw: 3, d: '4 5' }) + G.t(160, 168, 'si hablan a la vez: colisión', { s: 12, c: BAD, w: 700 }) +
+      `<path d="M320 20v210" stroke="${LINE}" stroke-dasharray="4 5"/>` +
+      G.title(480, 28, 'FULL DÚPLEX') + G.t(480, 46, 'los dos a la vez, como un teléfono', { s: 12, c: MUTE }) +
+      G.mini(380, 120, LAYER[3]) + G.mini(580, 120, LAYER[3]) + G.w([[410, 110], [548, 110]], ACC, { sw: 3, m: true }) + G.w([[548, 134], [410, 134]], OK, { sw: 3, m: true }) + G.t(480, 168, 'un par para cada sentido', { s: 12, c: OK, w: 700 }) +
+      G.hand(320, 225, 'hoy todo debería ir en full', ACC_D)),
+  autoneg: () =>
+    G.svg(250, 'Autonegociación entre la tarjeta y el switch',
+      G.dev(110, 70, 'pc', 'Tarjeta', 'auto') + G.dev(530, 70, 'sw', 'Switch', 'auto') +
+      G.w([[180, 96], [460, 110]], ACC, { sw: 2, m: true }) + G.t(320, 92, '«puedo 10, 100 y 1000, full»', { s: 12.5, c: ACC_D, w: 700 }) +
+      G.w([[460, 126], [180, 140]], ACC, { sw: 2, m: true }) + G.t(320, 150, '«yo también»', { s: 12.5, c: ACC_D, w: 700 }) +
+      `<rect x="200" y="176" width="240" height="36" rx="18" fill="${'#e3f3ea'}" stroke="${OK}"/>` + G.t(320, 199, 'acuerdo: 1000 Mbps full', { f: FONT.m, s: 13, c: '#1d6b47', w: 700 }) +
+      G.t(320, 240, 'si un lado se fija a mano, el otro adivina mal el dúplex', { s: 12, c: BAD, w: 700 })),
+  poe: () =>
+    G.svg(240, 'PoE: datos y corriente por el mismo cable',
+      G.sw(30, 90, 190, 'SWITCH POE', 56) + [0, 1, 2, 3].map((i) => G.port(60 + i * 36, 112, i + 1)).join('') +
+      G.w([[96, 122], [96, 190], [430, 190]], CU, { sw: 5 }) + G.w([[60, 122], [60, 70], [430, 70]], CU, { sw: 5 }) +
+      `<path d="M240 60l-10 14h10l-6 14" fill="none" stroke="${WARN}" stroke-width="3" stroke-linejoin="round"/>` + `<path d="M240 180l-10 14h10l-6 14" fill="none" stroke="${WARN}" stroke-width="3" stroke-linejoin="round"/>` +
+      G.dev(500, 70, 'cloud', 'Punto de acceso', 'sin enchufe') + G.dev(500, 190, 'pc', 'Cámara IP', 'sin enchufe') +
+      G.hand(300, 134, 'datos + 48 V', WARN)),
+  elegir: () => {
+    const q = (x: number, y: number, t: string) => `<rect x="${x - 100}" y="${y - 20}" width="200" height="40" rx="20" fill="${SHEET}" stroke="${INK}" stroke-width="1.6"/>` + G.t(x, y + 5, t, { s: 12.5, w: 700, c: INK });
+    const a = (x: number, y: number, t: string, c: string) => `<rect x="${x - 68}" y="${y - 17}" width="136" height="34" rx="8" fill="${c}"/>` + G.t(x, y + 5, t, { s: 12.5, w: 700, c: '#fff' });
+    return G.svg(300, 'Cómo elegir el medio',
+      q(320, 30, '¿el equipo tiene cable?') + G.w([[250, 50], [120, 92]], MUTE, { sw: 2, m: true }) + G.t(170, 64, 'no', { s: 12, c: MUTE }) + a(110, 110, 'Wi-Fi', ACC) +
+      G.w([[390, 50], [430, 92]], MUTE, { sw: 2, m: true }) + G.t(430, 64, 'sí', { s: 12, c: MUTE }) +
+      q(430, 112, '¿más de 100 m o fuera?') + G.w([[520, 132], [560, 172]], MUTE, { sw: 2, m: true }) + G.t(560, 146, 'sí', { s: 12, c: MUTE }) + a(560, 190, 'fibra', FIB) +
+      G.w([[360, 132], [300, 172]], MUTE, { sw: 2, m: true }) + G.t(316, 146, 'no', { s: 12, c: MUTE }) +
+      q(300, 192, '¿mucho ruido eléctrico?') + G.w([[230, 212], [170, 252]], MUTE, { sw: 2, m: true }) + G.t(186, 226, 'sí', { s: 12, c: MUTE }) + a(160, 270, 'STP o fibra', LAYER[4]) +
+      G.w([[370, 212], [430, 252]], MUTE, { sw: 2, m: true }) + G.t(416, 226, 'no', { s: 12, c: MUTE }) + a(440, 270, 'UTP Cat6', CU));
+  },
 };
 
 export const CONCEPTS: ConceptSet = {
@@ -221,6 +254,48 @@ export const CONCEPTS: ConceptSet = {
       net: 'En un aula grande se ponen varios AP en 5 GHz en lugar de uno muy potente en 2,4 GHz: más velocidad para cada alumno.',
       err: 'Poner el AP dentro de un armario metálico o detrás de una columna de hormigón.',
       rel: ['senal', 'poe', 'elegir'], les: 3, dg: DG.wifi,
+    },
+    {
+      id: 'duplex', sec: 3, t: 'Half dúplex y full dúplex', s: 'Half: por turnos. Full: los dos a la vez. Con switch y cable moderno siempre debería ser full.',
+      cap: 'En half dúplex, si los dos hablan a la vez hay colisión. En full, cada sentido va por su lado.',
+      b: `<p>El <b>dúplex</b> dice si un enlace puede mandar y recibir a la vez:</p>
+      <ul><li><b>Half dúplex</b>: por turnos, como un walkie-talkie. Si los dos hablan a la vez, <b>colisión</b>, y hay que repetir. Era lo normal con los hubs.</li><li><b>Full dúplex</b>: los dos sentidos a la vez, como un teléfono. Lo normal con switches.</li></ul>
+      <p>El problema grave es el <b>dúplex distinto</b> (duplex mismatch): un lado en full y otro en half. El de full habla cuando quiere; el de half cree que hay colisiones, repite tramas y descarta otras. La red funciona, pero <b>muy lenta y perdiendo paquetes</b>.</p>`,
+      k: ['Half: por turnos. Full: a la vez.', 'Switch moderno: full dúplex.', 'Dúplex distinto: lento y con pérdidas.'],
+      err: 'Ver un ping que pierde un 20 o 30 % solo con carga y pensar que es el servidor. Mira el dúplex con ethtool.',
+      rel: ['autoneg', 'velocidad-bits'], les: 5, dg: DG.duplex,
+    },
+    {
+      id: 'autoneg', sec: 3, t: 'Autonegociación', s: 'Tarjeta y switch se cuentan qué saben hacer y eligen lo mejor que tienen en común.',
+      cap: 'Los dos lados anuncian lo que soportan y se quedan con la mayor velocidad común en full dúplex.',
+      b: `<p>Al conectar el cable, la tarjeta y el puerto del switch se mandan unos pulsos especiales anunciando lo que soportan. Eligen la <b>mayor velocidad común</b> y <b>full dúplex</b>. Es la <b>autonegociación</b>.</p>
+      <p>Funciona muy bien si <b>los dos lados</b> la tienen activada. El desastre llega cuando alguien fija un lado a mano (por ejemplo, «100 Mbps full» en el switch) y deja el otro en automático:</p>
+      <ul><li>El lado automático no recibe la negociación.</li><li>Adivina la velocidad mirando la señal (eso sí sabe hacerlo).</li><li>Pero el dúplex no lo puede adivinar, y por norma se pone en <b>half</b>.</li></ul>
+      <p>Resultado: dúplex distinto. La regla de oro: <b>automático en los dos lados, o fijo en los dos lados</b>.</p>
+      <p>En Linux lo ves con <code>ethtool eth0</code> y lo cambias con <code>sudo ethtool -s eth0 autoneg on</code>.</p>`,
+      k: ['Autonegociación: velocidad y dúplex automáticos.', 'Un lado fijo y otro auto: half dúplex.', 'Los dos en auto, o los dos fijos.'],
+      net: 'En el panel del switch TP-Link, cada puerto tiene «Speed and Duplex: Auto». Déjalo así salvo que haya un motivo.',
+      rel: ['duplex', 'velocidad-bits'], les: 5, dg: DG.autoneg,
+    },
+    {
+      id: 'poe', sec: 3, t: 'PoE: corriente por el cable', s: 'El switch alimenta puntos de acceso, cámaras y teléfonos por el mismo cable de red.',
+      cap: 'Con un switch PoE el punto de acceso y la cámara no necesitan enchufe.',
+      b: `<p><b>PoE</b> (Power over Ethernet) manda <b>corriente</b> por los mismos pares de cobre que los datos, a unos 48 V. El equipo del otro lado no necesita enchufe.</p>
+      <ul><li><b>802.3af (PoE)</b>: hasta 15 W. Teléfonos IP, cámaras sencillas.</li><li><b>802.3at (PoE+)</b>: hasta 30 W. Puntos de acceso.</li><li><b>802.3bt (PoE++)</b>: 60 a 90 W.</li></ul>
+      <p>Solo funciona por <b>cobre</b>. La fibra es vidrio: no lleva corriente. Y la radio, evidentemente, tampoco.</p>`,
+      k: ['PoE: datos y corriente por el mismo cable.', 'Solo por cobre.', 'Ideal para AP, cámaras y teléfonos.'],
+      net: 'Los puntos de acceso del techo de las aulas se alimentan casi siempre desde el switch del armario, por PoE.',
+      err: 'Llevar fibra hasta una cámara en un poste y descubrir allí que no hay enchufe.',
+      rel: ['wifi', 'elegir'], les: 2, dg: DG.poe,
+    },
+    {
+      id: 'elegir', sec: 3, t: 'Cómo elegir el medio', s: 'Distancia, entorno, velocidad, alimentación y presupuesto. En ese orden.',
+      cap: 'Un árbol rápido para decidir entre Wi-Fi, cobre, cobre apantallado y fibra.',
+      b: `<p>Para cada enlace, hazte estas preguntas:</p>
+      <ol><li><b>¿El equipo tiene puerto de cable?</b> Si es un móvil o un portátil sin puerto, Wi-Fi.</li><li><b>¿Más de 100 m, o sale del edificio?</b> Fibra. Multimodo para cientos de metros, monomodo para kilómetros.</li><li><b>¿Hay mucho ruido eléctrico?</b> Cobre apantallado o fibra.</li><li><b>¿Necesita corriente (PoE)?</b> Tiene que ser cobre.</li><li><b>¿Qué velocidad hace falta?</b> Cat6 para 1 Gbps; Cat6A o fibra para 10 Gbps.</li></ol>
+      <p>Y entre las opciones válidas, la más barata. Un buen diseño no es el más caro: es el que cumple con lo justo.</p>`,
+      k: ['Distancia y exterior: fibra.', 'Ruido: STP o fibra. PoE: cobre.', 'Entre las válidas, la más barata.'],
+      rel: ['cien', 'ruido', 'fibra', 'wifi', 'poe'], les: 1, dg: DG.elegir,
     },
   ],
 };
