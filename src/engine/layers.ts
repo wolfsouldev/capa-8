@@ -1,4 +1,5 @@
 // Modelo por capas (módulo 3): encapsulación, PDU, clasificación y averías por capa. TS puro.
+import { demoSpec, type NetSpec } from './term/net';
 
 export type Layer = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export type Model = 'tcpip' | 'osi';
@@ -169,3 +170,44 @@ export const CLASSIFY: Record<string, { layer: 1 | 2 | 3 | 4 | 7; why: string }>
   'Fibra óptica': { layer: 1, why: 'Otro medio físico: luz.' },
 };
 export const CLASS_LAYERS: (1 | 2 | 3 | 4 | 7)[] = [7, 4, 3, 2, 1];
+
+// ---------- averías para diagnosticar de abajo arriba ----------
+export type Fault = 'none' | 'cable' | 'vlan' | 'ip' | 'port' | 'dns' | 'http';
+export const FAULT_LAYER: Record<Exclude<Fault, 'none'>, 1 | 2 | 3 | 4 | 7> = { cable: 1, vlan: 2, ip: 3, port: 4, dns: 7, http: 7 };
+export const FAULT_FIX: Record<Exclude<Fault, 'none'>, string> = {
+  cable: 'El cable estaba suelto en la roseta. Encajado: vuelve LOWER_UP.',
+  vlan: 'El puerto del switch estaba en la VLAN 30. Puesto en la VLAN del aula: ya hay ARP con el gateway.',
+  ip: 'La IP estaba puesta a mano en otra red (192.168.1.23). Vuelta a DHCP: 192.168.10.23/24 con gateway .1.',
+  port: 'El firewall del servidor bloqueaba el puerto 80. Abierta la regla: el puerto responde.',
+  dns: 'El servidor DNS del router estaba caído. Reiniciado: los nombres se resuelven otra vez.',
+  http: 'La aplicación web daba error 500. Reiniciado el servicio: responde 200 OK.',
+};
+
+/** red que ve el PC del aula con una avería */
+export function faultSpec(f: Fault): NetSpec {
+  const s = demoSpec({ hostname: 'pc-aula' });
+  s.zone = { ...s.zone, 'intranet.campus.lab': '192.168.10.10' };
+  const web = s.lan.find((p) => p.name === 'web')!;
+  web.name = 'intranet';
+  switch (f) {
+    case 'cable':
+      s.iface = { ...s.iface, carrier: false };
+      break;
+    case 'vlan':
+      s.lan = s.lan.map((p) => ({ ...p, up: false }));
+      break;
+    case 'ip':
+      s.iface = { ...s.iface, ip: '192.168.1.23', dhcp: false };
+      break;
+    case 'port':
+      web.filtered = [80];
+      break;
+    case 'dns':
+      s.dnsBroken = true;
+      break;
+    case 'http':
+      web.ports = { ...web.ports, 80: { svc: 'http', http: { status: 500, reason: 'Internal Server Error', server: 'nginx' } } };
+      break;
+  }
+  return s;
+}
