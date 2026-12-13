@@ -76,10 +76,13 @@
   --key-t: #fff8e8;
   --bad-line: #eaa6a1;
   --acc-line: #c7d4f2;
+  --warn-line: #e6d3a8;
   --code-bg: #1f2430;
   --code-ink: #e9e4d6;
   --hw-body: #262c38;
+  --hw-side: #151920;
   --hw-port: #13161c;
+  --hw-port-line: #69707c;
   --hw-text: #c3c8d1;
   --hw-text-2: #959cab;
   --hw-edge: #4d5464;
@@ -106,6 +109,18 @@
   --term-warn: #f6b65a;
   --term-prompt: #b9a4ff;
   --term-sel: rgba(143, 184, 255, 0.28);
+  --fiber: #d6336c;
+  --fiber-glow: rgba(255, 120, 170, 0.55);
+  --radio: #2b59c3;
+  --copper: #c8742a;
+  --w-naranja: #ec7a1c;
+  --w-verde: #2f9a4a;
+  --w-azul: #2f62c9;
+  --w-marron: #7a4a26;
+  --w-blanco: #f7f3ea;
+  --w-line: #8d8572;
+  --rj-body: #dfe7ee;
+  --rj-line: #9aa9b5;
 }
 
 * { box-sizing: border-box; }
