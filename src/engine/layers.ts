@@ -55,3 +55,73 @@ const H = {
 export const PROTO: Record<Msg, string> = { web: '6 (TCP)', dns: '17 (UDP)', ping: '1 (ICMP)' };
 export const SRV_NAME: Record<Msg, string> = { web: 'Servidor web', dns: 'Servidor DNS', ping: 'Servidor' };
 export const MSG_NAME: Record<Msg, string> = { web: 'Página web (HTTP)', dns: 'Consulta DNS', ping: 'Ping (ICMP)' };
+
+/** cabeceras completas de la trama en un tramo: 'lan' (PC a router) o 'srv' (router a servidor) */
+export function frame(msg: Msg, leg: 'lan' | 'srv'): Hdr[] {
+  const ttl = leg === 'lan' ? 64 : 63;
+  const eth = leg === 'lan' ? H.eth(ADDR.pc.mac, ADDR.rtIn.mac) : H.eth(ADDR.rtOut.mac, ADDR.srv.mac);
+  const app = msg === 'web' ? [H.tcp(), H.http()] : msg === 'dns' ? [H.udp(), H.dns()] : [H.icmp()];
+  return [eth, H.ip(PROTO[msg], ttl), ...app, H.fcs()];
+}
+/** las cabeceras que existen a partir de una capa hacia arriba (lo que se ve en esa fila) */
+export function above(f: Hdr[], n: Layer): Hdr[] {
+  if (n === 1) return f;
+  const r = f.filter((h) => h.layer >= n);
+  // ping no tiene capas de aplicación ni transporte propias: lo que viaja es el mensaje ICMP
+  return r.length ? r : f.filter((h) => h.id === 'icmp');
+}
+
+export type Dev = 'pc' | 'sw' | 'rt' | 'srv';
+export interface Stage {
+  dev: Dev;
+  n: Layer;
+  hdrs: Hdr[];
+  pdu: string;
+  cap: string;
+  /** el token viaja por el cable hasta este equipo */
+  travel?: boolean;
+}
+
+/** secuencia completa de la animación de encapsulación y desencapsulación */
+export function stages(msg: Msg, model: Model): Stage[] {
+  const lan = frame(msg, 'lan');
+  const srv = frame(msg, 'srv');
+  const osi = model === 'osi';
+  const out: Stage[] = [];
+  const st = (dev: Dev, n: Layer, f: Hdr[], cap: string, travel = false) => out.push({ dev, n, hdrs: above(f, n), pdu: n === 3 && msg === 'ping' ? 'paquete' : PDU_NAME[n], cap, travel });
+  const appCap = msg === 'web' ? 'El navegador crea los <b>datos</b>: la petición <code>GET /</code>.' : msg === 'dns' ? 'El sistema necesita la IP de un nombre y crea una <b>consulta DNS</b>.' : 'La orden <code>ping</code> prepara un <b>eco ICMP</b>.';
+  // bajada en el PC
+  st('pc', 7, lan, appCap);
+  if (osi) {
+    st('pc', 6, lan, msg === 'web' ? '<b>Presentación</b>: formato de los datos; si fuera HTTPS, aquí se cifrarían con TLS.' : '<b>Presentación</b>: los datos se codifican en el formato acordado.');
+    st('pc', 5, lan, '<b>Sesión</b>: mantiene el diálogo entre las dos aplicaciones. En TCP/IP estas tres capas son una sola: Aplicación.');
+  }
+  if (msg === 'ping') st('pc', 4, lan, '<b>ping no usa transporte</b>: no hay puertos. El mensaje ICMP va directamente dentro de IP.');
+  else st('pc', 4, lan, msg === 'web' ? '<b>Transporte</b> añade la cabecera <b>TCP</b>: puerto origen 51514 y destino <b>80</b>. Ya es un <b>segmento</b>.' : '<b>Transporte</b> añade la cabecera <b>UDP</b>: puerto destino <b>53</b>. Ya es un <b>datagrama</b>.');
+  st('pc', 3, lan, `<b>Red</b> añade la cabecera <b>IP</b>: origen ${ADDR.pc.ip}, destino ${ADDR.srv.ip}, TTL 64. Ya es un <b>paquete</b>.`);
+  st('pc', 2, lan, `<b>Enlace</b> añade la cabecera <b>Ethernet</b> y la cola FCS. El destino está en otra red, así que la MAC destino es la del <b>router</b> (${ADDR.rtIn.mac}). Ya es una <b>trama</b>.`);
+  st('pc', 1, lan, '<b>Física</b>: la trama se convierte en <b>bits</b> y sale por el cable como señal.');
+  // switch
+  st('sw', 1, lan, 'Los bits llegan al <b>switch</b>.', true);
+  st('sw', 2, lan, 'El switch solo sube hasta <b>enlace</b>: lee la <b>MAC destino</b>, mira su tabla y la saca por el puerto del router. No abre el paquete IP.');
+  st('sw', 1, lan, 'Vuelve a convertir la trama en bits por el puerto de salida.');
+  // router
+  st('rt', 1, lan, 'Los bits llegan al <b>router</b>.', true);
+  st('rt', 2, lan, 'La MAC destino es la suya: el router <b>quita la cabecera Ethernet</b>.');
+  st('rt', 3, srv, `El router sube hasta <b>red</b>: lee la IP destino ${ADDR.srv.ip}, decide por qué interfaz sale y <b>resta 1 al TTL</b> (63).`);
+  st('rt', 2, srv, `Pone una <b>cabecera Ethernet nueva</b>: MAC origen la suya (${ADDR.rtOut.mac}) y destino la del servidor. <b>Las IP no cambian; las MAC sí</b>, en cada salto.`);
+  st('rt', 1, srv, 'Y otra vez a bits por el cable.');
+  // subida en el servidor
+  const name = SRV_NAME[msg].toLowerCase();
+  st('srv', 1, srv, `Los bits llegan al <b>${name}</b>.`, true);
+  st('srv', 2, srv, 'La MAC destino es la suya: quita Ethernet y comprueba el FCS.');
+  st('srv', 3, srv, 'La IP destino es la suya: quita la cabecera IP y mira el protocolo de dentro.');
+  if (msg === 'ping') st('srv', 3, srv, 'Es ICMP: el propio sistema contesta con un <b>echo reply</b>. Por eso un ping puede responder aunque no haya ningún servicio.');
+  else st('srv', 4, srv, msg === 'web' ? 'Puerto destino 80: se lo entrega al programa que <b>escucha</b> en ese puerto, el servidor web.' : 'Puerto 53: se lo entrega al servidor DNS.');
+  if (osi && msg !== 'ping') {
+    st('srv', 5, srv, '<b>Sesión</b>: el diálogo sigue abierto para la respuesta.');
+    st('srv', 6, srv, '<b>Presentación</b>: los datos vuelven a su formato.');
+  }
+  if (msg !== 'ping') st('srv', 7, srv, msg === 'web' ? 'El servidor web lee <code>GET /</code> y prepara la página. <b>Desencapsulación completa.</b>' : 'El servidor DNS busca el nombre y prepara la respuesta. <b>Desencapsulación completa.</b>');
+  return out;
+}
