@@ -219,4 +219,9 @@ export const CHALLENGES: Challenge[] = [
 ];
 
 export const PRESETS: Preset[] = [
+  { id: 'campus', title: 'Campus en blanco', th: 'star', desc: 'El campus sin medios. Prueba combinaciones y mira cómo cambian velocidad, errores y coste.', make: () => campus() },
+  { id: 'campus-ok', title: 'Campus resuelto', th: 'learn', desc: 'Una solución válida del campus. Cambia medios y rómpela para ver por qué cada elección tiene sentido.', make: () => campus(true) },
+  { id: 'nave', title: 'Nave de máquinas', th: 'warn', desc: 'Ruido eléctrico y una cámara PoE.', make: nave },
+  { id: 'taller', title: 'Taller de cables', th: 'port', view: 'taller', desc: 'Conectores vacíos para practicar T568A, T568B, cruzados y fallos.', make: () => taller() },
+  { id: 'puesto', title: 'Puesto con terminal', th: 'clock', view: 'term', desc: 'pc-taller con su terminal. Cambia el puerto del switch y la tarjeta con ethtool -s.', make: () => puesto() },
 ];
