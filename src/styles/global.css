@@ -94,6 +94,18 @@
   --paper-glass: rgba(246, 241, 230, 0.92);
   --scrim: rgba(29, 35, 48, 0.45);
   --hl-soft: rgba(242, 165, 65, 0.25);
+  --term-bg: #1b1f29;
+  --term-bar: #262b37;
+  --term-ink: #e6e1d3;
+  --term-mute: #8b91a0;
+  --term-key: #8fb8ff;
+  --term-val: #e9c46a;
+  --term-hl: #7ee0b5;
+  --term-ok: #6fd39b;
+  --term-err: #ff8a80;
+  --term-warn: #f6b65a;
+  --term-prompt: #b9a4ff;
+  --term-sel: rgba(143, 184, 255, 0.28);
 }
 
 * { box-sizing: border-box; }
