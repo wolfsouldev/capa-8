@@ -65,3 +65,48 @@ export function info(ip: string, prefix: number): Info {
     hostBits: h,
   };
 }
+
+export type Kind = 'privada' | 'publica' | 'doc' | 'loopback' | 'apipa' | 'cgnat' | 'multicast' | 'reservada' | 'cero' | 'difusion';
+const inR = (ip: string, base: string, p: number) => sameNet(ip, base, p);
+export function kindOf(ip: string): Kind {
+  if (ip === '255.255.255.255') return 'difusion';
+  if (inR(ip, '0.0.0.0', 8)) return 'cero';
+  if (inR(ip, '127.0.0.0', 8)) return 'loopback';
+  if (inR(ip, '10.0.0.0', 8) || inR(ip, '172.16.0.0', 12) || inR(ip, '192.168.0.0', 16)) return 'privada';
+  if (inR(ip, '169.254.0.0', 16)) return 'apipa';
+  if (inR(ip, '100.64.0.0', 10)) return 'cgnat';
+  if (inR(ip, '192.0.2.0', 24) || inR(ip, '198.51.100.0', 24) || inR(ip, '203.0.113.0', 24)) return 'doc';
+  if (inR(ip, '224.0.0.0', 4)) return 'multicast';
+  if (inR(ip, '240.0.0.0', 4)) return 'reservada';
+  return 'publica';
+}
+export const KIND_NAME: Record<Kind, string> = {
+  privada: 'Privada',
+  publica: 'Pública',
+  doc: 'Pública, de ejemplo',
+  loopback: 'Loopback',
+  apipa: 'Enlace local (APIPA)',
+  cgnat: 'Compartida del proveedor',
+  multicast: 'Multicast',
+  reservada: 'Reservada',
+  cero: 'Esta red (0.x.x.x)',
+  difusion: 'Broadcast limitado',
+};
+export const KIND_WHY: Record<Kind, string> = {
+  privada: 'De los rangos privados (10/8, 172.16/12, 192.168/16): se repiten en millones de redes y no salen a Internet sin NAT.',
+  publica: 'Única en todo Internet: la asigna un registro regional a un proveedor.',
+  doc: 'Pública, pero reservada para ejemplos y documentación (RFC 5737). En este curso hace de «Internet».',
+  loopback: 'El propio equipo. Nunca sale a la red.',
+  apipa: 'El equipo se la pone solo cuando pide IP por DHCP y nadie le contesta.',
+  cgnat: 'La usan los proveedores entre su red y la del cliente (100.64.0.0/10).',
+  multicast: 'Para un grupo de equipos a la vez (224.0.0.0/4). No se pone a un equipo.',
+  reservada: 'Reservada para el futuro (240.0.0.0/4). No se usa.',
+  cero: 'Significa «esta red» o «cualquier dirección». No se pone a un equipo.',
+  difusion: 'Para todos los equipos de la red local a la vez.',
+};
+/** clase de la época anterior a CIDR (solo como historia) */
+export function classOf(ip: string): 'A' | 'B' | 'C' | 'D' | 'E' {
+  const a = +ip.split('.')[0];
+  return a < 128 ? 'A' : a < 192 ? 'B' : a < 224 ? 'C' : a < 240 ? 'D' : 'E';
+}
+export const CLASS_PREFIX: Record<'A' | 'B' | 'C', number> = { A: 8, B: 16, C: 24 };
