@@ -136,6 +136,9 @@ export const CHALLENGES: Challenge[] = [
 ];
 
 export const PRESETS: Preset[] = [
+  { id: 'switch', title: 'Switch y cuatro PC', th: 'switch', desc: 'Un switch con su tabla MAC vacía. Envía tramas y mira cómo aprende.', make: () => sw('switch', 4) },
+  { id: 'hub', title: 'Hub y cuatro PC', th: 'hub', desc: 'El mismo montaje con un hub. Compara quién oye cada trama. Puedes cambiar el hub por un switch desde su ficha.', make: () => sw('hub', 4, 'Hub-1') },
+  { id: 'cascada', title: 'Dos switches', th: 'two', desc: 'Dos switches en cascada. Prueba a mover un PC de un switch a otro y mira cómo cambian las tablas.', make: cascade },
 ];
 
 void D;
