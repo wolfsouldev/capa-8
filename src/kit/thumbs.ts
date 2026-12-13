@@ -21,6 +21,7 @@ const B: Record<string, string> = {
   star: `${sw(30)}${pc(12, 12)}${pc(32, 10)}${pc(52, 12)}<path d="M12 21l6 9M32 19v11M52 21l-6 9" stroke="${O}" stroke-width="2"/>`,
   broken: `${pc(12, 24)}${pc(52, 24)}<path d="M20 26h9M35 26h9" stroke="${O}" stroke-width="2.5"/><path d="M29 20l6 12M35 20l-6 12" stroke="${R}" stroke-width="2.2"/>`,
   two: `<rect x="2" y="20" width="24" height="12" rx="3" fill="${INK}"/><rect x="38" y="20" width="24" height="12" rx="3" fill="${INK}"/><path d="M26 26h12" stroke="${A}" stroke-width="3"/>`,
+  hub: `<rect x="8" y="20" width="48" height="14" rx="7" fill="none" stroke="${INK}" stroke-width="2.4"/>${[0, 1, 2].map((i) => `<path d="M${18 + i * 14} 14v-6M${18 + i * 14} 40v6" stroke="${O}" stroke-width="2"/>`).join('')}`,
   mac: `<rect x="4" y="16" width="56" height="20" rx="4" fill="#fffdf8" stroke="${INK}" stroke-width="2"/><text x="32" y="30" font-family="JetBrains Mono" font-size="8.5" fill="${INK}" text-anchor="middle">AA:BB:CC</text>`,
   learn: `${sw(30)}<rect x="12" y="6" width="40" height="18" rx="3" fill="#fffdf8" stroke="${A}" stroke-width="2"/><path d="M17 12h12M17 18h20" stroke="${A}" stroke-width="2"/>`,
   bcast: `<circle cx="32" cy="26" r="5" fill="${O}"/><path d="M20 14a17 17 0 0 0 0 24M44 14a17 17 0 0 1 0 24M14 8a25 25 0 0 0 0 36M50 8a25 25 0 0 1 0 36" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/>`,
