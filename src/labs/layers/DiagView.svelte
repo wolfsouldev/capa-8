@@ -93,4 +93,5 @@
   .cm button:hover { border-color: var(--acc); }
   .cm code { font-family: var(--fm); font-size: 12px; background: none; padding: 0; }
   .tw { min-width: 0; }
+  @media (max-width: 1100px) { .grid, .top { grid-template-columns: minmax(0, 1fr); } }
 </style>
