@@ -1,0 +1,57 @@
+import { describe, it, expect } from 'vitest';
+import { evalLink, receive, radioRange, MEDIA, type MLink } from '../src/engine/media';
+
+const L = (o: Partial<MLink>): MLink => ({ id: 'x', a: 'a', b: 'b', dist: 40, env: 'oficina', need: 1000, medium: 'cat6', ...o });
+
+describe('evalLink', () => {
+  it('Cat6 en oficina a 40 m: 10 Gbps y limpio', () => {
+    const e = evalLink(L({}));
+    expect(e.ok).toBe(true);
+    expect(e.speed).toBe(10000);
+  });
+  it('Cat6 a 80 m baja a 1 Gbps', () => {
+    expect(evalLink(L({ dist: 80 })).speed).toBe(1000);
+  });
+  it('cobre a 110 m: sube a 100 Mbps con muchos errores', () => {
+    const e = evalLink(L({ dist: 110, medium: 'cat5e' }));
+    expect(e.up).toBe(true);
+    expect(e.speed).toBe(100);
+    expect(e.errors).toBe('many');
+    expect(e.ok).toBe(false);
+  });
+  it('cobre a 180 m: sin enlace', () => {
+    expect(evalLink(L({ dist: 180 })).up).toBe(false);
+  });
+  it('UTP en la nave: errores; STP en la nave: limpio', () => {
+    expect(evalLink(L({ env: 'nave', medium: 'cat6a' })).errors).toBe('many');
+    expect(evalLink(L({ env: 'nave', medium: 'stp' })).ok).toBe(true);
+  });
+  it('entre edificios: el cobre no vale, la fibra sí', () => {
+    expect(evalLink(L({ env: 'exterior', dist: 90, medium: 'cat6a' })).ok).toBe(false);
+    expect(evalLink(L({ env: 'exterior', dist: 90, medium: 'mm' })).ok).toBe(true);
+  });
+  it('fibra multimodo: 10G hasta 300 m, 1G hasta 550, nada a 2 km; monomodo sí', () => {
+    expect(evalLink(L({ dist: 250, medium: 'mm' })).speed).toBe(10000);
+    expect(evalLink(L({ dist: 450, medium: 'mm' })).speed).toBe(1000);
+    expect(evalLink(L({ dist: 2000, medium: 'mm' })).up).toBe(false);
+    expect(evalLink(L({ dist: 2000, medium: 'sm' })).ok).toBe(true);
+  });
+  it('PoE: una cámara por fibra no se enciende', () => {
+    const e = evalLink(L({ poe: true, need: 100, medium: 'mm' }));
+    expect(e.ok).toBe(false);
+    expect(e.reasons.join(' ')).toContain('PoE');
+    expect(evalLink(L({ poe: true, need: 100, medium: 'cat5e' })).ok).toBe(true);
+  });
+  it('Wi-Fi: las paredes recortan más a 5 GHz', () => {
+    expect(radioRange(MEDIA.wifi5, 2)).toBeLessThan(radioRange(MEDIA.wifi24, 2));
+    expect(evalLink(L({ medium: 'wifi5', dist: 15, walls: 2, need: 50, wireless: true })).up).toBe(false);
+    expect(evalLink(L({ medium: 'wifi24', dist: 15, walls: 2, need: 50, wireless: true })).ok).toBe(true);
+  });
+  it('un portátil sin puerto no se puede cablear', () => {
+    expect(evalLink(L({ wireless: true })).up).toBe(false);
+  });
+  it('receive cambia bits solo con errores', () => {
+    expect(receive('10110010', evalLink(L({}))).flipped).toHaveLength(0);
+    expect(receive('10110010', evalLink(L({ env: 'nave', medium: 'cat5e' }))).flipped.length).toBeGreaterThan(0);
+  });
+});

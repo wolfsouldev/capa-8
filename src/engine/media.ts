@@ -149,3 +149,11 @@ export function evalLink(l: MLink): LinkEval {
 }
 
 export const fmt = (mbps: number) => (mbps >= 1000 ? `${mbps / 1000} Gbps` : `${mbps} Mbps`);
+
+/** bits que llegan al otro lado: con errores se cambian algunos (determinista por semilla) */
+export function receive(bits: string, e: LinkEval, seed = 1): { bits: string; flipped: number[] } {
+  if (!e.up) return { bits: '', flipped: [] };
+  const flips = e.errors === 'many' ? [1, 4, 6] : e.errors === 'some' ? [(seed * 5) % bits.length] : [];
+  const out = bits.split('').map((b, i) => (flips.includes(i) ? (b === '1' ? '0' : '1') : b));
+  return { bits: out.join(''), flipped: flips };
+}
