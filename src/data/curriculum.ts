@@ -76,7 +76,7 @@ export const MODULES: ModuleMeta[] = [
     summary: 'Tramas, direcciones MAC y cómo aprende un switch dónde está cada equipo.',
     goals: ['Leer una trama Ethernet y una MAC', 'Hub contra switch', 'Tabla MAC: aprendizaje, inundación y envejecimiento', 'Unicast y broadcast'],
     prereqs: ['que-es-una-red', 'modelo-por-capas'], tags: ['mac', 'trama', 'hub', 'tabla mac', 'broadcast', 'unicast'] }),
-  M({ id: 'ipv4-mascaras', n: 5, title: 'IPv4 y máscaras', level: 'basico', block: 'ip', layer: 3, min: 75,
+  M({ id: 'ipv4-mascaras', n: 5, title: 'IPv4 y máscaras', level: 'basico', block: 'ip', layer: 3, min: 75, ready: true,
     summary: 'Direcciones IP, máscara y por qué dos equipos están o no en la misma red.',
     goals: ['Binario y notación decimal', 'Máscara, prefijo y la operación AND', 'Red, broadcast y cuántos equipos caben', '¿Misma red? La cuenta que hace cada equipo', 'IP privadas y especiales, y configurarla en Linux'],
     prereqs: ['ethernet-mac-switch'], tags: ['ip', 'mascara', 'cidr', 'privada'] }),
