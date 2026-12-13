@@ -104,6 +104,38 @@ export const LESSONS: Lesson[] = [
     ],
     outro: 'La distancia no es el único enemigo del cobre. En un taller con máquinas aparece otro: el ruido.',
   },
+  {
+    id: 'm3', title: 'Ruido en la nave', th: 'warn', setup: nave,
+    intro: `<p>En la nave de máquinas hay motores grandes. Crean un <b>campo electromagnético</b> que se mete en los cables de cobre sin protección y cambia bits.</p><p>Además, la cámara de seguridad no tiene enchufe: se alimenta por el cable de red (<b>PoE</b>).</p>`,
+    points: [['warn', 'UTP junto a motores: errores CRC.'], ['check', 'STP (apantallado) o fibra aguantan el ruido.'], ['cable', 'PoE solo viaja por cobre.']],
+    steps: [
+      { t: 'Envía por el enlace entre <b>Switch taller</b> y <b>Torno CNC</b>. Mira los bits que llegan en rojo.', ok: () => mev.has('sent-L1'), focus: '#msend' },
+      { t: 'Cambia ese enlace a un medio que aguante el ruido: <b>STP apantallado</b> o <b>fibra</b>. Después envía otra vez.', ok: () => sentOk('L1'), focus: '[data-link="L1"]' },
+      { t: 'Ahora la <b>Cámara nave</b>. Prueba a ponerle <b>fibra</b> y mira la ficha: ¿qué le pasa a la cámara?', ok: () => kindOf('L2') === 'fiber' || mev.has('medium-L2-stp'), focus: '[data-link="L2"]' },
+      { t: 'Elige para la cámara un medio que aguante el ruido <b>y lleve corriente</b>, y envía.', ok: () => sentOk('L2'), focus: '[data-medium="stp"]' },
+    ],
+    quiz: [
+      { q: 'Un switch muestra errores CRC en un puerto que solo suben cuando arranca una máquina. ¿Qué sospechas?', opts: ['Un virus en el PC', 'Ruido eléctrico en un cable sin apantallar', 'Que el switch es lento'], a: 1, why: 'Los errores CRC son tramas que llegan con bits cambiados. Si van con la maquinaria, es interferencia electromagnética.' },
+      { q: '¿Por qué la cámara no puede ir por fibra?', opts: ['Porque la fibra es más lenta', 'Porque se alimenta por el cable (PoE) y la fibra no lleva corriente', 'Porque las cámaras no entienden la luz'], a: 1, why: 'PoE manda la corriente por los pares de cobre. La fibra es vidrio.' },
+    ],
+    outro: 'Hasta ahora todo eran cables. Veamos qué pasa cuando el medio es el aire.',
+  },
+  {
+    id: 'm4', title: 'Wi-Fi y paredes', th: 'bcast', setup: wifi,
+    intro: `<p>El Wi-Fi usa dos bandas principales. <b>2,4 GHz</b> llega más lejos y atraviesa mejor las paredes. <b>5 GHz</b> va mucho más rápido, pero cada pared lo frena más.</p><p>El punto de acceso está en el pasillo. Un portátil está en el aula de al lado y un móvil dos aulas más allá.</p>`,
+    points: [['bcast', '5 GHz: rápido, pero corto.'], ['star', '2,4 GHz: más alcance, menos velocidad.'], ['warn', 'Cada pared resta alcance.']],
+    steps: [
+      { t: 'Envía al <b>Portátil aula 2</b> (una pared, 8 m, necesita 200 Mbps) por 5 GHz.', ok: () => sentOk('L1'), focus: '#msend' },
+      { t: 'Envía al <b>Móvil aula 5</b> (dos paredes, 16 m) por 5 GHz. ¿Llega?', ok: () => mev.has('sent-L2'), focus: '#mlink' },
+      { t: 'Cambia el enlace del móvil a <b>Wi-Fi 2,4 GHz</b> y envía otra vez.', ok: () => link('L2')?.medium === 'wifi24' && sentOk('L2'), focus: '[data-link="L2"],[data-medium="wifi24"]' },
+      { t: 'Prueba a poner el portátil también en 2,4 GHz. Mira en la ficha si sigue cumpliendo los 200 Mbps.', ok: () => mev.has('medium-L1-wifi24'), focus: '[data-link="L1"]' },
+    ],
+    quiz: [
+      { q: 'Quieres la máxima velocidad para un portátil en la misma sala que el AP. ¿Qué banda?', opts: ['2,4 GHz', '5 GHz', 'Da igual'], a: 1, why: 'Cerca y sin paredes, 5 GHz es mucho más rápido.' },
+      { q: 'Un móvil a dos paredes no conecta por 5 GHz pero sí por 2,4. ¿Por qué?', opts: ['El móvil es viejo', '2,4 GHz atraviesa mejor las paredes', 'El AP está apagado en 5 GHz'], a: 1, why: 'Las frecuencias más bajas se atenúan menos al atravesar obstáculos.' },
+    ],
+    outro: 'Volvamos al cobre, pero ahora con las manos: vas a hacer un cable.',
+  },
 ];
 
 
