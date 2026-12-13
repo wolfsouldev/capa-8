@@ -149,3 +149,23 @@ export const puzzleOk = (msg: Msg, slots: (HdrId | null)[]) => {
   const w = want(msg);
   return slots.length === w.length && slots.every((s, i) => s === w[i]);
 };
+
+// ---------- clasificar por capas ----------
+export const CLASSIFY: Record<string, { layer: 1 | 2 | 3 | 4 | 7; why: string }> = {
+  HTTP: { layer: 7, why: 'Protocolo de la web: lo hablan el navegador y el servidor.' },
+  DNS: { layer: 7, why: 'Traduce nombres a IP: es un servicio de aplicación.' },
+  TCP: { layer: 4, why: 'Transporte fiable, con puertos y confirmaciones.' },
+  UDP: { layer: 4, why: 'Transporte rápido sin confirmaciones, también con puertos.' },
+  'Puerto 443': { layer: 4, why: 'Los puertos identifican el servicio dentro del equipo: transporte.' },
+  IP: { layer: 3, why: 'Direcciona y encamina paquetes entre redes.' },
+  'Dirección IP': { layer: 3, why: 'La dirección lógica que usa el router.' },
+  'ICMP (ping)': { layer: 3, why: 'Mensajes de control de IP: viaja dentro de IP, sin puertos.' },
+  Router: { layer: 3, why: 'Une redes distintas mirando la IP destino.' },
+  'Dirección MAC': { layer: 2, why: 'La dirección física de la tarjeta, usada dentro de la red local.' },
+  Switch: { layer: 2, why: 'Reenvía tramas mirando la MAC destino.' },
+  Trama: { layer: 2, why: 'La PDU de la capa de enlace.' },
+  Hub: { layer: 1, why: 'Repite la señal eléctrica a todos los puertos, sin entender nada.' },
+  'Cable UTP': { layer: 1, why: 'El medio físico por el que viajan los bits.' },
+  'Fibra óptica': { layer: 1, why: 'Otro medio físico: luz.' },
+};
+export const CLASS_LAYERS: (1 | 2 | 3 | 4 | 7)[] = [7, 4, 3, 2, 1];

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { stages, frame, rows, want, trayFor, puzzleOk, ADDR } from '../src/engine/layers';
+import { stages, frame, rows, want, trayFor, puzzleOk, ADDR, CLASSIFY } from '../src/engine/layers';
 
 const val = (h: { fields: [string, string][] }, k: string) => h.fields.find((f) => f[0] === k)?.[1];
 
@@ -52,5 +52,10 @@ describe('puzzle', () => {
     expect(t).toContain('tcp');
     expect(t.length).toBeGreaterThan(4);
     expect([...trayFor('web')].sort()).toEqual([...want('web')].sort());
+  });
+  it('clasificación: los dispositivos van a su capa', () => {
+    expect(CLASSIFY.Switch.layer).toBe(2);
+    expect(CLASSIFY.Router.layer).toBe(3);
+    expect(CLASSIFY.Hub.layer).toBe(1);
   });
 });
