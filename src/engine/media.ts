@@ -157,3 +157,72 @@ export function receive(bits: string, e: LinkEval, seed = 1): { bits: string; fl
   const out = bits.split('').map((b, i) => (flips.includes(i) ? (b === '1' ? '0' : '1') : b));
   return { bits: out.join(''), flipped: flips };
 }
+
+// ---------------------------------------------------------------------------
+// Taller de cables: crimpar un RJ45 y probarlo.
+
+export type Wire = 'bn' | 'n' | 'bv' | 'a' | 'ba' | 'v' | 'bm' | 'm';
+export const WIRES: Record<Wire, { name: string; pair: number; solid: boolean }> = {
+  bn: { name: 'blanco-naranja', pair: 2, solid: false },
+  n: { name: 'naranja', pair: 2, solid: true },
+  bv: { name: 'blanco-verde', pair: 3, solid: false },
+  a: { name: 'azul', pair: 1, solid: true },
+  ba: { name: 'blanco-azul', pair: 1, solid: false },
+  v: { name: 'verde', pair: 3, solid: true },
+  bm: { name: 'blanco-marrón', pair: 4, solid: false },
+  m: { name: 'marrón', pair: 4, solid: true },
+};
+export const T568B: Wire[] = ['bn', 'n', 'bv', 'a', 'ba', 'v', 'bm', 'm'];
+export const T568A: Wire[] = ['bv', 'v', 'bn', 'a', 'ba', 'n', 'bm', 'm'];
+/** pines que van juntos en un par trenzado (1-2, 3-6, 4-5, 7-8) */
+export const PIN_PAIRS: [number, number][] = [[0, 1], [2, 5], [3, 4], [6, 7]];
+
+export type End = (Wire | null)[];
+export const emptyEnd = (): End => [null, null, null, null, null, null, null, null];
+
+export const stdOf = (e: End): 'A' | 'B' | null =>
+  e.every((w, i) => w === T568B[i]) ? 'B' : e.every((w, i) => w === T568A[i]) ? 'A' : null;
+
+export interface CableTest {
+  /** para cada pin del extremo 1, el pin del extremo 2 con el mismo hilo (o null si está abierto) */
+  map: (number | null)[];
+  kind: 'directo' | 'cruzado' | 'par-partido' | 'mal-cableado' | 'abierto' | 'vacio';
+  stdA: 'A' | 'B' | null;
+  stdB: 'A' | 'B' | null;
+  /** velocidad que negociaría un PC con un switch con este cable */
+  speed: number;
+  msg: string;
+}
+
+export function testCable(a: End, b: End): CableTest {
+  const stdA = stdOf(a),
+    stdB = stdOf(b);
+  if (a.every((w) => !w) && b.every((w) => !w)) return { map: a.map(() => null), kind: 'vacio', stdA, stdB, speed: 0, msg: 'El cable todavía no tiene hilos en los conectores.' };
+  const map = a.map((w) => (w ? (b.indexOf(w) >= 0 ? b.indexOf(w) : null) : null));
+  const open = map.map((m, i) => (m == null ? i : -1)).filter((i) => i >= 0);
+  // pares que usa cada velocidad: 100 Mbps solo 1-2 y 3-6; 1 Gbps los cuatro
+  const pairsOk = (pins: number[]) => pins.every((p) => map[p] != null);
+  const fast = pairsOk([0, 1, 2, 5]);
+  const straight = map.every((m, i) => m === i);
+  const crossed = map[0] === 2 && map[1] === 5 && map[2] === 0 && map[5] === 1;
+  // un par trenzado tiene que llevar dos hilos del mismo color
+  const paired = (e: End) => PIN_PAIRS.every(([x, y]) => !e[x] || !e[y] || WIRES[e[x]!].pair === WIRES[e[y]!].pair);
+
+  if (open.length) {
+    const pins = open.map((i) => i + 1).join(', ');
+    if (fast && straight === false && !map.every((m, i) => m == null || m === i))
+      return { map, kind: 'mal-cableado', stdA, stdB, speed: 0, msg: `Pines sin continuidad (${pins}) y además hay hilos cruzados.` };
+    if (fast && paired(a) && map.every((m, i) => m == null || m === i))
+      return { map, kind: 'abierto', stdA, stdB, speed: 100, msg: `Faltan los pines ${pins}. Con solo los pares 1-2 y 3-6 el enlace sube, pero a 100 Mbps: Gigabit necesita los cuatro pares.` };
+    return { map, kind: 'abierto', stdA, stdB, speed: 0, msg: `Faltan los pines ${pins}. Sin los pares 1-2 y 3-6 no hay enlace.` };
+  }
+  if (straight) {
+    if (stdA) return { map, kind: 'directo', stdA, stdB, speed: 1000, msg: `Cable directo ${stdA === 'B' ? 'T568B' : 'T568A'} en los dos extremos. Continuidad 1 a 8 y pares bien trenzados: Gigabit.` };
+    if (!paired(a))
+      return { map, kind: 'par-partido', stdA, stdB, speed: 100, msg: 'Continuidad 1 a 8, pero los pares están partidos: los hilos 3 y 6 no son del mismo par. El tester simple da OK, y en la práctica hay diafonía, errores y no llega a Gigabit.' };
+    return { map, kind: 'directo', stdA, stdB, speed: 1000, msg: 'Continuidad 1 a 8 con los pares juntos, aunque el orden de colores no es estándar. Funciona, pero cualquiera que lo repare se va a liar: usa T568B.' };
+  }
+  if (crossed && stdA && stdB && stdA !== stdB)
+    return { map, kind: 'cruzado', stdA, stdB, speed: 1000, msg: 'Cable cruzado: T568A en un lado y T568B en el otro. Antes hacía falta para unir dos PC; hoy casi todas las tarjetas tienen Auto-MDIX y se apañan con cualquiera.' };
+  return { map, kind: 'mal-cableado', stdA, stdB, speed: 0, msg: 'Los hilos no van al mismo pin en los dos extremos. No hay enlace fiable.' };
+}
