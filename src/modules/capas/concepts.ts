@@ -1,6 +1,6 @@
 // Módulo 3 · El modelo por capas: fichas de concepto con diagramas.
 import type { ConceptSet } from '../types';
-import { G, INK, MUTE, SOFT, FONT, BAD, ACC_D, LAYER, SHEET, LINE } from '../../kit/diagram';
+import { G, INK, MUTE, SOFT, FONT, BAD, ACC, ACC_D, LAYER, SHEET, LINE } from '../../kit/diagram';
 
 const C7 = LAYER[7], C4 = LAYER[4], C3 = LAYER[3], C2 = LAYER[2], C1 = LAYER[1], C8 = LAYER[8];
 const LC: Record<number, string> = { 7: C7, 6: C7, 5: C7, 4: C4, 3: C3, 2: C2, 1: C1 };
@@ -72,6 +72,21 @@ const DG: Record<string, () => string> = {
     G.svg(250, 'Protocolos de cada capa',
       ([[7, 'HTTP, HTTPS, DNS, DHCP, SSH, SMTP'], [4, 'TCP, UDP'], [3, 'IPv4, IPv6, ICMP'], [2, 'Ethernet, Wi-Fi (802.11), ARP, 802.1Q'], [1, 'UTP, fibra, radio']] as [number, string][]).map(([n, t], i) =>
         bar(20, 14 + i * 46, 150, 40, LC[n], ['Aplicación', 'Transporte', 'Red', 'Enlace', 'Física'][i], undefined, n === 2) + G.t(186, 39 + i * 46, t, { a: 'start', f: FONT.m, s: 13, c: INK })).join('')),
+  abajo: () =>
+    G.svg(290, 'Diagnóstico de abajo arriba',
+      ([[1, 'ip link', '¿hay enlace?', true], [2, 'ip neigh', '¿ARP con el gateway?', true], [3, 'ping 192.168.10.1', '¿llego por IP?', true], [4, 'nc -zv web 80', '¿puerto abierto?', false], [7, 'curl, nslookup', '¿responde el servicio?', null]] as [number, string, string, boolean | null][]).map(([n, cmd, q, ok], i) => {
+        const y = 240 - i * 52;
+        return `<rect x="20" y="${y}" width="40" height="40" rx="8" fill="${LC[n]}"/>` + G.t(40, y + 26, String(n), { f: FONT.m, s: 15, w: 700, c: n === 2 ? INK : '#fff' }) +
+          G.t(76, y + 18, q, { a: 'start', f: FONT.d, s: 14, w: 700, c: ok === null ? MUTE : INK }) + G.t(76, y + 34, cmd, { a: 'start', f: FONT.m, s: 12, c: SOFT }) +
+          (ok === true ? G.ok(330, y + 20, 11) : ok === false ? G.bad(330, y + 20, 11) : G.t(330, y + 25, 'sin probar', { s: 11.5, c: MUTE }));
+      }).join('') +
+      G.w([[380, 260], [380, 50]], ACC, { sw: 2.5, m: true }) + G.hand(500, 120, ['la primera que', 'falla es la avería'], BAD) + G.hand(500, 210, ['empieza', 'por aquí'], ACC_D)),
+  capa8: () =>
+    G.svg(240, 'La capa 8: la persona',
+      ([7, 4, 3, 2, 1] as number[]).map((n, i) => `<rect x="40" y="${70 + i * 32}" width="200" height="28" rx="6" fill="${LC[n]}" opacity=".85"/>` + G.t(140, 89 + i * 32, ['Aplicación', 'Transporte', 'Red', 'Enlace', 'Física'][i], { s: 12.5, w: 700, c: n === 2 ? INK : '#fff' })).join('') +
+      `<rect x="40" y="18" width="200" height="44" rx="10" fill="${SHEET}" stroke="${C8}" stroke-width="3" stroke-dasharray="6 4"/>` + G.t(140, 46, '8 · la persona', { f: FONT.h, s: 24, w: 700, c: C8 }) +
+      G.t(300, 60, ['El chiste de los técnicos:', '«error de capa 8» es un fallo', 'del usuario, no de la red.'], { a: 'start', s: 13, c: INK, lh: 1.4 }) +
+      G.t(300, 150, ['Este curso se llama así porque', 'la capa 8 eres tú: la que diseña,', 'configura y arregla todo lo de abajo.'], { a: 'start', s: 13, c: SOFT, lh: 1.4 })),
 };
 
 export const CONCEPTS: ConceptSet = {
@@ -163,6 +178,26 @@ export const CONCEPTS: ConceptSet = {
       k: ['MAC: de salto a salto.', 'IP: de extremo a extremo.', 'Cada router resta 1 al TTL.'],
       err: 'Creer que el PC pone la MAC del servidor remoto. No la conoce: pone la del gateway.',
       rel: ['dispositivos', 'direcciones', 'encap'], les: 4, dg: DG.router,
+    },
+    {
+      id: 'abajo', sec: 3, t: 'Diagnosticar de abajo arriba', s: 'Prueba capa por capa empezando por el cable. La primera que falla es la avería.',
+      cap: 'Si la capa 3 funciona pero la 4 no, el problema está en la 4, aunque el usuario diga que «no va Internet».',
+      b: `<p>Cuando algo «no funciona», el síntoma casi siempre está arriba («no abre la web»), pero la causa puede estar en cualquier capa. Como cada capa depende de la de abajo, lo eficaz es probar <b>de abajo arriba</b>:</p>
+      <ol><li><b>Física</b>: <code>ip link</code>. ¿Pone <code>LOWER_UP</code> o <code>NO-CARRIER</code>?</li><li><b>Enlace</b>: <code>ip neigh</code>. ¿Tengo la MAC del gateway?</li><li><b>Red</b>: <code>ip a</code>, <code>ip route</code> y <code>ping</code> al gateway y a una IP de fuera.</li><li><b>Transporte</b>: <code>nc -zv servidor puerto</code>. ¿El puerto contesta?</li><li><b>Aplicación</b>: <code>nslookup</code> para el nombre, <code>curl -I</code> para la web.</li></ol>
+      <p>La <b>primera capa que falla</b> es donde está la avería. No pierdas tiempo arriba si abajo ya hay algo roto.</p>`,
+      k: ['De abajo arriba.', 'La primera que falla es la avería.', 'Si va por IP y no por nombre: DNS.'],
+      net: 'En el laboratorio tienes un terminal con todas estas órdenes. Practica con averías distintas en el modo libre.',
+      err: 'Reinstalar el navegador cuando el cable está desenchufado.',
+      rel: ['dispositivos', 'protocolos'], les: 5, dg: DG.abajo,
+    },
+    {
+      id: 'capa8', sec: 3, t: 'La capa 8', s: 'La broma de los técnicos: por encima de la aplicación está la persona. Y también la que lo arregla todo.',
+      cap: 'La capa que no está en ningún estándar.',
+      b: `<p>Entre técnicos, un <b>«error de capa 8»</b> es un fallo del usuario: la contraseña mal escrita, el cable que alguien desenchufó para cargar el móvil, la IP puesta «a ojo».</p>
+      <p>Pero la capa 8 también es quien <b>diseña, configura y documenta</b> la red. La mayoría de las caídas de verdad no vienen de un cable roto, sino de un cambio mal hecho por una persona.</p>
+      <p>Por eso este curso se llama <b>Capa 8</b>: aprender redes es aprender a ser una buena capa 8.</p>`,
+      k: ['Capa 8: la persona.', 'La mayoría de los fallos son de configuración.', 'Documenta lo que cambias.'],
+      rel: ['abajo', 'porque'], dg: DG.capa8,
     },
   ],
 };
