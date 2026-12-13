@@ -1,6 +1,6 @@
 // Módulo 3 · El modelo por capas: fichas de concepto con diagramas.
 import type { ConceptSet } from '../types';
-import { G, INK, MUTE, SOFT, FONT, ACC_D, LAYER, SHEET, LINE } from '../../kit/diagram';
+import { G, INK, MUTE, SOFT, FONT, BAD, ACC_D, LAYER, SHEET, LINE } from '../../kit/diagram';
 
 const C7 = LAYER[7], C4 = LAYER[4], C3 = LAYER[3], C2 = LAYER[2], C1 = LAYER[1], C8 = LAYER[8];
 const LC: Record<number, string> = { 7: C7, 6: C7, 5: C7, 4: C4, 3: C3, 2: C2, 1: C1 };
@@ -45,6 +45,29 @@ const DG: Record<string, () => string> = {
         `<rect x="${20 + i * 122}" y="40" width="112" height="112" rx="12" fill="${SHEET}" stroke="${LC[n]}" stroke-width="3"/>` + `<rect x="${20 + i * 122}" y="40" width="112" height="30" rx="12" fill="${LC[n]}"/>` +
         G.t(76 + i * 122, 61, `capa ${n}`, { f: FONT.m, s: 12, w: 700, c: n === 2 ? INK : '#fff' }) + G.t(76 + i * 122, 103, t, { f: FONT.d, s: 17, w: 800, c: INK }) + G.t(76 + i * 122, 128, d.split(' ').length > 3 ? [d.split(' ').slice(0, 3).join(' '), d.split(' ').slice(3).join(' ')] : d, { s: 11, c: MUTE })).join('') +
       G.hand(320, 195, 'PDU: el nombre del paquete según la capa', ACC_D)),
+  direcciones: () =>
+    G.svg(240, 'Una dirección para cada capa',
+      [[7, 'Nombre', 'intranet.campus.lab', 'lo recuerdan las personas'], [4, 'Puerto', '80, 443, 53', 'qué programa dentro del equipo'], [3, 'Dirección IP', '192.168.10.23', 'qué equipo, en qué red'], [2, 'Dirección MAC', '52:54:00:3a:1c:07', 'qué tarjeta, en esta red local']].map(([n, t, v, d], i) =>
+        `<rect x="20" y="${14 + i * 54}" width="8" height="44" rx="3" fill="${LC[n as number]}"/>` + G.t(40, 32 + i * 54, t as string, { a: 'start', f: FONT.d, s: 14.5, w: 700, c: INK }) + G.t(40, 50 + i * 54, d as string, { a: 'start', s: 12, c: MUTE }) +
+        G.t(620, 42 + i * 54, v as string, { a: 'end', f: FONT.m, s: 14, w: 700, c: LC[n as number] === C2 ? '#a35f00' : LC[n as number] })).join('')),
+  dispositivos: () => {
+    const st = (x: number, n: number, name: string) => {
+      const ns = [7, 4, 3, 2, 1].filter((k) => k <= n || n === 7);
+      return ns.map((k, i) => `<rect x="${x}" y="${200 - (ns.length - i) * 32}" width="110" height="28" rx="6" fill="${LC[k]}" opacity=".9"/>` + G.t(x + 55, 219 - (ns.length - i) * 32, String(k), { f: FONT.m, s: 12, w: 700, c: k === 2 ? INK : '#fff' })).join('') + G.t(x + 55, 222, name, { f: FONT.d, s: 14, w: 700, c: INK });
+    };
+    return G.svg(240, 'Hasta qué capa sube cada aparato',
+      st(20, 1, 'Hub, cable') + st(150, 2, 'Switch') + st(280, 3, 'Router') + st(410, 7, 'PC y servidor') +
+      G.t(590, 120, ['solo los', 'extremos', 'usan las', '7 capas'], { s: 12.5, c: SOFT }));
+  },
+  router: () =>
+    G.svg(260, 'El router cambia las MAC y mantiene las IP',
+      G.dev(90, 60, 'pc', 'PC', '192.168.10.23') + G.dev(320, 60, 'router', 'Router') + G.dev(550, 60, 'server', 'Servidor', '10.0.20.80') +
+      G.w([[150, 60], [262, 60]], '#c8742a', { sw: 3 }) + G.w([[378, 60], [490, 60]], '#c8742a', { sw: 3 }) +
+      G.t(205, 120, 'tramo 1', { f: FONT.d, s: 13, w: 700, c: INK }) + G.t(435, 120, 'tramo 2', { f: FONT.d, s: 13, w: 700, c: INK }) +
+      blk(130, 150, 134, C2, 'MAC: PC a router', true) + blk(360, 150, 134, C2, 'MAC: router a srv', true) +
+      blk(130, 150, 170, C3, 'IP: .23 a 10.0.20.80') + blk(360, 150, 170, C3, 'IP: .23 a 10.0.20.80') +
+      G.t(205, 222, 'TTL 64', { f: FONT.m, s: 12, c: INK }) + G.t(435, 222, 'TTL 63', { f: FONT.m, s: 12, c: BAD, w: 700 }) +
+      G.hand(320, 250, 'las MAC cambian en cada salto; las IP viajan enteras', ACC_D)),
   protocolos: () =>
     G.svg(250, 'Protocolos de cada capa',
       ([[7, 'HTTP, HTTPS, DNS, DHCP, SSH, SMTP'], [4, 'TCP, UDP'], [3, 'IPv4, IPv6, ICMP'], [2, 'Ethernet, Wi-Fi (802.11), ARP, 802.1Q'], [1, 'UTP, fibra, radio']] as [number, string][]).map(([n, t], i) =>
@@ -112,6 +135,34 @@ export const CONCEPTS: ConceptSet = {
       <p>Usar bien estos nombres ayuda a entenderse: si alguien dice «el switch descarta la <b>trama</b>», sabes que habla de capa 2; si dice «el router descarta el <b>paquete</b>», de capa 3.</p>`,
       k: ['Datos, segmento, paquete, trama, bits.', 'El nombre te dice de qué capa se habla.', 'UDP: datagrama.'],
       rel: ['encap'], les: 2, dg: DG.pdu,
+    },
+    {
+      id: 'direcciones', sec: 2, t: 'Una dirección por capa', s: 'Nombre para las personas, puerto para el programa, IP para el equipo y MAC para la tarjeta.',
+      cap: 'Cuatro direcciones distintas para cuatro preguntas distintas.',
+      b: `<p>Cada capa necesita saber «a quién» va lo suyo, y cada una usa su propia dirección:</p>
+      <ul><li><b>Nombre</b> (aplicación): <code>intranet.campus.lab</code>. Para personas. El DNS lo traduce a IP.</li><li><b>Puerto</b> (transporte): 80, 443, 53. Qué <b>programa</b> dentro del equipo.</li><li><b>Dirección IP</b> (red): qué <b>equipo</b> y en qué red. Viaja de extremo a extremo.</li><li><b>Dirección MAC</b> (enlace): qué <b>tarjeta</b> dentro de la red local. Solo sirve hasta el siguiente router.</li></ul>`,
+      k: ['Nombre, puerto, IP y MAC.', 'La IP llega hasta el final.', 'La MAC solo vale dentro de la red local.'],
+      rel: ['router', 'protocolos'], les: 3, dg: DG.direcciones,
+    },
+    {
+      id: 'dispositivos', sec: 3, t: 'Qué mira cada aparato', s: 'El hub no mira nada, el switch mira la MAC, el router mira la IP. Solo los extremos usan todas las capas.',
+      cap: 'Cuanto más «listo» es el aparato, más capas sube para decidir.',
+      b: `<p>Cada aparato de red sube por la pila <b>solo lo necesario</b> para hacer su trabajo:</p>
+      <ul><li><b>Cable y hub</b>: capa 1. Repiten la señal sin entenderla.</li><li><b>Switch</b>: capa 2. Lee la <b>MAC destino</b> de la trama y decide el puerto. No abre el paquete IP.</li><li><b>Router</b>: capa 3. Lee la <b>IP destino</b> y decide por dónde sale. Cambia la cabecera Ethernet.</li><li><b>Firewall</b>: capas 3 a 7, según lo que filtre.</li><li><b>PC y servidor</b>: las usan todas.</li></ul>
+      <p>Por eso se habla de «switch de capa 3»: un switch que además sabe enrutar.</p>`,
+      k: ['Hub: 1. Switch: 2. Router: 3.', 'Cada aparato sube solo lo que necesita.', 'Los extremos usan las 7.'],
+      net: 'El TL-SG3428 del laboratorio es un switch gestionable de capa 2 con algunas funciones de capa 3.',
+      rel: ['router', 'direcciones'], les: 3, dg: DG.dispositivos,
+    },
+    {
+      id: 'router', sec: 3, t: 'Las MAC cambian, las IP no', s: 'En cada salto el router pone una cabecera Ethernet nueva. Las IP de origen y destino viajan intactas.',
+      cap: 'Entre el PC y el servidor hay dos tramos: dos tramas distintas, un único paquete IP.',
+      b: `<p>Tu PC quiere hablar con un servidor de otra red. Mira lo que pasa con las direcciones:</p>
+      <ul><li>En el primer tramo, la trama va de la <b>MAC de tu PC</b> a la <b>MAC del router</b> (el gateway). La IP destino ya es la del servidor.</li><li>El router quita la trama, lee la IP, <b>resta 1 al TTL</b> y crea una <b>trama nueva</b>: de su MAC a la del servidor.</li><li>Las <b>IP de origen y destino no cambian</b> en todo el camino (salvo que haya NAT, que verás más adelante).</li></ul>
+      <p>Por eso decimos que la IP es de extremo a extremo y la MAC es de salto a salto.</p>`,
+      k: ['MAC: de salto a salto.', 'IP: de extremo a extremo.', 'Cada router resta 1 al TTL.'],
+      err: 'Creer que el PC pone la MAC del servidor remoto. No la conoce: pone la del gateway.',
+      rel: ['dispositivos', 'direcciones', 'encap'], les: 4, dg: DG.router,
     },
   ],
 };
