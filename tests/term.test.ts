@@ -47,3 +47,36 @@ describe('ip', () => {
     expect(exec('ping -c 1 192.168.10.1', n).ok).toBe(false);
   });
 });
+
+describe('ping', () => {
+  it('a la puerta de enlace responde, 0% de pérdida', () => {
+    const r = run('ping -c 3 192.168.10.1');
+    expect(r.ok).toBe(true);
+    const t = text(r);
+    expect(t.match(/icmp_seq=/g)).toHaveLength(3);
+    expect(t).toContain('3 packets transmitted, 3 received');
+    expect(t).toContain('0% packet loss');
+  });
+  it('un equipo apagado de la LAN: Destination Host Unreachable', () => {
+    const r = run('ping -c 2 192.168.10.30');
+    expect(r.ok).toBe(false);
+    expect(text(r)).toContain('Destination Host Unreachable');
+  });
+  it('por nombre resuelve con DNS', () => {
+    const t = text(run('ping -c 1 example.com'));
+    expect(t).toContain('PING example.com (203.0.113.10)');
+  });
+  it('sin DNS: fallo de resolución, pero la IP sí responde', () => {
+    const o = { dnsBroken: true };
+    expect(text(run('ping -c 1 example.com', o))).toContain('Temporary failure in name resolution');
+    expect(run('ping -c 1 8.8.8.8', o).ok).toBe(true);
+  });
+  it('sin gateway: Network is unreachable hacia fuera', () => {
+    expect(text(run('ping -c 1 8.8.8.8', { gw: undefined }))).toContain('Network is unreachable');
+  });
+  it('sin Internet en el router: 100% de pérdida', () => {
+    const r = run('ping -c 2 8.8.8.8', { internet: false });
+    expect(r.ok).toBe(false);
+    expect(text(r)).toContain('100% packet loss');
+  });
+});

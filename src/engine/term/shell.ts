@@ -1,5 +1,5 @@
 // Intérprete de órdenes Linux simulado. Devuelve la salida en trozos con retardos para animarla.
-import { SimNet, netOf, bcastOf, type Iface } from './net';
+import { SimNet, netOf, bcastOf, jitter, type Iface } from './net';
 
 export type Seg = [string, string?];
 export type Line = Seg[];
@@ -22,7 +22,7 @@ const plain = (t: string): Line => [[t]];
 const err = (t: string): Line => [[t, 'err']];
 const done = (cmd: string, args: string[], lines: Line[], ok = true, wait = 0): RunResult => ({ cmd, args, chunks: [{ lines, wait }], ok });
 
-export const COMMANDS = ['ip', 'hostname', 'whoami', 'clear', 'help', 'history', 'man', 'ifconfig', 'ipconfig', 'sudo', 'exit', 'echo', 'uname'];
+export const COMMANDS = ['ip', 'ping', 'traceroute', 'tracepath', 'hostname', 'whoami', 'clear', 'help', 'history', 'man', 'ifconfig', 'ipconfig', 'sudo', 'exit', 'echo', 'uname'];
 
 const HELP: [string, string][] = [
   ['ip a', 'direcciones IP y estado de cada interfaz'],
@@ -30,6 +30,8 @@ const HELP: [string, string][] = [
   ['ip link', 'solo el enlace: si la interfaz está UP y si hay cable'],
   ['ip route', 'tabla de rutas y puerta de enlace'],
   ['ip neigh', 'caché ARP: IP y MAC de los vecinos'],
+  ['ping -c 4 <destino>', '¿responde ese equipo? (ICMP)'],
+  ['traceroute <destino>', 'por qué routers pasa el camino'],
   ['hostname -I', 'las IP de este equipo'],
   ['clear', 'limpia la pantalla (o Ctrl+L)'],
 ];
@@ -91,6 +93,94 @@ function ipNeigh(net: SimNet): Line[] {
     .map((p) => (p.up ? L([p.ip, 'key'], ` dev ${net.i.name} lladdr `, [p.mac || '00:00:00:00:00:00', 'val'], ' ', ['REACHABLE', 'ok']) : L([p.ip, 'key'], ` dev ${net.i.name} `, ['FAILED', 'err'])));
 }
 
+function parseCount(args: string[], def = 4) {
+  const k = args.indexOf('-c');
+  if (k >= 0) {
+    const n = parseInt(args[k + 1], 10);
+    args.splice(k, 2);
+    return Number.isFinite(n) && n > 0 ? Math.min(n, 10) : def;
+  }
+  return def;
+}
+
+function ping(net: SimNet, args: string[]): RunResult {
+  const a = [...args];
+  const n = parseCount(a);
+  const dst = a.find((x) => !x.startsWith('-'));
+  if (!dst) return done('ping', args, [err('ping: usage error: Destination address required')], false);
+  const lk = net.lookup(dst);
+  if (!lk.ok) {
+    const why = lk.why === 'NXDOMAIN' ? 'Name or service not known' : 'Temporary failure in name resolution';
+    return done('ping', args, [err(`ping: ${dst}: ${why}`)], false, 300);
+  }
+  const ip = lk.ip;
+  const isB = ip === '255.255.255.255' || (!!net.i.ip && net.i.prefix != null && net.i.prefix <= 30 && ip === bcastOf(net.i.ip, net.i.prefix));
+  if (isB && !args.includes('-b')) return done('ping', args, [err('ping: Do you want to ping broadcast? Then -b. If not, check your local firewall rules')], false, 100);
+  // Linux ignora por defecto los ping a broadcast (net.ipv4.icmp_echo_ignore_broadcasts = 1)
+  const r: ReturnType<SimNet['ping']> = isB ? { ok: false, why: 'timeout' } : net.ping(ip);
+  if (!r.ok && r.why === 'no-route') return done('ping', args, [err('ping: connect: Network is unreachable')], false, 120);
+  const rnd = jitter(ip + n);
+  const head: Chunk = { lines: [...(isB ? [L(['WARNING: pinging broadcast address', 'warn'])] : []), L('PING ', [dst, 'key'], ` (${ip}) 56(84) bytes of data.`)] };
+  const chunks: Chunk[] = [head];
+  const times: number[] = [];
+  for (let k = 1; k <= n; k++) {
+    if (r.ok && net.s.loss && k % Math.max(2, Math.round(1 / net.s.loss)) === 0) chunks.push({ wait: 1000, lines: [] });
+    else if (r.ok) {
+      const t = +(r.ms * (0.85 + rnd() * 0.35)).toFixed(r.ms < 2 ? 3 : 1);
+      times.push(t);
+      chunks.push({ wait: 600, lines: [L('64 bytes from ', [lk.name !== ip ? `${lk.name} (${ip})` : ip, 'val'], `: icmp_seq=${k} ttl=${r.ttl} time=`, [`${t} ms`, 'ok'])] });
+    } else if (r.why === 'host-unreach') {
+      chunks.push({ wait: k === 1 ? 2400 : 600, lines: [L(`From ${r.from} icmp_seq=${k} `, ['Destination Host Unreachable', 'err'])] });
+    } else chunks.push({ wait: 900, lines: [] });
+  }
+  const got = times.length;
+  const loss = Math.round(((n - got) / n) * 100);
+  const st: Line[] = [plain(''), L([`--- ${dst} ping statistics ---`, 'mute'])];
+  st.push(L(`${n} packets transmitted, ${got} received, ${!r.ok && r.why === 'host-unreach' ? `+${n} errors, ` : ''}`, [`${loss}% packet loss`, loss ? 'err' : 'ok'], `, time ${(n - 1) * 1001 + 3}ms`));
+  if (got) {
+    const mn = Math.min(...times), mx = Math.max(...times), av = times.reduce((x, y) => x + y, 0) / got;
+    const md = Math.sqrt(times.reduce((x, y) => x + (y - av) ** 2, 0) / got);
+    st.push(plain(`rtt min/avg/max/mdev = ${mn.toFixed(3)}/${av.toFixed(3)}/${mx.toFixed(3)}/${md.toFixed(3)} ms`));
+  }
+  chunks.push({ wait: 300, lines: st });
+  return { cmd: 'ping', args, chunks, ok: got > 0 };
+}
+
+function traceroute(net: SimNet, args: string[], cmd: string): RunResult {
+  const dst = args.find((x) => !x.startsWith('-'));
+  if (!dst) return done(cmd, args, [plain(`Uso: ${cmd} <destino>`)], false);
+  const lk = net.lookup(dst);
+  if (!lk.ok) return done(cmd, args, [err(`${dst}: Temporary failure in name resolution`), err(`Cannot handle "host" cmdline arg \`${dst}' on position 1 (argc 1)`)], false, 300);
+  if (!net.linkOk()) return done(cmd, args, [err('connect: Network is unreachable')], false, 200);
+  const hops = net.trace(lk.ip);
+  const rnd = jitter(lk.ip);
+  if (cmd === 'tracepath') {
+    const tc: Chunk[] = [{ lines: [L(' 1?: [LOCALHOST]', '                      pmtu 1500')] }];
+    hops.forEach((h, k) => {
+      const n = `${String(k + 1).padStart(2, ' ')}:  `;
+      if (h.ms == null) tc.push({ wait: 900, lines: [L(n, ['no reply', 'mute'])] });
+      else {
+        const name = h.name ?? h.ip;
+        tc.push({ wait: 350, lines: [L(n, [name, 'key'], ' '.repeat(Math.max(1, 38 - name.length)), `${(h.ms * (0.9 + rnd() * 0.25)).toFixed(3)}ms`, k === hops.length - 1 ? ' reached' : '')] });
+      }
+    });
+    tc.push({ lines: [plain(`     Resume: pmtu 1500 hops ${hops.length} back ${hops.length}`)] });
+    const end = hops[hops.length - 1];
+    return { cmd, args, chunks: tc, ok: !!end && end.ip === lk.ip };
+  }
+  const chunks: Chunk[] = [{ lines: [plain(`traceroute to ${dst} (${lk.ip}), 30 hops max, 60 byte packets`)] }];
+  hops.forEach((h, k) => {
+    const n = String(k + 1).padStart(2, ' ');
+    if (h.ms == null) chunks.push({ wait: 900, lines: [L(`${n}  `, ['* * *', 'mute'])] });
+    else {
+      const t = () => (h.ms! * (0.9 + rnd() * 0.25)).toFixed(3) + ' ms';
+      chunks.push({ wait: 350, lines: [L(`${n}  `, [h.name ?? h.ip, 'key'], ` (${h.ip})  ${t()}  ${t()}  ${t()}`)] });
+    }
+  });
+  const last = hops[hops.length - 1];
+  return { cmd, args, chunks, ok: !!last && last.ip === lk.ip };
+}
+
 function ipCmd(net: SimNet, args: string[]): RunResult {
   const a = [...args];
   let brief = false;
@@ -146,6 +236,11 @@ export function exec(lineIn: string, net: SimNet, history: string[] = []): RunRe
       }
       return ipCmd(net, args);
     }
+    case 'ping':
+      return ping(net, args);
+    case 'traceroute':
+    case 'tracepath':
+      return traceroute(net, args, cmd);
     case 'hostname':
       return done(cmd, args, [args.includes('-I') ? plain((net.i.up && net.i.ip ? net.i.ip + ' ' : '') + '') : plain(net.s.hostname)]);
     case 'whoami':
