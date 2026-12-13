@@ -83,3 +83,48 @@
     </div>
   </div>
 </div>
+
+<style>
+  .crimp { flex: 1; min-height: 0; overflow: auto; padding: 16px 20px; display: grid; gap: 16px; align-content: start; }
+  .ends { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .end { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; background: var(--sheet-2); min-width: 0; }
+  .end.on { border-color: var(--acc); background: var(--acc-t); }
+  .eh { display: flex; justify-content: space-between; align-items: baseline; width: 100%; background: none; border: 0; padding: 0 0 8px; cursor: pointer; font: inherit; color: var(--ink); }
+  .eh b { font-family: var(--fd); font-size: 16px; }
+  .eh span { font-size: 13px; color: var(--mute); }
+  .rj { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; padding: 12px 12px 8px; background: var(--rj-body); border: 2px solid var(--rj-line); border-radius: 8px 8px 16px 16px; height: 120px; }
+  .pin { border: 1px dashed var(--rj-line); border-radius: 4px; background: var(--sheet); padding: 0; display: flex; cursor: pointer; min-width: 0; }
+  .pin.empty { cursor: default; }
+  .pin:disabled:not(.empty) { cursor: not-allowed; }
+  .pin .w { flex: 1; border-radius: 3px; }
+  .nums { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; padding: 4px 12px 0; text-align: center; font-family: var(--fm); font-size: 12px; color: var(--mute); }
+  .w { display: inline-block; border: 1px solid var(--w-line); }
+  .w.naranja { background: var(--w-naranja); }
+  .w.verde { background: var(--w-verde); }
+  .w.azul { background: var(--w-azul); }
+  .w.marron { background: var(--w-marron); }
+  .w.str.naranja { background: repeating-linear-gradient(160deg, var(--w-blanco) 0 8px, var(--w-naranja) 8px 12px); }
+  .w.str.verde { background: repeating-linear-gradient(160deg, var(--w-blanco) 0 8px, var(--w-verde) 8px 12px); }
+  .w.str.azul { background: repeating-linear-gradient(160deg, var(--w-blanco) 0 8px, var(--w-azul) 8px 12px); }
+  .w.str.marron { background: repeating-linear-gradient(160deg, var(--w-blanco) 0 8px, var(--w-marron) 8px 12px); }
+  .tray { display: grid; gap: 8px; }
+  .tl { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+  .wires { display: flex; flex-wrap: wrap; gap: 8px; }
+  .wb { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line-2); background: var(--sheet); border-radius: 999px; padding: 4px 12px 4px 4px; font: inherit; font-size: 14px; cursor: pointer; color: var(--ink); }
+  .wb .w { width: 28px; height: 16px; border-radius: 999px; }
+  .wb:hover:not(:disabled) { border-color: var(--acc); }
+  .wb:disabled { cursor: not-allowed; color: var(--mute); background: var(--paper-2); border-style: dashed; }
+  .wb:disabled .w { filter: grayscale(0.8); }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tester { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px; background: var(--hw-body); border-radius: 12px; color: var(--hw-text); }
+  .tb b { font-family: var(--fd); font-size: 14px; color: var(--code-ink); }
+  .leds { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+  .led { display: grid; place-items: center; height: 28px; border-radius: 50%; background: var(--hw-port); border: 1px solid var(--hw-edge); font-family: var(--fm); font-size: 12px; color: var(--hw-text-2); }
+  .led.on { background: var(--led); color: var(--hw-side); box-shadow: 0 0 12px var(--led); }
+  .res { grid-column: 1 / -1; background: var(--sheet); color: var(--ink); border-radius: 8px; padding: 8px 12px; min-height: 56px; }
+  .res b { font-family: var(--fd); font-size: 16px; color: var(--warn-ink); }
+  .res b.ok { color: var(--ok-ink); }
+  .res b.bad { color: var(--bad-ink); }
+  .res p { margin: 4px 0 0; font-size: 14.5px; }
+  .mut { color: var(--mute); }
+</style>
