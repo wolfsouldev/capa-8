@@ -65,3 +65,32 @@
     </div>
   </div>
 </div>
+
+<style>
+  .diag { flex: 1; min-height: 0; overflow: auto; padding: 12px 16px; display: grid; gap: 12px; align-content: start; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; }
+  .who { background: var(--warn-t); border-left: 4px solid var(--warn); border-radius: 8px; padding: 8px 12px; }
+  .who p { margin: 4px 0; font-size: 15px; }
+  .who small { color: var(--ink-2); font-size: 13px; }
+  .ver { background: var(--sheet-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  .vb { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .vb .ko { text-decoration: line-through; color: var(--bad-ink); border-style: dashed; cursor: not-allowed; }
+  .ok { color: var(--ok-ink); margin: 8px 0 0; font-size: 14.5px; }
+  .bad { color: var(--bad-ink); margin: 8px 0 0; font-size: 14.5px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr); gap: 12px; align-items: start; }
+  .ladder { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .ladder li { display: flex; gap: 8px; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+  .ln { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-family: var(--fm); font-weight: 700; color: var(--on-color); }
+  .l7 .ln { background: var(--l7); }
+  .l4 .ln { background: var(--l4); }
+  .l3 .ln { background: var(--l3); }
+  .l2 .ln { background: var(--l2); color: var(--ink); }
+  .l1 .ln { background: var(--l1); }
+  .ladder b { font-family: var(--fd); font-size: 14.5px; }
+  .ladder p { margin: 0 0 4px; font-size: 13.5px; color: var(--ink-2); }
+  .cm { display: flex; flex-wrap: wrap; gap: 4px; }
+  .cm button { border: 1px solid var(--line-2); background: var(--sheet-2); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+  .cm button:hover { border-color: var(--acc); }
+  .cm code { font-family: var(--fm); font-size: 12px; background: none; padding: 0; }
+  .tw { min-width: 0; }
+</style>
