@@ -1,6 +1,6 @@
 // Módulo 2 · Medios y cables: lecciones, retos y escenarios.
 import type { Lesson, Challenge, Preset } from '../types';
-import { MS, mev, scene, link, evalOf, sentOk, cableTest, type Zone } from '../../labs/media/store.svelte';
+import { MS, mev, scene, link, evalOf, sentOk, allOk, cost, cableTest, nego, type Zone } from '../../labs/media/store.svelte';
 import { T568B, T568A, MEDIA, emptyEnd, type End } from '../../engine/media';
 
 const Z = (x: number, y: number, w: number, h: number, label: string, env: Zone['env']): Zone => ({ x, y, w, h, label, env });
@@ -173,6 +173,49 @@ export const LESSONS: Lesson[] = [
 
 
 export const CHALLENGES: Challenge[] = [
+  {
+    id: 'mc1', lvl: 'BÁSICO', title: 'Cablea el campus', th: 'star', setup: () => campus(),
+    brief: `<p>Hay que conectar el campus entero y ningún enlace tiene medio todavía. Cada enlace tiene su distancia, su entorno y la velocidad que necesita.</p><p>Elige para cada uno un medio que <b>cumpla</b>: punto verde en el mapa.</p>`,
+    hints: ['Entre edificios y a más de 100 m: fibra. A 3 km, solo la monomodo llega.', 'La cámara del taller está en una nave con motores y se alimenta por el cable.', 'Los portátiles no tienen puerto de cable.'],
+    checks: [
+      ['El PC del aula cumple', () => ok('L1')],
+      ['El enlace entre edificios cumple (10 Gbps a 180 m, al aire libre)', () => ok('L2')],
+      ['La cámara del taller cumple (ruido y PoE)', () => ok('L3')],
+      ['Los portátiles cumplen', () => ok('L4')],
+      ['La sede remota cumple (3,2 km)', () => ok('L5')],
+    ],
+  },
+  {
+    id: 'mc2', lvl: 'INTERMEDIO', title: 'Con lo justo', th: 'save', setup: () => campus(),
+    brief: `<p>Mismo campus, pero el presupuesto es ajustado. Cada medio tiene un coste relativo (los símbolos € de la ficha).</p><p>Haz que <b>todo cumpla</b> gastando <b>12 € o menos</b> en total.</p>`,
+    hints: ['Si un enlace cumple con un medio más barato, no pongas el caro.', 'Para el PC del aula, el Cat5e da 1 Gbps hasta 100 m.', 'Entre los edificios, la multimodo llega y es más barata que la monomodo.'],
+    checks: [
+      ['Todos los enlaces cumplen', () => allOk()],
+      ['El coste total es de 12 € o menos', () => allOk() && cost() <= 12],
+    ],
+  },
+  {
+    id: 'mc3', lvl: 'INTERMEDIO', title: 'El latiguillo del rack', th: 'port', view: 'taller', setup: () => taller([...T568A], [...T568B]),
+    brief: `<p>Un compañero dejó un cable a medio hacer: un extremo con una norma y el otro con otra. En el rack todo es <b>T568B</b>.</p><p>Rehaz el extremo que esté mal y pruébalo con el tester.</p>`,
+    hints: ['Mira en la ficha las dos normas y compáralas con cada extremo.', 'El extremo 1 está en T568A: tienes que cambiar el orden de los pares naranja y verde.'],
+    checks: [
+      ['Extremo 1 en T568B', () => MS.S.a.every((w, i) => w === T568B[i])],
+      ['Extremo 2 en T568B', () => MS.S.b.every((w, i) => w === T568B[i])],
+      ['Probado con el tester: cable directo', () => mev.has('tested-directo') && cableTest().kind === 'directo'],
+    ],
+  },
+  {
+    id: 'mc4', lvl: 'AVANZADO', title: 'La red va lenta', th: 'spy', view: 'term',
+    setup: () => puesto({ crimp: true, a: T568B.map((w, i) => ([3, 4, 6, 7].includes(i) ? null : w)) as any, b: T568B.map((w, i) => ([3, 4, 6, 7].includes(i) ? null : w)) as any, nic: { auto: false, speed: 100, duplex: 'Half' }, sw: { auto: true, speed: 1000, duplex: 'Full' } }),
+    brief: `<p>pc-taller va lento. Lo conectaron con un cable hecho en el taller y alguien tocó la configuración de la tarjeta.</p><p>Diagnostícalo con el terminal y déjalo a <b>1 Gbps full dúplex</b>. Hay <b>dos</b> problemas.</p>`,
+    hints: ['Empieza por ethtool eth0. ¿La autonegociación está activa?', 'sudo ethtool -s eth0 autoneg on devuelve la tarjeta a automático.', 'Aun en automático no pasa de 100 Mbps: mira el cable en el taller. Gigabit necesita los cuatro pares.'],
+    checks: [
+      ['La tarjeta negocia sola (autoneg on)', () => MS.S.nic.auto],
+      ['El cable tiene los 8 hilos bien', () => cableTest().kind === 'directo'],
+      ['El enlace va a 1 Gbps full, sin dúplex distinto', () => { const n = nego(); return n.up && n.speed === 1000 && n.pc === 'Full' && !n.mismatch; }],
+      ['Comprobado con ethtool después del arreglo', () => mev.has('ethtool-1000')],
+    ],
+  },
 ];
 
 export const PRESETS: Preset[] = [
