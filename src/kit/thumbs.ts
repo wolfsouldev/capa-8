@@ -28,6 +28,9 @@ const B: Record<string, string> = {
   clock: `<circle cx="32" cy="26" r="17" fill="#fffdf8" stroke="${INK}" stroke-width="2.4"/><path d="M32 15v11l8 5" stroke="${A}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
   spy: `${sw(30)}${pc(14, 12)}${pc(50, 12, R)}<path d="M14 21v9M50 21v9" stroke="${O}" stroke-width="2"/>`,
   build: `${sw(6)}${sw(32)}<path d="M32 22v10" stroke="${O}" stroke-width="3"/>`,
+  bits: [1, 1, 0, 0, 1, 0, 1, 0].map((b, i) => `<rect x="${4 + i * 7.2}" y="18" width="6" height="16" rx="1.5" fill="${b ? INK : '#fffdf8'}" stroke="${INK}" stroke-width="1.2"/>`).join(''),
+  mask: `${Array.from({ length: 8 }, (_, i) => `<rect x="${4 + i * 7.2}" y="18" width="6" height="16" rx="1.5" fill="${i < 5 ? G : A2}"/>`).join('')}<path d="M39.5 10v32" stroke="${INK}" stroke-width="2" stroke-dasharray="3 2"/>`,
+  ipnet: `${pc(14, 16)}${pc(50, 16)}${pc(32, 40, R)}<rect x="4" y="2" width="56" height="26" rx="6" fill="none" stroke="${G}" stroke-width="1.8" stroke-dasharray="3 2"/>`,
 };
 
 export const thumb = (k?: string) => `<svg viewBox="0 0 64 52" width="54" height="44" aria-hidden="true">${B[k || 'switch'] || B.switch}</svg>`;
