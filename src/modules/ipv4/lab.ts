@@ -305,4 +305,16 @@ const FAULTS: ((s: IpS) => void)[] = [
 const randBytes = () => Array.from({ length: 6 }, () => 1 + Math.floor(Math.random() * 254));
 
 export const PRESETS: Preset[] = [
+  { id: 'calc', title: 'Calculadora IPv4', th: 'bits', view: 'bits', desc: 'Cualquier IP y prefijo: red, broadcast, rango, tipo y la operación en bits.', make: () => calcAt('172.16.40.9', 20) },
+  { id: 'aula', title: 'Red del aula', th: 'ipnet', view: 'lab', desc: 'Router, tres PCs, un servidor y la impresora. Cambia lo que quieras y prueba con ping.', make: aulaSana },
+  {
+    id: 'averia', title: 'Avería al azar', th: 'spy', view: 'lab', desc: 'El aula con un fallo de configuración escondido. Cárgalo otra vez para otro.',
+    make: () => {
+      const s = aulaSana();
+      FAULTS[Math.floor(Math.random() * FAULTS.length)](s);
+      return s;
+    },
+  },
+  { id: 'binario', title: 'Práctica de binario', th: 'two', view: 'bits', desc: 'Seis números al azar para formar con bits.', make: () => S({ drill: { k: 'bin', targets: randBytes() } }) },
+  { id: 'term', title: 'Terminal', th: 'build', view: 'term', desc: 'PC-Lab sin configurar. Practica ip a, ipcalc y sudo ip addr.', make: () => ({ ...consola(), edit: 'all' }) },
 ];
