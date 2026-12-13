@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { info, prefixOf, parseCidr, kindOf, catOf, hostIpProblem, bitsOf, fromBits, binIp, samePair } from '../src/engine/ipv4';
+import { info, prefixOf, parseCidr, kindOf, catOf, hostIpProblem, pingSim, problems, allTalk, bitsOf, fromBits, binIp, samePair, type IpScene, type IpHost } from '../src/engine/ipv4';
 
+const H = (id: string, ip: string, prefix = 24, gw = '', kind: IpHost['kind'] = 'pc'): IpHost => ({ id, name: id.toUpperCase(), kind, ip, prefix, gw });
+const sc = (hosts: IpHost[], internet = true): IpScene => ({ hosts, internet, wan: [{ ip: '203.0.113.10', name: 'web.example.com' }] });
 
 describe('bits y máscaras', () => {
   it('convierte entre decimal y binario', () => {
@@ -38,5 +40,56 @@ describe('bits y máscaras', () => {
     expect(hostIpProblem('192.168.10.63', 26)).toBe('broadcast');
     expect(hostIpProblem('192.168.10.64', 24)).toBeNull();
     expect(samePair('192.168.1.10/25', '192.168.1.200')).toBe(false);
+  });
+});
+
+describe('ping en la red del aula', () => {
+  const R = H('rt', '192.168.10.1', 24, '', 'router');
+  it('misma red: directo', () => {
+    const o = pingSim(sc([H('a', '192.168.10.23'), H('b', '192.168.10.50')]), 'a', '192.168.10.50');
+    expect(o.res).toBe('ok');
+    expect(o.via).toBe(false);
+    expect(o.beats[0].look?.same).toBe(true);
+  });
+  it('otra red sin gateway: Network is unreachable', () => {
+    expect(pingSim(sc([H('a', '192.168.10.23'), H('c', '192.168.1.40')]), 'a', '192.168.1.40').res).toBe('net-unreach');
+  });
+  it('nadie con esa IP', () => {
+    expect(pingSim(sc([H('a', '192.168.10.23')]), 'a', '192.168.10.99').res).toBe('host-unreach');
+  });
+  it('máscara equivocada en el destino: la respuesta no vuelve', () => {
+    const s = sc([H('a', '192.168.10.23'), H('b', '192.168.10.200', 25)]);
+    expect(pingSim(s, 'a', '192.168.10.200').res).toBe('no-reply');
+    expect(allTalk(s)).toBe(false);
+    s.hosts[1].prefix = 24;
+    expect(allTalk(s)).toBe(true);
+  });
+  it('gateway fuera de la red del destino: no contesta', () => {
+    // el gateway de B (.129) sí está en su /25, pero nadie tiene esa IP
+    expect(pingSim(sc([R, H('a', '192.168.10.23'), H('b', '192.168.10.200', 25, '192.168.10.129')]), 'a', '192.168.10.200').res).toBe('no-reply');
+  });
+  it('máscara pequeña en el origen: va por el router y funciona', () => {
+    const o = pingSim(sc([R, H('a', '192.168.10.23', 25, '192.168.10.1'), H('b', '192.168.10.200')]), 'a', '192.168.10.200');
+    expect([o.res, o.via]).toEqual(['ok', true]);
+  });
+  it('a Internet por el router', () => {
+    const o = pingSim(sc([R, H('a', '192.168.10.23', 24, '192.168.10.1')]), 'a', '203.0.113.10');
+    expect(o.res).toBe('ok');
+    expect(o.via).toBe(true);
+    expect(pingSim(sc([R, H('a', '192.168.10.23', 24, '192.168.10.1')], false), 'a', '203.0.113.10').res).toBe('no-reply');
+  });
+  it('gateway que no es router', () => {
+    expect(pingSim(sc([H('a', '192.168.10.23', 24, '192.168.10.50'), H('b', '192.168.10.50')]), 'a', '203.0.113.10').res).toBe('no-reply');
+  });
+  it('IP duplicada', () => {
+    const s = sc([H('a', '192.168.10.23'), H('b', '192.168.10.50'), H('d', '192.168.10.50')]);
+    expect(pingSim(s, 'a', '192.168.10.50').dup).toEqual(['b', 'd']);
+    expect(problems(s, s.hosts[2]).join()).toContain('misma IP');
+    expect(allTalk(s)).toBe(false);
+  });
+  it('broadcast y dirección de red', () => {
+    const s = sc([H('a', '192.168.10.23'), H('x', '192.168.10.0')]);
+    expect(pingSim(s, 'a', '192.168.10.255').res).toBe('bcast');
+    expect(pingSim(s, 'x', '192.168.10.23').res).toBe('bad-ip');
   });
 });

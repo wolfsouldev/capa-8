@@ -316,3 +316,31 @@ export function pingSim(sc: IpScene, srcId: string, dst: string): PingOut {
   out.to = 'inet';
   return end('ok', { t: `<b>${w.name}</b> contesta. La respuesta vuelve por el router hasta ${nm(S)}: <b>¡ping correcto!</b>`, path: ['inet', G.id, 'sw', S.id], dir: 'rep', mark: { [S.id]: 'ok', inet: 'ok' } });
 }
+
+/** Avisos de configuración de un equipo (HTML). */
+export function problems(sc: IpScene, h: IpHost): string[] {
+  const p: string[] = [];
+  if (!h.ip) return ['No tiene IP.'];
+  const b = hostIpProblem(h.ip, h.prefix);
+  if (b) p.push(`${h.ip}/${h.prefix} ${BAD_TXT[b]}.`);
+  const d = sc.hosts.filter((x) => x.id !== h.id && x.ip === h.ip);
+  if (d.length) p.push(`Tiene la misma IP que <b>${d.map((x) => x.name).join(', ')}</b>: conflicto.`);
+  if (h.gw) {
+    if (!isIp(h.gw)) p.push('El gateway no es una IP válida.');
+    else if (h.gw === h.ip) p.push('El gateway no puede ser su propia IP.');
+    else if (!b && !sameNet(h.gw, h.ip, h.prefix)) p.push(`El gateway ${h.gw} no está en su red (${netOf(h.ip, h.prefix)}/${h.prefix}).`);
+  }
+  if (!b && kindOf(h.ip) === 'apipa') p.push('169.254.x.x: se la puso solo porque el DHCP no contestó.');
+  return p;
+}
+
+/** ¿todos los equipos (no routers) se hacen ping entre sí? */
+export function allTalk(sc: IpScene, ids = sc.hosts.filter((h) => h.kind !== 'router').map((h) => h.id)) {
+  for (const a of ids)
+    for (const b of ids) {
+      if (a === b) continue;
+      const r = pingSim(sc, a, hostOf(sc, b)!.ip);
+      if (r.res !== 'ok' || r.to !== b) return false;
+    }
+  return true;
+}
