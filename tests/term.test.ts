@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { SimNet, demoSpec, netOf, bcastOf } from '../src/engine/term/net';
-import { exec } from '../src/engine/term/shell';
+import { exec, complete } from '../src/engine/term/shell';
 
 const text = (r: ReturnType<typeof exec>) => r.chunks.flatMap((c) => c.lines.map((l) => l.map((s) => s[0]).join(''))).join('\n');
 const run = (line: string, over = {}) => exec(line, new SimNet(demoSpec(over)));
@@ -109,6 +109,31 @@ describe('DNS', () => {
   });
 });
 
+describe('transporte y aplicación', () => {
+  it('nc a un puerto abierto, cerrado y filtrado', () => {
+    expect(text(run('nc -zv web 80'))).toContain('succeeded!');
+    expect(text(run('nc -zv web 443'))).toContain('Connection refused');
+    expect(text(run('nc -zv repo.example.org 22'))).toContain('timed out');
+  });
+  it('curl -I muestra el código HTTP', () => {
+    expect(text(run('curl -I http://web'))).toContain('HTTP/1.1 200 OK');
+    expect(text(run('curl -I http://example.com'))).toContain('301 Moved Permanently');
+    expect(text(run('curl http://noexiste.example.com'))).toContain('Could not resolve host');
+  });
+  it('ss -tln lista los puertos en escucha', () => {
+    const t = text(run('ss -tln'));
+    expect(t).toContain('0.0.0.0:22');
+    expect(t).not.toContain(':68');
+  });
+  it('traceroute enseña los saltos y termina en el destino', () => {
+    const r = run('traceroute example.com');
+    const t = text(r);
+    expect(t).toContain('_gateway (192.168.10.1)');
+    expect(t).toContain('* * *');
+    expect(r.ok).toBe(true);
+  });
+});
+
 describe('ethtool', () => {
   it('velocidad, dúplex y enlace', () => {
     const t = text(run('ethtool eth0'));
@@ -120,5 +145,25 @@ describe('ethtool', () => {
     const t = text(run('ethtool eth0', { iface: { ...demoSpec().iface, carrier: false } }));
     expect(t).toContain('Speed: Unknown!');
     expect(t).toContain('Link detected: no');
+  });
+});
+
+describe('shell', () => {
+  it('orden desconocida', () => {
+    const r = run('foo');
+    expect(r.ok).toBe(false);
+    expect(text(r)).toContain('foo: orden no encontrada');
+  });
+  it('ipconfig sugiere ip a', () => {
+    expect(text(run('ipconfig'))).toContain('ip a');
+  });
+  it('clear', () => {
+    expect(run('clear').clear).toBe(true);
+  });
+  it('autocompletado', () => {
+    expect(complete('nsl')).toBe('nslookup ');
+    expect(complete('ip ro')).toBe('ip route ');
+    expect(complete('c')).toBe('c');
+    expect(complete('tr')).toBe('trace');
   });
 });

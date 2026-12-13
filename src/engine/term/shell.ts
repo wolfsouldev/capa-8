@@ -22,7 +22,7 @@ const plain = (t: string): Line => [[t]];
 const err = (t: string): Line => [[t, 'err']];
 const done = (cmd: string, args: string[], lines: Line[], ok = true, wait = 0): RunResult => ({ cmd, args, chunks: [{ lines, wait }], ok });
 
-export const COMMANDS = ['ip', 'ping', 'nslookup', 'dig', 'host', 'traceroute', 'tracepath', 'ethtool', 'hostname', 'whoami', 'cat', 'clear', 'help', 'history', 'man', 'ifconfig', 'ipconfig', 'sudo', 'exit', 'echo', 'uname'];
+export const COMMANDS = ['ip', 'ping', 'nslookup', 'dig', 'host', 'traceroute', 'tracepath', 'ethtool', 'curl', 'nc', 'ss', 'hostname', 'whoami', 'cat', 'clear', 'help', 'history', 'man', 'ifconfig', 'ipconfig', 'sudo', 'exit', 'echo', 'uname'];
 
 const HELP: [string, string][] = [
   ['ip a', 'direcciones IP y estado de cada interfaz'],
@@ -35,6 +35,9 @@ const HELP: [string, string][] = [
   ['nslookup <nombre>', 'pregunta al DNS qué IP tiene un nombre'],
   ['dig <nombre> [tipo]', 'lo mismo con más detalle (A, MX, NS, CNAME…)'],
   ['ethtool eth0', 'velocidad, dúplex y si hay enlace en el cable'],
+  ['curl -I <url>', 'cabeceras de la respuesta de una web'],
+  ['nc -zv <host> <puerto>', '¿está abierto ese puerto TCP?'],
+  ['ss -tln', 'puertos que escucha este equipo'],
   ['cat /etc/resolv.conf', 'qué servidor DNS usa el equipo'],
   ['hostname -I', 'las IP de este equipo'],
   ['clear', 'limpia la pantalla (o Ctrl+L)'],
@@ -279,6 +282,72 @@ function ethtool(net: SimNet, args: string[], sudo = false): RunResult {
   return done('ethtool', args, lines, link, 150);
 }
 
+function parseUrl(u: string) {
+  const m = /^(?:(https?):\/\/)?([^/:]+)(?::(\d+))?(\/.*)?$/.exec(u);
+  if (!m) return null;
+  const proto = m[1] || 'http';
+  return { proto, host: m[2], port: m[3] ? +m[3] : proto === 'https' ? 443 : 80, path: m[4] || '/' };
+}
+
+function curl(net: SimNet, args: string[]): RunResult {
+  const head = args.includes('-I') || args.includes('--head');
+  const verbose = args.includes('-v');
+  const url = args.find((x) => !x.startsWith('-'));
+  if (!url) return done('curl', args, [plain('curl: try \'curl --help\' for more information')], false);
+  const u = parseUrl(url);
+  if (!u) return done('curl', args, [err(`curl: (3) URL rejected: Malformed input to a URL function`)], false);
+  const lk = net.lookup(u.host);
+  if (!lk.ok) return done('curl', args, [err(`curl: (6) Could not resolve host: ${u.host}`)], false, 400);
+  const t = net.tcp(lk.ip, u.port);
+  const pre: Line[] = verbose ? [L(['*   Trying ', 'mute'], [`${lk.ip}:${u.port}...`, 'mute'])] : [];
+  if (t === 'refused') return done('curl', args, [...pre, err(`curl: (7) Failed to connect to ${u.host} port ${u.port} after 2 ms: Couldn't connect to server`)], false, 200);
+  if (t === 'timeout') return done('curl', args, [...pre, err(`curl: (28) Failed to connect to ${u.host} port ${u.port} after 10002 ms: Timeout was reached`)], false, 2400);
+  if (t !== 'open') return done('curl', args, [...pre, err(`curl: (7) Failed to connect to ${u.host} port ${u.port} after 3074 ms: Couldn't connect to server`)], false, 1200);
+  const p = net.peer(lk.ip);
+  const h = p?.ports?.[u.port]?.http;
+  if (!h) return done('curl', args, [...pre, err(`curl: (52) Empty reply from server`)], false, 300);
+  const hl: Line[] = [
+    L([`HTTP/1.1 ${h.status} ${h.reason}`, h.status < 300 ? 'ok' : h.status < 400 ? 'warn' : 'err']),
+    L(['Server: ', 'key'], h.server),
+    L(['Content-Type: ', 'key'], 'text/html; charset=utf-8'),
+    ...(h.status === 301 ? [L(['Location: ', 'key'], `https://${u.host}${u.path}`)] : []),
+    L(['Content-Length: ', 'key'], String(h.status === 301 ? 162 : 1256)),
+    plain(''),
+  ];
+  if (verbose) pre.push(L(['* Connected to ', 'mute'], [`${u.host} (${lk.ip}) port ${u.port}`, 'mute']), L(['> GET ', 'mute'], [`${u.path} HTTP/1.1`, 'mute']), L(['> Host: ', 'mute'], [u.host, 'mute']), plain(''));
+  if (head) return done('curl', args, [...pre, ...hl], true, 300);
+  const body = h.status === 301 ? [plain('<html><head><title>301 Moved Permanently</title></head>'), plain('<body><center><h1>301 Moved Permanently</h1></center></body></html>')] : [plain('<!doctype html>'), L('<title>', [h.title ?? 'Bienvenido', 'hl'], '</title>'), plain('<p>…</p>')];
+  return done('curl', args, [...pre, ...(verbose ? hl.map((x) => [['< ', 'mute'] as Seg, ...x]) : []), ...body], true, 300);
+}
+
+function nc(net: SimNet, args: string[]): RunResult {
+  const pos = args.filter((x) => !x.startsWith('-'));
+  const [h, p] = pos;
+  if (!h || !p) return done('nc', args, [plain('Uso en el simulador: nc -zv <host> <puerto>')], false);
+  const port = parseInt(p, 10);
+  const lk = net.lookup(h);
+  if (!lk.ok) return done('nc', args, [err(`nc: getaddrinfo for host "${h}" port ${port}: Temporary failure in name resolution`)], false, 300);
+  const t = net.tcp(lk.ip, port);
+  const svc = net.peer(lk.ip)?.ports?.[port]?.svc ?? ({ 22: 'ssh', 53: 'domain', 80: 'http', 443: 'https' } as Record<number, string>)[port] ?? '*';
+  if (t === 'open') return done('nc', args, [L(`Connection to ${h} (${lk.ip}) ${port} port [tcp/${svc}] `, ['succeeded!', 'ok'])], true, 200);
+  if (t === 'refused') return done('nc', args, [err(`nc: connect to ${h} (${lk.ip}) port ${port} (tcp) failed: Connection refused`)], false, 200);
+  if (t === 'timeout') return done('nc', args, [err(`nc: connect to ${h} (${lk.ip}) port ${port} (tcp) timed out: Operation now in progress`)], false, 2200);
+  return done('nc', args, [err(`nc: connect to ${h} (${lk.ip}) port ${port} (tcp) failed: ${t === 'no-route' ? 'Network is unreachable' : 'No route to host'}`)], false, 900);
+}
+
+function ss(net: SimNet, args: string[]): RunResult {
+  const f = args.join('');
+  const udp = f.includes('u'), tcp = f.includes('t') || !udp;
+  const proc = f.includes('p');
+  const rows = (net.s.listen ?? []).filter((l) => (l.proto === 'tcp' && tcp) || (l.proto === 'udp' && udp));
+  const pad = (s: string, n: number) => s + ' '.repeat(Math.max(1, n - s.length));
+  const lines: Line[] = [L([pad('Netid', 7) + pad('State', 9) + pad('Recv-Q', 8) + pad('Send-Q', 8) + pad('Local Address:Port', 22) + 'Peer Address:Port' + (proc ? '  Process' : ''), 'mute'])];
+  for (const r of rows) {
+    lines.push(L(pad(r.proto, 7) + pad(r.proto === 'tcp' ? 'LISTEN' : 'UNCONN', 9) + pad('0', 8) + pad(r.proto === 'tcp' ? '4096' : '0', 8), [pad(`${r.addr}:${r.port}`, 22), 'hl'], pad('0.0.0.0:*', 17), proc ? [`  users:(("${r.proc}"))`, 'mute'] : ''));
+  }
+  return done('ss', args, lines);
+}
+
 function cat(net: SimNet, args: string[]): RunResult {
   const f = args[0];
   if (f === '/etc/resolv.conf') return done('cat', args, [L(['# Generado por NetworkManager', 'mute']), ...(net.s.search ? [plain(`search ${net.s.search}`)] : []), ...net.s.dns.map((d) => L('nameserver ', [d, 'hl']))]);
@@ -355,6 +424,13 @@ export function exec(lineIn: string, net: SimNet, history: string[] = []): RunRe
       return traceroute(net, args, cmd);
     case 'ethtool':
       return ethtool(net, args, sudo);
+    case 'curl':
+      return curl(net, args);
+    case 'nc':
+    case 'netcat':
+      return nc(net, args);
+    case 'ss':
+      return ss(net, args);
     case 'cat':
       return cat(net, args);
     case 'hostname':
