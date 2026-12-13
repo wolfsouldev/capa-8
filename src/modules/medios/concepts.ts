@@ -1,6 +1,6 @@
 // Módulo 2 · Medios y cables: fichas de concepto con diagramas.
 import type { ConceptSet } from '../types';
-import { G, INK, MUTE, FONT, ACC, ACC_D, SHEET, LINE, DARK } from '../../kit/diagram';
+import { G, INK, MUTE, SOFT, FONT, ACC, ACC_D, LAYER, SHEET, LINE, DARK } from '../../kit/diagram';
 
 const CU = '#c8742a';
 const FIB = '#d6336c';
@@ -32,6 +32,16 @@ const DG: Record<string, () => string> = {
       G.t(20, 242, 'RADIO', { a: 'start', f: FONT.d, s: 13, w: 800, c: ACC }) + G.t(20, 258, 'onda', { a: 'start', s: 11.5, c: MUTE }) +
       `<path d="${BITS.split('').map((b, i) => { const x = 150 + i * 40, a = b === '1' ? 18 : 7; return `${i ? 'L' : 'M'}${x} 246 Q${x + 10} ${246 - a} ${x + 20} 246 T${x + 40} 246`; }).join(' ')}" fill="none" stroke="${ACC}" stroke-width="2.6"/>` +
       G.hand(560, 120, ['el mismo', '10110010,', 'tres medios'], ACC_D)),
+  par: () =>
+    G.svg(270, 'Cable UTP: cuatro pares trenzados dentro de una funda',
+      `<circle cx="140" cy="135" r="98" fill="#e9e4d6" stroke="${LINE}" stroke-width="3"/>` +
+      [[W.a, 100, 95], [W.n, 180, 95], [W.v, 100, 175], [W.m, 180, 175]].map(([c, x, y]) => `<circle cx="${+x - 14}" cy="${y}" r="15" fill="${c}"/><circle cx="${+x + 14}" cy="${y}" r="15" fill="${W.b}" stroke="${c}" stroke-width="5"/>`).join('') +
+      G.t(140, 252, 'corte del cable: 4 pares', { s: 12, c: MUTE }) +
+      `<path d="M300 110 ${[0, 1, 2, 3, 4, 5].map((i) => `C${330 + i * 50} 70, ${330 + i * 50} 150, ${355 + i * 50} 110`).join(' ')}" fill="none" stroke="${W.n}" stroke-width="7"/>` +
+      `<path d="M300 110 ${[0, 1, 2, 3, 4, 5].map((i) => `C${330 + i * 50} 150, ${330 + i * 50} 70, ${355 + i * 50} 110`).join(' ')}" fill="none" stroke="${W.b}" stroke-width="7"/>` +
+      `<path d="M300 110 ${[0, 1, 2, 3, 4, 5].map((i) => `C${330 + i * 50} 150, ${330 + i * 50} 70, ${355 + i * 50} 110`).join(' ')}" fill="none" stroke="${W.n}" stroke-width="2.5" stroke-dasharray="4 6"/>` +
+      G.t(460, 175, 'un par trenzado', { f: FONT.d, s: 14, w: 700, c: INK }) +
+      G.t(460, 196, ['el ruido entra igual en los dos hilos', 'y al restarlos se anula'], { s: 12, c: SOFT })),
   categorias: () => {
     const rows: [string, string, string, string][] = [['Cat5e', '1 Gbps', '100 m', 'el más común en oficinas'], ['Cat6', '1 Gbps / 10 Gbps', '100 m / 55 m', 'el estándar actual'], ['Cat6A', '10 Gbps', '100 m', 'más grueso, para 10G'], ['STP', '10 Gbps', '100 m', 'apantallado, para ruido']];
     return G.svg(250, 'Categorías de cable de cobre',
@@ -39,6 +49,14 @@ const DG: Record<string, () => string> = {
       ['Categoría', 'Velocidad', 'Distancia', 'Para qué'].map((h, i) => G.t([30, 140, 300, 430][i], 33, h, { a: 'start', f: FONT.d, s: 13, w: 700, c: '#e9e4d6' })).join('') +
       rows.map((r, j) => `<rect x="10" y="${54 + j * 46}" width="620" height="40" rx="8" fill="${j % 2 ? SHEET : '#fbf7ee'}" stroke="${LINE}"/>` + r.map((c, i) => G.t([30, 140, 300, 430][i], 79 + j * 46, c, { a: 'start', f: i === 0 ? FONT.d : i < 3 ? FONT.m : FONT.b, s: i === 0 ? 15 : 12.5, w: i === 0 ? 800 : 400, c: i === 0 ? CU : INK })).join('')).join(''));
   },
+  rj45: () =>
+    G.svg(290, 'Orden de colores T568B en un conector RJ45',
+      `<path d="M150 30h340v150l-30 40H180l-30-40z" fill="#dfe7ee" stroke="#9aa9b5" stroke-width="3"/>` +
+      T568B.map(([c, s], i) => wire(178 + i * 38, 42, 26, 150, c, s)).join('') +
+      T568B.map((_, i) => G.t(191 + i * 38, 238, String(i + 1), { f: FONT.m, s: 14, w: 700, c: INK })).join('') +
+      T568B.map(([, , n], i) => G.t(191 + i * 38, 256, n, { s: 9, c: MUTE })).join('') +
+      G.w([[191, 274], [229, 274]], W.n, { sw: 3 }) + G.w([[267, 278], [381, 278]], W.v, { sw: 3 }) + G.w([[305, 274], [343, 274]], W.a, { sw: 3 }) + G.w([[419, 274], [457, 274]], W.m, { sw: 3 }) +
+      G.hand(560, 90, ['T568B', 'pin 1 a', 'la izquierda'], ACC_D) + G.hand(560, 200, ['3 y 6 son', 'el mismo par'], LAYER[3])),
 };
 
 export const CONCEPTS: ConceptSet = {
@@ -66,6 +84,38 @@ export const CONCEPTS: ConceptSet = {
       net: 'Si una tarjeta Gigabit está conectada a un switch antiguo de 100 Mbps, el enlace va a 100 Mbps.',
       err: 'Comprar un cable «de 10 Gbps» para un PC con tarjeta de 1 Gbps esperando que vaya más rápido.',
       rel: ['senal', 'categorias', 'duplex'], les: 5, dg: DG.categorias,
+    },
+    {
+      id: 'par', sec: 1, t: 'El par trenzado', s: 'Ocho hilos de cobre en cuatro pares trenzados: el trenzado es lo que protege la señal.',
+      cap: 'Por dentro, un cable UTP lleva cuatro pares de hilos enrollados entre sí.',
+      b: `<p>El cable de red de toda la vida se llama <b>UTP</b> (par trenzado sin apantallar). Dentro hay <b>8 hilos</b> de cobre agrupados en <b>4 pares</b>: naranja, verde, azul y marrón, cada uno con su compañero blanco.</p>
+      <p>¿Por qué trenzados? Cada par lleva la señal en un hilo y la misma señal invertida en el otro. Cuando el ruido de fuera entra, entra <b>igual en los dos</b>. El receptor resta uno del otro y el ruido se cancela. El trenzado hace que los dos hilos estén siempre igual de expuestos.</p>
+      <p>Por eso <b>no se destrenza</b> el cable más de lo necesario al ponerle el conector.</p>`,
+      k: ['8 hilos en 4 pares de colores.', 'El trenzado cancela el ruido.', 'No destrences más de 1 cm al crimpar.'],
+      err: 'Pelar el cable de más y dejar 5 cm destrenzados dentro del conector: aparecen errores a 1 Gbps.',
+      rel: ['rj45', 'ruido', 'categorias'], les: 4, dg: DG.par,
+    },
+    {
+      id: 'categorias', sec: 1, t: 'Categorías: Cat5e, Cat6, Cat6A', s: 'La categoría dice cuánta frecuencia aguanta el cable, y con ello la velocidad.',
+      cap: 'Todas las categorías llegan a 100 m; lo que cambia es la velocidad que aguantan.',
+      b: `<p>Los cables de cobre se venden por <b>categorías</b>. Cuanto más alta, más frecuencia aguanta el cable y más rápido puede ir:</p>
+      <ul><li><b>Cat5e</b>: 1 Gbps hasta 100 m. Sigue en muchísimos edificios.</li><li><b>Cat6</b>: 1 Gbps hasta 100 m, y 10 Gbps si el tramo es corto (unos 55 m).</li><li><b>Cat6A</b>: 10 Gbps hasta 100 m. Más grueso y rígido.</li></ul>
+      <p>La categoría viene impresa en la funda del cable. En una instalación nueva lo normal es <b>Cat6 o Cat6A</b>.</p>`,
+      k: ['Todas: 100 m como máximo.', 'Cat5e y Cat6: 1 Gbps. Cat6A: 10 Gbps.', 'La categoría está escrita en la funda.'],
+      net: 'Mira la funda de un latiguillo del laboratorio: verás algo como «CAT.6 U/UTP 4PR 24AWG».',
+      rel: ['par', 'cien', 'velocidad-bits'], les: 1, dg: DG.categorias,
+    },
+    {
+      id: 'rj45', sec: 1, t: 'El conector RJ45 y la norma T568B', s: 'Ocho pines y un orden de colores fijo. Si los dos extremos siguen la misma norma, el cable es directo.',
+      cap: 'T568B: blanco-naranja, naranja, blanco-verde, azul, blanco-azul, verde, blanco-marrón, marrón.',
+      b: `<p>El conector del cable de red es el <b>RJ45</b>: 8 pines. Con la pestaña hacia abajo y los contactos mirando hacia ti, el <b>pin 1</b> queda a la izquierda.</p>
+      <p>Hay dos normas para el orden de colores, <b>T568A</b> y <b>T568B</b>. Casi todo el mundo usa la B:</p>
+      <ol><li>blanco-naranja</li><li>naranja</li><li>blanco-verde</li><li>azul</li><li>blanco-azul</li><li>verde</li><li>blanco-marrón</li><li>marrón</li></ol>
+      <p>Fíjate en que el par verde va en los pines <b>3 y 6</b>, separado. Así lo pide el estándar: los pares son 1-2, 3-6, 4-5 y 7-8.</p>
+      <p>Con la misma norma en los dos extremos el cable es <b>directo</b>. Con A en un lado y B en el otro es <b>cruzado</b>, que antes se usaba para unir dos PC. Hoy las tarjetas tienen <b>Auto-MDIX</b> y se apañan con cualquiera.</p>`,
+      k: ['RJ45: 8 pines; pin 1 a la izquierda con la pestaña abajo.', 'T568B en los dos extremos = cable directo.', 'Pares: 1-2, 3-6, 4-5 y 7-8.'],
+      err: 'Poner los colores en orden «bonito» (verde, verde, azul, azul…). El tester da continuidad, pero los pares quedan partidos y el cable falla a 1 Gbps.',
+      rel: ['par', 'tester', 'duplex'], les: 4, dg: DG.rj45,
     },
   ],
 };
