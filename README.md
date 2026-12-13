@@ -18,6 +18,8 @@ pnpm preview
 - `src/labs/shell/`: `LabShell` genérico (guía, retos, escenarios, consola, carrusel).
 - `src/labs/net/`: escenario, ficha y consola del laboratorio de red.
 - `src/modules/<id>/`: `concepts.ts`, `lab.ts` (lecciones, retos y escenarios), `quiz.ts`, `Lab.svelte`.
+- `src/engine/term/`: terminal Linux simulado. `net.ts` es la red (`SimNet`, `demoSpec`) y `shell.ts` las órdenes (`ip`, `ping`, `nslookup`, `dig`, `traceroute`, `ethtool`, `curl`, `nc`, `ss`…).
+- `src/components/Terminal.svelte`: el terminal interactivo (historial, Tab, Ctrl+C, sugerencias).
 - `src/progress/store.svelte.ts`: XP, rangos, insignias, prerrequisitos, ubicación y exámenes.
 
 ## Añadir un módulo
