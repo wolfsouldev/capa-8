@@ -1,6 +1,6 @@
 // Módulo 2 · Medios y cables: fichas de concepto con diagramas.
 import type { ConceptSet } from '../types';
-import { G, INK, MUTE, SOFT, FONT, OK, BAD, WARN, ACC, ACC_D, LAYER, SHEET, LINE, DARK } from '../../kit/diagram';
+import { G, INK, MUTE, SOFT, FONT, OK, BAD, WARN, ACC, ACC_S, ACC_T, ACC_D, LAYER, SHEET, LINE, DARK } from '../../kit/diagram';
 
 const CU = '#c8742a';
 const FIB = '#d6336c';
@@ -72,6 +72,32 @@ const DG: Record<string, () => string> = {
       `<path d="M250 98 l8 -12 l6 18 l6 -16 l6 10" fill="none" stroke="${BAD}" stroke-width="2"/>` + G.bad(450, 90, 11) + G.t(470, 94, 'bits cambiados', { a: 'start', s: 12.5, c: BAD, w: 700 }) +
       G.t(330, 168, 'STP', { f: FONT.d, s: 14, w: 800, c: ACC, a: 'start' }) + `<rect x="244" y="182" width="190" height="52" rx="10" fill="none" stroke="${MUTE}" stroke-width="3" stroke-dasharray="2 3"/>` + square(252, 208, 22, CU) +
       G.ok(450, 208, 11) + G.t(470, 212, 'la malla para el ruido', { a: 'start', s: 12.5, c: OK, w: 700 })),
+  fibra: () =>
+    G.svg(290, 'Fibra multimodo y monomodo',
+      G.t(20, 32, 'MULTIMODO', { a: 'start', f: FONT.d, s: 14, w: 800, c: FIB }) + G.t(20, 50, 'núcleo de 50 µm, luz que rebota', { a: 'start', s: 12, c: MUTE }) +
+      `<rect x="20" y="62" width="600" height="70" rx="35" fill="#f3e8ee" stroke="${LINE}"/><rect x="20" y="80" width="600" height="34" fill="#ffe1ec"/>` +
+      `<path d="M30 97 L90 82 L150 112 L210 82 L270 112 L330 82 L390 112 L450 82 L510 112 L570 82 L610 97" fill="none" stroke="${FIB}" stroke-width="2.4"/>` +
+      `<path d="M30 97 L120 112 L210 82 L300 112 L390 82 L480 112 L570 82 L610 92" fill="none" stroke="${FIB}" stroke-width="1.6" opacity=".55"/>` +
+      G.t(20, 170, 'MONOMODO', { a: 'start', f: FONT.d, s: 14, w: 800, c: LAYER[4] }) + G.t(20, 188, 'núcleo de 9 µm, un solo camino', { a: 'start', s: 12, c: MUTE }) +
+      `<rect x="20" y="200" width="600" height="70" rx="35" fill="#e8eef8" stroke="${LINE}"/><rect x="20" y="231" width="600" height="8" fill="#cddbf5"/>` +
+      G.w([[30, 235], [610, 235]], LAYER[4], { sw: 3 }) +
+      G.t(320, 150, 'hasta 300 a 550 m', { s: 12, c: FIB, w: 700 }) + G.t(320, 286, 'decenas de kilómetros', { s: 12, c: LAYER[4], w: 700 })),
+  sfp: () =>
+    G.svg(230, 'Un módulo SFP en el switch y su fibra',
+      G.sw(40, 70, 330, 'SWITCH', 80) + [0, 1, 2, 3, 4, 5].map((i) => G.port(80 + i * 34, 110, i + 1)).join('') +
+      `<rect x="300" y="98" width="46" height="26" rx="3" fill="#13161c" stroke="#69707c"/>` + `<rect x="320" y="100" width="120" height="22" rx="4" fill="#c9ced6" stroke="${INK}"/>` + `<rect x="440" y="104" width="24" height="14" rx="2" fill="${ACC}"/>` +
+      G.w([[464, 107], [600, 90]], FIB, { sw: 3 }) + G.w([[464, 115], [600, 132]], FIB, { sw: 3 }) +
+      G.t(380, 160, 'módulo SFP', { f: FONT.d, s: 13.5, w: 700, c: INK }) + G.t(380, 178, ['se enchufa en el hueco', 'y convierte luz en señal'], { s: 11.5, c: MUTE }) +
+      G.t(560, 70, 'TX', { f: FONT.m, s: 12, c: FIB, w: 700 }) + G.t(560, 156, 'RX', { f: FONT.m, s: 12, c: FIB, w: 700 }) +
+      G.hand(520, 200, 'una fibra para cada sentido', ACC_D)),
+  wifi: () =>
+    G.svg(280, 'Alcance de 2,4 GHz y 5 GHz con paredes',
+      `<circle cx="120" cy="150" r="118" fill="${ACC_T}" stroke="${ACC_S}" stroke-dasharray="6 5"/>` + `<circle cx="120" cy="150" r="70" fill="#dfe8fb" stroke="${ACC}" stroke-dasharray="6 5"/>` +
+      `<rect x="104" y="146" width="32" height="12" rx="5" fill="${SHEET}" stroke="${INK}" stroke-width="2"/><path d="M120 146v-10M110 132a14 14 0 0 1 20 0" fill="none" stroke="${INK}" stroke-width="2"/>` +
+      G.t(120, 60, '2,4 GHz', { f: FONT.d, s: 13, w: 800, c: ACC_D }) + G.t(120, 104, '5 GHz', { f: FONT.d, s: 13, w: 800, c: ACC }) +
+      `<rect x="300" y="20" width="10" height="240" fill="${LINE}"/><rect x="400" y="20" width="10" height="240" fill="${LINE}"/>` + G.t(355, 275, 'paredes', { s: 11.5, c: MUTE }) +
+      G.w([[160, 140], [600, 140]], ACC_D, { sw: 5 }) + `<path d="M160 160 L330 160" stroke="${ACC}" stroke-width="5"/>` + `<path d="M330 160 L380 160" stroke="${ACC}" stroke-width="5" stroke-dasharray="3 5"/>` +
+      G.t(470, 130, '2,4 GHz atraviesa mejor', { s: 12, c: ACC_D, w: 700 }) + G.t(470, 184, '5 GHz: más rápido, más corto', { s: 12, c: ACC, w: 700 })),
 };
 
 export const CONCEPTS: ConceptSet = {
@@ -163,6 +189,38 @@ export const CONCEPTS: ConceptSet = {
       k: ['EMI: ruido de motores y cables de fuerza.', 'STP o fibra en entornos ruidosos.', 'Síntoma: errores CRC que van y vienen.'],
       err: 'Pasar el cable de red por la misma bandeja que la línea trifásica del taller.',
       rel: ['par', 'fibra', 'elegir'], les: 2, dg: DG.ruido,
+    },
+    {
+      id: 'fibra', sec: 2, t: 'Fibra óptica: multimodo y monomodo', s: 'Luz por un hilo de vidrio. Multimodo para distancias de campus, monomodo para kilómetros.',
+      cap: 'En la multimodo la luz rebota por un núcleo ancho; en la monomodo va recta por uno finísimo.',
+      b: `<p>La <b>fibra óptica</b> es un hilo de vidrio más fino que un pelo por el que viaja <b>luz</b>. Ventajas: llega muchísimo más lejos que el cobre, no le afecta el ruido eléctrico y no conduce electricidad entre edificios.</p>
+      <ul><li><b>Multimodo (MM, OM3/OM4)</b>: núcleo de 50 µm. La luz entra por varios caminos y rebota. Ópticas baratas. 10 Gbps hasta unos 300 m. Funda normalmente turquesa o naranja.</li><li><b>Monomodo (SM, OS2)</b>: núcleo de 9 µm. Un solo camino. Decenas de kilómetros. Funda amarilla.</li></ul>
+      <p>Casi siempre van <b>en pareja</b>: una fibra para transmitir (TX) y otra para recibir (RX).</p>`,
+      k: ['Fibra: luz, largas distancias, inmune al ruido.', 'MM: hasta cientos de metros. SM: kilómetros.', 'Una fibra para cada sentido.'],
+      net: 'Los edificios de un campus se unen con fibra hasta el switch núcleo. Así un rayo en un edificio no viaja por el cable al resto.',
+      err: 'Mezclar una óptica monomodo con fibra multimodo (o al revés). El enlace no sube o sube con errores.',
+      rel: ['sfp', 'cien', 'elegir'], les: 1, dg: DG.fibra,
+    },
+    {
+      id: 'sfp', sec: 2, t: 'Módulos SFP', s: 'El hueco del switch donde se enchufa la óptica: así eliges fibra MM, SM o incluso cobre.',
+      cap: 'El SFP convierte la luz de la fibra en señal eléctrica para el switch.',
+      b: `<p>Los switches no traen la óptica soldada: tienen <b>huecos SFP</b> (o SFP+ para 10 Gbps). En cada hueco enchufas un <b>módulo</b> según lo que necesites:</p>
+      <ul><li><b>SX</b>: multimodo, distancias cortas.</li><li><b>LX / LR</b>: monomodo, kilómetros.</li><li>Incluso módulos de <b>cobre</b> RJ45.</li></ul>
+      <p>El módulo tiene dos agujeros (TX y RX) para el par de fibras. Si el enlace no sube, lo primero es comprobar que <b>TX de un lado va a RX del otro</b>.</p>`,
+      k: ['SFP: hueco para módulos intercambiables.', 'SX multimodo, LX/LR monomodo.', 'TX de un lado al RX del otro.'],
+      net: 'En un switch de 28 puertos como el del laboratorio, los puertos 25 a 28 suelen ser SFP para subir a la red del campus.',
+      rel: ['fibra'], dg: DG.sfp,
+    },
+    {
+      id: 'wifi', sec: 2, t: 'Wi-Fi: 2,4 GHz y 5 GHz', s: 'Radio compartida. 2,4 GHz llega más lejos; 5 GHz va más rápido. Las paredes mandan.',
+      cap: 'La banda de 2,4 GHz cubre más y atraviesa mejor; la de 5 GHz es más rápida pero se frena antes.',
+      b: `<p>El Wi-Fi manda los bits por <b>ondas de radio</b>. El punto de acceso (AP) es el que conecta a los equipos inalámbricos con la red de cable.</p>
+      <ul><li><b>2,4 GHz</b>: mayor alcance y atraviesa mejor las paredes. Pocos canales y muy saturados (microondas, Bluetooth, los AP de los vecinos).</li><li><b>5 GHz</b>: mucho más rápido y con más canales, pero cada pared lo debilita más.</li><li>Wi-Fi 6E y 7 añaden la banda de <b>6 GHz</b>, aún más rápida y aún más corta.</li></ul>
+      <p>Y algo importante: la radio es <b>compartida</b>. Todos los equipos de un AP se turnan para hablar, así que la velocidad se reparte.</p>`,
+      k: ['2,4 GHz: más alcance, más lento.', '5 GHz: más rápido, menos alcance.', 'La radio se reparte entre todos.'],
+      net: 'En un aula grande se ponen varios AP en 5 GHz en lugar de uno muy potente en 2,4 GHz: más velocidad para cada alumno.',
+      err: 'Poner el AP dentro de un armario metálico o detrás de una columna de hormigón.',
+      rel: ['senal', 'poe', 'elegir'], les: 3, dg: DG.wifi,
     },
   ],
 };
