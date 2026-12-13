@@ -226,3 +226,53 @@ export function testCable(a: End, b: End): CableTest {
     return { map, kind: 'cruzado', stdA, stdB, speed: 1000, msg: 'Cable cruzado: T568A en un lado y T568B en el otro. Antes hacía falta para unir dos PC; hoy casi todas las tarjetas tienen Auto-MDIX y se apañan con cualquiera.' };
   return { map, kind: 'mal-cableado', stdA, stdB, speed: 0, msg: 'Los hilos no van al mismo pin en los dos extremos. No hay enlace fiable.' };
 }
+
+// ---------------------------------------------------------------------------
+// Negociación de velocidad y dúplex entre una tarjeta y el puerto del switch.
+
+export interface PortCfg {
+  auto: boolean;
+  speed: 10 | 100 | 1000;
+  duplex: 'Full' | 'Half';
+}
+export interface Nego {
+  up: boolean;
+  speed: number;
+  /** dúplex de cada lado (pueden no coincidir) */
+  pc: 'Full' | 'Half';
+  sw: 'Full' | 'Half';
+  mismatch: boolean;
+  msg: string;
+}
+
+/** cable = velocidad máxima que permite el cable (0 = sin enlace) */
+export function negotiate(pc: PortCfg, sw: PortCfg, cable: number): Nego {
+  if (!cable) return { up: false, speed: 0, pc: 'Half', sw: 'Half', mismatch: false, msg: 'No hay señal en el cable: sin enlace.' };
+  if (pc.auto && sw.auto) {
+    const s = Math.min(1000, cable);
+    return { up: true, speed: s, pc: 'Full', sw: 'Full', mismatch: false, msg: `Los dos lados negocian: ${fmt(s)} en full dúplex.` };
+  }
+  if (!pc.auto && !sw.auto) {
+    if (pc.speed !== sw.speed) return { up: false, speed: 0, pc: pc.duplex, sw: sw.duplex, mismatch: false, msg: 'Las dos velocidades están fijadas a mano y no coinciden: no hay enlace.' };
+    if (pc.speed > cable) return { up: false, speed: 0, pc: pc.duplex, sw: sw.duplex, mismatch: false, msg: 'Se ha forzado una velocidad que este cable no aguanta.' };
+    const mm = pc.duplex !== sw.duplex;
+    return { up: true, speed: pc.speed, pc: pc.duplex, sw: sw.duplex, mismatch: mm, msg: mm ? 'Dúplex distinto en cada lado: colisiones tardías y errores.' : `Fijado a mano en los dos lados: ${fmt(pc.speed)} ${pc.duplex === 'Full' ? 'full' : 'half'} dúplex.` };
+  }
+  // uno en automático y el otro fijo: el automático detecta la velocidad, pero no el dúplex, y se pone en half
+  const fixed = pc.auto ? sw : pc;
+  if (fixed.speed > cable) return { up: false, speed: 0, pc: 'Half', sw: 'Half', mismatch: false, msg: 'Se ha forzado una velocidad que este cable no aguanta.' };
+  const autoDup: 'Half' | 'Full' = fixed.speed === 1000 ? 'Full' : 'Half';
+  const pcD = pc.auto ? autoDup : pc.duplex;
+  const swD = sw.auto ? autoDup : sw.duplex;
+  const mm = pcD !== swD;
+  return {
+    up: true,
+    speed: fixed.speed,
+    pc: pcD,
+    sw: swD,
+    mismatch: mm,
+    msg: mm
+      ? `Un lado está fijado a ${fmt(fixed.speed)} full y el otro en automático. El automático no recibe la negociación, adivina la velocidad y se pone en half dúplex: dúplex distinto, colisiones y lentitud.`
+      : `Uno fijo y otro automático, pero coinciden en ${fmt(fixed.speed)} ${pcD === 'Full' ? 'full' : 'half'}.`,
+  };
+}

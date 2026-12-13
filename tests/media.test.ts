@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { evalLink, testCable, receive, radioRange, MEDIA, T568A, T568B, emptyEnd, type MLink } from '../src/engine/media';
+import { evalLink, testCable, negotiate, receive, radioRange, MEDIA, T568A, T568B, emptyEnd, type MLink } from '../src/engine/media';
 
 const L = (o: Partial<MLink>): MLink => ({ id: 'x', a: 'a', b: 'b', dist: 40, env: 'oficina', need: 1000, medium: 'cat6', ...o });
 
@@ -85,5 +85,28 @@ describe('testCable', () => {
   });
   it('vacío', () => {
     expect(testCable(emptyEnd(), emptyEnd()).kind).toBe('vacio');
+  });
+});
+
+describe('negotiate', () => {
+  const A = { auto: true, speed: 1000, duplex: 'Full' } as const;
+  it('auto y auto: lo máximo del cable en full', () => {
+    expect(negotiate(A, A, 1000)).toMatchObject({ up: true, speed: 1000, mismatch: false });
+    expect(negotiate(A, A, 100).speed).toBe(100);
+  });
+  it('switch fijo a 100 full y PC en auto: dúplex distinto', () => {
+    const n = negotiate(A, { auto: false, speed: 100, duplex: 'Full' }, 1000);
+    expect(n.mismatch).toBe(true);
+    expect(n.pc).toBe('Half');
+  });
+  it('los dos fijos iguales: bien', () => {
+    const f = { auto: false, speed: 100, duplex: 'Full' } as const;
+    expect(negotiate(f, f, 1000)).toMatchObject({ up: true, mismatch: false, speed: 100 });
+  });
+  it('fijos a velocidades distintas: sin enlace', () => {
+    expect(negotiate({ auto: false, speed: 100, duplex: 'Full' }, { auto: false, speed: 10, duplex: 'Full' }, 1000).up).toBe(false);
+  });
+  it('sin cable: sin enlace', () => {
+    expect(negotiate(A, A, 0).up).toBe(false);
   });
 });
