@@ -77,3 +77,53 @@
   {#if LY.waiting}<button class="btn pri sm" onclick={next} data-next-step>Siguiente</button>{/if}
   {#if !LY.busy && UI.step && !LY.waiting}<span class="hint">Modo paso a paso activo</span>{/if}
 </div>
+
+<style>
+  .lupa { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--sheet-2); min-height: 56px; }
+  .lt { font-family: var(--fd); font-weight: 700; font-size: 15px; color: var(--ink); }
+  .blocks { display: flex; gap: 2px; flex-wrap: wrap; }
+  .blk { font-family: var(--fm); font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 6px; color: var(--on-color); animation: pop 0.35s ease-out; }
+  .blk.l2 { color: var(--ink); }
+  .bits { font-family: var(--fm); font-size: 13px; color: var(--l1); overflow-wrap: anywhere; }
+  @keyframes pop { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .blk.l7 { background: var(--l7); }
+  .row.l7 .rc { fill: var(--l7); }
+  .row.on.l7 .rb { stroke: var(--l7); }
+  .tok.l7 rect { fill: var(--l7); }
+  .blk.l4 { background: var(--l4); }
+  .row.l4 .rc { fill: var(--l4); }
+  .row.on.l4 .rb { stroke: var(--l4); }
+  .tok.l4 rect { fill: var(--l4); }
+  .blk.l3 { background: var(--l3); }
+  .row.l3 .rc { fill: var(--l3); }
+  .row.on.l3 .rb { stroke: var(--l3); }
+  .tok.l3 rect { fill: var(--l3); }
+  .blk.l2 { background: var(--l2); }
+  .row.l2 .rc { fill: var(--l2); }
+  .row.on.l2 .rb { stroke: var(--l2); }
+  .tok.l2 rect { fill: var(--l2); }
+  .blk.l1 { background: var(--l1); }
+  .row.l1 .rc { fill: var(--l1); }
+  .row.on.l1 .rb { stroke: var(--l1); }
+  .tok.l1 rect { fill: var(--l1); }
+  svg.enc { flex: 1; min-height: 0; width: 100%; display: block; }
+  .cable { stroke: var(--copper); stroke-width: 5; fill: none; stroke-linecap: round; }
+  .drop { stroke: var(--copper); stroke-width: 3; fill: none; }
+  .dn { font-family: var(--fd); font-weight: 800; font-size: 16px; fill: var(--ink); text-anchor: middle; }
+  .ds { font-family: var(--fm); font-size: 11px; fill: var(--mute); text-anchor: middle; }
+  .rb { fill: var(--sheet); stroke: var(--line-2); stroke-width: 1.3; }
+  .row.on .rb { fill: var(--key-t); stroke-width: 3; }
+  .rn { font-family: var(--fb); font-size: 14px; font-weight: 700; fill: var(--ink-2); }
+  .rk { font-family: var(--fm); font-size: 12px; fill: var(--mute); text-anchor: end; }
+  .brk { stroke: var(--mute); stroke-width: 1.5; fill: none; }
+  .bt { font-family: var(--fh); font-size: 17px; fill: var(--acc-d); text-anchor: middle; }
+  .tok rect { stroke: var(--sheet); stroke-width: 2; filter: drop-shadow(0 4px 6px var(--shade)); }
+  .tok text { font-family: var(--fd); font-weight: 800; font-size: 14px; fill: var(--on-color); text-anchor: middle; }
+  .tok.l2 text { fill: var(--ink); }
+  .cap { display: flex; gap: 12px; align-items: center; padding: 8px 16px; border-top: 1px solid var(--line); background: var(--sheet-2); min-height: 62px; }
+  .cap .n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-family: var(--fd); font-weight: 800; font-size: 14px; }
+  .cap p { margin: 0; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); flex: 1; min-width: 0; }
+  .hint { font-size: 13px; color: var(--mute); }
+  @media (prefers-reduced-motion: reduce) { .blk { animation: none; } }
+  .pan { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+</style>
