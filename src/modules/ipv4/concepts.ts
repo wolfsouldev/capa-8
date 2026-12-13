@@ -1,0 +1,103 @@
+// Módulo 5 · IPv4 y máscaras: fichas de concepto con diagramas.
+import type { ConceptSet } from '../types';
+import { G, INK, MUTE, SOFT, FONT, ACC_D, LAYER, SHEET, LINE } from '../../kit/diagram';
+import { bin8 } from '../../engine/ipv4';
+
+const NET = LAYER[3],
+  HOST = LAYER[4],
+  NET_T = '#e3f3ea',
+  HOST_T = '#e7edfa';
+/** una casilla de bit; `k` = n (red), h (host) o nada */
+const cell = (x: number, y: number, v: string | number, k: '' | 'n' | 'h' = '', w = 26, on = false) => {
+  const st = k === 'n' ? NET : k === 'h' ? HOST : LINE;
+  const fill = on ? (k === 'h' ? HOST : k === 'n' ? '#1f7547' : INK) : k === 'n' ? NET_T : k === 'h' ? HOST_T : SHEET;
+  return `<rect x="${x}" y="${y}" width="${w - 3}" height="26" rx="5" fill="${fill}" stroke="${st}" stroke-width="1.4"/>` + G.t(x + (w - 3) / 2, y + 18, String(v), { f: FONT.m, s: 13, w: 700, c: on ? '#fff' : INK });
+};
+/** una fila de 8 bits a partir de un número */
+const byteRow = (x: number, y: number, n: number, kind: (i: number) => '' | 'n' | 'h' = () => '', w = 26, hi = false) =>
+  bin8(n)
+    .split('')
+    .map((b, i) => cell(x + i * w, y, b, kind(i), w, hi && b === '1'))
+    .join('');
+const lab = (x: number, y: number, t: string, a = 'end') => G.t(x, y, t, { a, s: 12.5, c: SOFT });
+
+const DG: Record<string, () => string> = {
+  queEs: () =>
+    G.svg(230, 'La MAC identifica la tarjeta y la IP dice en qué red está el equipo',
+      G.dev(130, 70, 'pc', 'PC del aula', 'eth0') +
+      G.box(250, 40, 170, 60, ['MAC', '52:54:00:3a:1c:07'], { mono2: true, st: LAYER[2], sw: 2 }) +
+      G.box(440, 40, 170, 60, ['IP', '192.168.10.23/24'], { mono2: true, st: NET, sw: 2 }) +
+      G.t(335, 125, ['viene de fábrica', 'en la tarjeta'], { s: 12.5, c: MUTE }) + G.t(525, 125, ['la pone la red', '(a mano o por DHCP)'], { s: 12.5, c: MUTE }) +
+      G.hand(335, 195, 'como tu DNI', ACC_D) + G.hand(525, 195, 'como tu dirección postal', ACC_D)),
+  bits: () =>
+    G.svg(190, 'Cada bit de un octeto vale el doble que el de su derecha',
+      [128, 64, 32, 16, 8, 4, 2, 1].map((v, i) => G.t(110 + i * 54 + 22, 40, String(v), { f: FONT.m, s: 13, w: 700, c: SOFT })).join('') +
+      '11000000'.split('').map((b, i) => cell(110 + i * 54, 52, b, '', 48, b === '1')).join('') +
+      lab(96, 70, 'bits') + lab(96, 44, 'valor') +
+      G.t(320, 130, '128 + 64 = 192', { f: FONT.m, s: 18, w: 700, c: INK }) +
+      G.hand(320, 170, 'el número es la suma de los bits encendidos', ACC_D)),
+  octetos: () =>
+    G.svg(200, 'Una IPv4 son 32 bits partidos en cuatro octetos',
+      [192, 168, 10, 23].map((n, q) => G.t(92 + q * 152, 34, String(n), { f: FONT.m, s: 20, w: 700, c: INK }) + (q < 3 ? G.t(168 + q * 152, 34, '.', { f: FONT.m, s: 20, w: 700, c: MUTE }) : '') + byteRow(20 + q * 152, 60, n, () => '', 18) +
+        G.w([[22 + q * 152, 98], [22 + q * 152, 106], [160 + q * 152, 106], [160 + q * 152, 98]], LINE, { sw: 1.5 }) + G.t(91 + q * 152, 126, `octeto ${q + 1}`, { s: 12, c: MUTE })).join('') +
+      G.hand(320, 175, '4 × 8 = 32 bits', ACC_D)),
+  convertir: () => {
+    const steps: [number, number, number][] = [[172, 128, 44], [44, 32, 12], [12, 8, 4], [4, 4, 0]];
+    return G.svg(250, 'Pasar 172 a binario restando los valores de mayor a menor',
+      G.t(30, 28, 'Quedan', { a: 'start', s: 12.5, c: MUTE }) + G.t(140, 28, '¿cabe el bit?', { a: 'start', s: 12.5, c: MUTE }) + G.t(290, 28, 'resto', { a: 'start', s: 12.5, c: MUTE }) +
+      steps.map(([a, v, r], i) => G.t(30, 58 + i * 30, String(a), { a: 'start', f: FONT.m, s: 15, w: 700, c: INK }) + G.t(140, 58 + i * 30, `sí, el de ${v}`, { a: 'start', f: FONT.m, s: 14, c: NET }) + G.t(290, 58 + i * 30, `${a} − ${v} = ${r}`, { a: 'start', f: FONT.m, s: 14, c: SOFT })).join('') +
+      [128, 64, 32, 16, 8, 4, 2, 1].map((v, i) => G.t(420 + i * 26 + 11, 70, String(v), { f: FONT.m, s: 9.5, c: MUTE })).join('') +
+      '10101100'.split('').map((b, i) => cell(420 + i * 26, 80, b, '', 26, b === '1')).join('') +
+      G.t(522, 135, '172 = 10101100', { f: FONT.m, s: 16, w: 700, c: INK }) +
+      G.hand(522, 215, ['al revés: suma los', 'valores de los unos'], ACC_D));
+  },
+};
+
+export const CONCEPTS: ConceptSet = {
+  sections: ['La dirección', 'La máscara', 'Red, broadcast y equipos', 'Tipos de dirección', 'En la práctica'],
+  items: [
+    {
+      id: 'que-es', sec: 0, t: '¿Qué es una dirección IP?', s: 'El número que dice en qué red está un equipo y cuál es dentro de ella. Es la dirección de la capa 3.',
+      cap: 'La MAC viene grabada en la tarjeta; la IP depende de la red en la que estés.',
+      b: `<p>En el módulo 4 viste que cada tarjeta tiene una <b>MAC</b>. Sirve para entregar tramas dentro de una red local, pero no dice <b>dónde</b> está el equipo: es como un DNI.</p>
+      <p>La <b>dirección IP</b> es como una dirección postal. Tiene una parte que dice la <b>red</b> (la calle) y otra que dice el <b>equipo</b> dentro de esa red (el número del portal). Con ella los routers saben hacia dónde mandar cada paquete, aunque el destino esté en otro país.</p>
+      <ul><li>La usa la <b>capa 3</b>, la de red.</li><li>No viene de fábrica: la pones tú a mano o te la da un servidor <b>DHCP</b> (módulo 8).</li><li>Si llevas el portátil a otra red, cambia de IP; su MAC sigue igual.</li></ul>
+      <p>En este módulo trabajamos con <b>IPv4</b>, la versión que sigue usando casi todo el mundo. IPv6 tiene su propio módulo.</p>`,
+      k: ['IP: dónde está el equipo (red + equipo).', 'MAC: qué tarjeta es.', 'La IP la pone la red; la MAC, el fabricante.'],
+      net: 'Tu PC del aula y tu portátil en casa pueden tener la misma IP, 192.168.1.x, porque están en redes distintas.',
+      rel: ['bits', 'octetos', 'mascara'], les: 0, dg: DG.queEs,
+    },
+    {
+      id: 'bits', sec: 0, t: 'Bits y valores', s: 'En binario cada bit vale el doble que el de su derecha: 128, 64, 32, 16, 8, 4, 2 y 1.',
+      cap: 'Con los bits de 128 y 64 encendidos, el octeto vale 192.',
+      b: `<p>Los ordenadores solo guardan <b>bits</b>: ceros y unos. Para escribir un número en binario, cada posición vale el doble que la de su derecha. En un grupo de 8 bits:</p>
+      <p><code>128 64 32 16 8 4 2 1</code></p>
+      <p>El número es la <b>suma de los bits encendidos</b>. Por ejemplo, <code>11000000</code> son 128 + 64 = <b>192</b>, y <code>00001010</code> son 8 + 2 = <b>10</b>.</p>
+      <p>Con los 8 encendidos se llega a 255, y con todos apagados a 0. Por eso cada número de una IP va de 0 a 255.</p>`,
+      k: ['Valores: 128, 64, 32, 16, 8, 4, 2, 1.', 'El número es la suma de los unos.', '8 bits: de 0 a 255.'],
+      err: 'Escribir una IP con un número mayor que 255, como 192.168.1.300. No cabe en 8 bits: no es una IP.',
+      rel: ['octetos', 'convertir'], les: 0, dg: DG.bits,
+    },
+    {
+      id: 'octetos', sec: 0, t: 'Cuatro octetos', s: 'Una IPv4 son 32 bits. Se escriben en cuatro grupos de 8, en decimal y separados por puntos.',
+      cap: '192.168.10.23 es la forma cómoda de escribir 32 bits.',
+      b: `<p>Una dirección IPv4 tiene <b>32 bits</b>. Escritos tal cual serían ilegibles:</p>
+      <p><code>11000000101010000000101000010111</code></p>
+      <p>Por eso se parten en <b>cuatro octetos</b> (grupos de 8 bits), cada uno se pasa a decimal y se separan con puntos. Es la <b>notación decimal con puntos</b>: <code>192.168.10.23</code>.</p>
+      <p>Con 32 bits hay 2<sup>32</sup>, unos <b>4.300 millones</b> de direcciones. Parecen muchas, pero no llegan para todos los dispositivos del mundo: por eso existen las IP privadas, el NAT y, a la larga, IPv6.</p>`,
+      k: ['32 bits = 4 octetos de 8.', 'Cada octeto, de 0 a 255.', 'Unos 4.300 millones de direcciones en total.'],
+      rel: ['bits', 'privadas'], les: 0, dg: DG.octetos,
+    },
+    {
+      id: 'convertir', sec: 0, t: 'Pasar de decimal a binario', s: 'Ve restando los valores de los bits, de mayor a menor. Cada uno que quepa es un 1.',
+      cap: '172 = 128 + 32 + 8 + 4, así que en binario es 10101100.',
+      b: `<p><b>De binario a decimal</b> es fácil: suma los valores de los bits que estén a 1.</p>
+      <p><b>De decimal a binario</b>, el método de la resta:</p>
+      <ol><li>Empieza por el bit de 128. ¿El número es 128 o más? Entonces ese bit es 1 y le restas 128. Si no, es 0.</li><li>Sigue con 64, 32, 16… con lo que te quede.</li><li>Cuando el resto llega a 0, los bits que faltan son 0.</li></ol>
+      <p>Ejemplo con <b>172</b>: cabe el 128 (quedan 44), no cabe el 64, cabe el 32 (quedan 12), no cabe el 16, cabe el 8 (quedan 4), cabe el 4 (queda 0). Resultado: <code>10101100</code>.</p>
+      <p>Merece la pena aprenderse los valores de las máscaras: 128, 192, 224, 240, 248, 252, 254 y 255.</p>`,
+      k: ['Binario a decimal: suma.', 'Decimal a binario: resta de mayor a menor.', '192 = 11000000, 255 = 11111111.'],
+      rel: ['bits', 'mascara'], les: 0, dg: DG.convertir,
+    },
+  ],
+};
