@@ -1,7 +1,7 @@
 // Módulo 5 · IPv4 y máscaras: lecciones, retos y escenarios.
 import type { Lesson, Challenge, Preset } from '../types';
-import { IP, iev, blank, scene, host, sceneOf, WAN, type IpS } from '../../labs/ip/store.svelte';
-import { sameNet, isIp, hostIpProblem, problems, pingSim, kindOf } from '../../engine/ipv4';
+import { IP, iev, blank, scene, host, endHosts, sceneOf, WAN, type IpS } from '../../labs/ip/store.svelte';
+import { sameNet, isIp, hostIpProblem, problems, allTalk, pingSim, kindOf } from '../../engine/ipv4';
 
 const S = (o: Partial<IpS> = {}): IpS => ({ ...blank(), ...o });
 const calcAt = (ip: string, prefix: number, o: Partial<IpS> = {}) => S({ calc: { ip, prefix }, ...o });
@@ -231,6 +231,66 @@ export const LESSONS: Lesson[] = [
 ];
 
 export const CHALLENGES: Challenge[] = [
+  {
+    id: 'ic1', lvl: 'BÁSICO', title: 'Binario exprés', th: 'bits', view: 'bits', setup: () => S({ drill: { k: 'bin', targets: [172, 31, 200, 7, 255, 96] } }),
+    brief: `<p>Forma estos seis números encendiendo bits. Nada de calculadora: suma los valores de los bits que enciendas.</p>`,
+    hints: ['Empieza por el bit de 128: si el número es 128 o más, enciéndelo y resta.', '172 = 128 + 32 + 8 + 4.', '96 = 64 + 32.'],
+    checks: [['Los seis números en binario', () => iev.has('bin-all')]],
+  },
+  {
+    id: 'ic2', lvl: 'BÁSICO', title: '¿Privada o pública?', th: 'learn', view: 'bits', setup: () => calcAt('172.16.0.1', 12, { drill: { k: 'cls', items: CLS2 } }),
+    brief: `<p>Diez direcciones. Di de qué tipo es cada una. Las que llevan prefijo pueden ser la dirección de red o la de broadcast.</p>`,
+    hints: ['De 172.16 a 172.31 es privado; 172.15 y 172.32, no.', '192.168 es privado; 192.169, no.', 'Con prefijo, mira si todos los bits de host están a 0 o a 1.'],
+    checks: [['Las diez bien clasificadas', () => iev.has('cls-ok')]],
+  },
+  {
+    id: 'ic3', lvl: 'INTERMEDIO', title: '¿Misma red?', th: 'mask', view: 'bits', setup: () => calcAt('192.168.1.10', 25, { drill: { k: 'same', pairs: PAIRS } }),
+    brief: `<p>Ocho parejas de direcciones. La primera lleva su prefijo: ¿la segunda está en su misma red?</p><p>Puedes usar la calculadora de arriba, pero intenta hacerlo de cabeza.</p>`,
+    hints: ['Con /24 basta con comparar los tres primeros números. Con /8, solo el primero.', 'Con /25 el último octeto se parte en dos: de 0 a 127 y de 128 a 255.', 'Con /26, bloques de 64: 0, 64, 128 y 192. Con /30, bloques de 4.'],
+    checks: [['Las ocho parejas bien', () => iev.has('same-ok')]],
+  },
+  {
+    id: 'ic4', lvl: 'INTERMEDIO', title: 'El aula nueva', th: 'star', view: 'lab', setup: nueva,
+    brief: `<p>Han montado un aula nueva. La red es <code>192.168.20.0/24</code> y el router ya tiene la <code>192.168.20.1</code>. Los cuatro PCs están sin configurar.</p><p>Configúralos para que se vean entre ellos y salgan a Internet.</p>`,
+    hints: ['Pulsa cada PC y rellena su ficha: IP, prefijo y gateway.', 'Valen de 192.168.20.2 a 192.168.20.254: la .1 es del router.', 'El gateway de todos es 192.168.20.1.'],
+    checks: [
+      ['Los cuatro tienen una IP válida de 192.168.20.0/24', () => endHosts().every((h) => okIn(h.id, '192.168.20.0', 24))],
+      ['Ninguna IP repetida', () => endHosts().every((h) => h.ip) && uniqueIps()],
+      ['Todos se ven entre ellos', () => allTalk(sceneOf())],
+      ['Todos salen a Internet', () => endHosts().every((h) => toWan(h.id))],
+    ],
+  },
+  {
+    id: 'ic5', lvl: 'INTERMEDIO', title: 'Nadie se entiende', th: 'broken', view: 'lab', setup: lio,
+    brief: `<p>Desde que un becario «arregló» la red del aula, unos equipos se ven y otros no. La red buena es <code>192.168.10.0/24</code> con el router en la <code>.1</code>.</p><p>Hay tres averías de configuración. Encuéntralas y arréglalas.</p>`,
+    hints: ['Mira los colores del mapa: cada color es una red distinta para su equipo.', 'Pulsa un equipo: los avisos en rojo de su ficha cuentan qué le pasa.', 'Hay una IP de otra red, una máscara rara y una IP repetida.'],
+    checks: [
+      ['PC-B está en la red del aula', () => okIn('pc-b', '192.168.10.0', 24)],
+      ['PC-C tiene la máscara del aula', () => H('pc-c')?.prefix === 24],
+      ['No hay IP repetidas', () => uniqueIps()],
+      ['Todos se ven entre ellos', () => allTalk(sceneOf())],
+    ],
+  },
+  {
+    id: 'ic6', lvl: 'AVANZADO', title: 'El bloque /26', th: 'save', view: 'lab', setup: bloque,
+    brief: `<p>Para el laboratorio de redes te han dado el bloque <code>10.8.4.64/26</code>. El router ya tiene la primera IP útil, <code>10.8.4.65</code>.</p><p>Configura los tres equipos con IP válidas de ese bloque, la máscara correcta y el gateway, y que salgan a Internet.</p>`,
+    hints: ['/26 son bloques de 64: este va de 10.8.4.64 a 10.8.4.127.', 'La .64 es la red y la .127 el broadcast: no valen. La .65 es del router.', '/26 = 255.255.255.192. El gateway es 10.8.4.65.'],
+    checks: [
+      ['Los tres con IP válida de 10.8.4.64/26 y prefijo /26', () => endHosts().every((h) => okIn(h.id, '10.8.4.64', 26))],
+      ['Ninguna IP repetida', () => endHosts().every((h) => h.ip) && uniqueIps()],
+      ['Todos salen a Internet', () => endHosts().every((h) => toWan(h.id))],
+    ],
+  },
+  {
+    id: 'ic7', lvl: 'AVANZADO', title: 'Solo con el teclado', th: 'build', view: 'term', setup: consola,
+    brief: `<p>Un servidor sin pantalla gráfica: solo tienes el terminal. PC-Lab tiene una <code>169.254</code> porque el DHCP no contesta.</p><p>Ponle <code>192.168.10.40/24</code> con gateway <code>192.168.10.1</code> y demuestra que llega a Internet haciendo ping a <code>${WAN[0].ip}</code>.</p>`,
+    hints: ['Primero quita la 169.254 con sudo ip addr del, indicando su prefijo y dev eth0.', 'sudo ip addr add 192.168.10.40/24 dev eth0', 'El gateway: sudo ip route add default via 192.168.10.1'],
+    checks: [
+      ['IP 192.168.10.40/24', () => H('pc-lab')?.ip === '192.168.10.40' && H('pc-lab')?.prefix === 24],
+      ['Gateway 192.168.10.1', () => H('pc-lab')?.gw === '192.168.10.1'],
+      ['Ping a Internet desde el terminal', () => iev.has('ping-wan-ok')],
+    ],
+  },
 ];
 
 // averías del escenario al azar: cada una estropea un equipo del aula sana
