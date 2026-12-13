@@ -160,3 +160,77 @@ export function samePair(a: string, b: string) {
   const c = parseCidr(a)!;
   return sameNet(c.ip, b, c.prefix);
 }
+
+// ---------- la red del aula ----------
+export type HostKind = 'pc' | 'server' | 'printer' | 'router';
+export interface IpHost {
+  id: string;
+  name: string;
+  kind: HostKind;
+  ip: string;
+  prefix: number;
+  gw: string;
+}
+export interface WanHost {
+  ip: string;
+  name: string;
+}
+export interface IpScene {
+  hosts: IpHost[];
+  /** el router tiene salida a Internet */
+  internet: boolean;
+  wan: WanHost[];
+}
+export interface Look {
+  who: string;
+  ip: string;
+  prefix: number;
+  dst: string;
+  myNet: string;
+  dstNet: string;
+  same: boolean;
+}
+export type Mark = 'ok' | 'bad' | 'warn' | 'in';
+export interface Beat {
+  t: string;
+  look?: Look;
+  /** ids por los que pasa el paquete: equipos, «sw» (el switch) e «inet» */
+  path?: string[];
+  dir?: 'req' | 'rep';
+  mark?: Record<string, Mark>;
+}
+export type PingRes = 'ok' | 'self' | 'no-ip' | 'bad-ip' | 'bcast' | 'net-unreach' | 'host-unreach' | 'no-reply';
+export interface PingOut {
+  res: PingRes;
+  beats: Beat[];
+  /** pasó por el router */
+  via: boolean;
+  /** equipos con la IP duplicada */
+  dup: string[];
+  /** quién contestó */
+  to?: string;
+  ttl: number;
+}
+export const RES_TXT: Record<PingRes, string> = {
+  ok: 'responde',
+  self: 'responde (es su propia IP)',
+  'no-ip': 'sin IP válida',
+  'bad-ip': 'IP que no vale para un equipo',
+  bcast: 'es un broadcast',
+  'net-unreach': 'Network is unreachable',
+  'host-unreach': 'Destination Host Unreachable',
+  'no-reply': 'sin respuesta',
+};
+
+export const hostOf = (sc: IpScene, id: string) => sc.hosts.find((h) => h.id === id);
+const lookOf = (h: IpHost, dst: string): Look => ({ who: h.id, ip: h.ip, prefix: h.prefix, dst, myNet: netOf(h.ip, h.prefix), dstNet: netOf(dst, h.prefix), same: sameNet(h.ip, dst, h.prefix) });
+
+/** router que `h` puede usar como gateway, o el motivo de que no */
+function gwOf(sc: IpScene, h: IpHost): { r: IpHost } | { why: string } {
+  if (!h.gw) return { why: 'no tiene gateway' };
+  if (!isIp(h.gw) || !sameNet(h.gw, h.ip, h.prefix)) return { why: `su gateway (${h.gw}) no está en su red` };
+  const g = sc.hosts.find((x) => x.ip === h.gw && x.id !== h.id);
+  if (!g) return { why: `nadie tiene la IP de su gateway (${h.gw})` };
+  if (g.kind !== 'router') return { why: `su gateway (${h.gw}) es ${g.name}, que no es un router` };
+  return { r: g };
+}
