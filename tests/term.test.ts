@@ -80,3 +80,31 @@ describe('ping', () => {
     expect(text(r)).toContain('100% packet loss');
   });
 });
+
+describe('DNS', () => {
+  it('nslookup devuelve la IP', () => {
+    const t = text(run('nslookup example.com'));
+    expect(t).toContain('Server:\t\t192.168.10.1');
+    expect(t).toContain('Address: 203.0.113.10');
+    expect(t).toContain('Non-authoritative answer');
+  });
+  it('nombre corto con dominio de búsqueda', () => {
+    expect(text(run('nslookup web'))).toContain('192.168.10.10');
+  });
+  it('NXDOMAIN', () => {
+    const r = run('nslookup noexiste.example.com');
+    expect(r.ok).toBe(false);
+    expect(text(r)).toContain("server can't find noexiste.example.com: NXDOMAIN");
+  });
+  it('servidor DNS inalcanzable: timeout', () => {
+    expect(text(run('nslookup example.com', { dns: ['192.168.10.99'] }))).toContain('no servers could be reached');
+  });
+  it('dig MX y +short', () => {
+    expect(text(run('dig example.com MX'))).toContain('10 mail.example.com.');
+    expect(text(run('dig +short example.com'))).toBe('203.0.113.10');
+    expect(text(run('dig noexiste.lab'))).toContain('status: NXDOMAIN');
+  });
+  it('cat /etc/resolv.conf', () => {
+    expect(text(run('cat /etc/resolv.conf'))).toContain('nameserver 192.168.10.1');
+  });
+});

@@ -1,5 +1,5 @@
 // Intérprete de órdenes Linux simulado. Devuelve la salida en trozos con retardos para animarla.
-import { SimNet, netOf, bcastOf, jitter, type Iface } from './net';
+import { SimNet, isIp, netOf, bcastOf, jitter, type Iface } from './net';
 
 export type Seg = [string, string?];
 export type Line = Seg[];
@@ -22,7 +22,7 @@ const plain = (t: string): Line => [[t]];
 const err = (t: string): Line => [[t, 'err']];
 const done = (cmd: string, args: string[], lines: Line[], ok = true, wait = 0): RunResult => ({ cmd, args, chunks: [{ lines, wait }], ok });
 
-export const COMMANDS = ['ip', 'ping', 'traceroute', 'tracepath', 'hostname', 'whoami', 'clear', 'help', 'history', 'man', 'ifconfig', 'ipconfig', 'sudo', 'exit', 'echo', 'uname'];
+export const COMMANDS = ['ip', 'ping', 'nslookup', 'dig', 'host', 'traceroute', 'tracepath', 'hostname', 'whoami', 'cat', 'clear', 'help', 'history', 'man', 'ifconfig', 'ipconfig', 'sudo', 'exit', 'echo', 'uname'];
 
 const HELP: [string, string][] = [
   ['ip a', 'direcciones IP y estado de cada interfaz'],
@@ -32,6 +32,9 @@ const HELP: [string, string][] = [
   ['ip neigh', 'caché ARP: IP y MAC de los vecinos'],
   ['ping -c 4 <destino>', '¿responde ese equipo? (ICMP)'],
   ['traceroute <destino>', 'por qué routers pasa el camino'],
+  ['nslookup <nombre>', 'pregunta al DNS qué IP tiene un nombre'],
+  ['dig <nombre> [tipo]', 'lo mismo con más detalle (A, MX, NS, CNAME…)'],
+  ['cat /etc/resolv.conf', 'qué servidor DNS usa el equipo'],
   ['hostname -I', 'las IP de este equipo'],
   ['clear', 'limpia la pantalla (o Ctrl+L)'],
 ];
@@ -146,6 +149,71 @@ function ping(net: SimNet, args: string[]): RunResult {
   return { cmd: 'ping', args, chunks, ok: got > 0 };
 }
 
+function nslookup(net: SimNet, args: string[]): RunResult {
+  const [name, server] = args.filter((x) => !x.startsWith('-'));
+  if (!name) return done('nslookup', args, [plain('Uso en el simulador: nslookup <nombre> [servidor]')], false);
+  const r = net.resolve(name, 'A', server);
+  if (!r.ok && (r.why === 'timeout' || r.why === 'no-server')) return done('nslookup', args, [err(';; connection timed out; no servers could be reached'), plain('')], false, 1600);
+  const srv = r.server!;
+  const lines: Line[] = [L('Server:\t\t', [srv, 'val']), plain(`Address:\t${srv}#53`), plain('')];
+  if (!r.ok) {
+    lines.push(err(`** server can't find ${name}: ${r.why}`));
+    return done('nslookup', args, lines, false, 250);
+  }
+  const local = r.answers[0].name.endsWith('.lab');
+  if (!local && !isIp(name)) lines.push(plain('Non-authoritative answer:'));
+  for (const a of r.answers) lines.push(L('Name:\t', [a.name, 'key']), L('Address: ', [a.value, 'hl']));
+  lines.push(plain(''));
+  return done('nslookup', args, lines, true, 250);
+}
+
+function dig(net: SimNet, args: string[]): RunResult {
+  const short = args.includes('+short');
+  const rest = args.filter((x) => !x.startsWith('+'));
+  const at = rest.find((x) => x.startsWith('@'));
+  const words = rest.filter((x) => !x.startsWith('@') && !x.startsWith('-'));
+  const TYPES = ['A', 'AAAA', 'MX', 'NS', 'CNAME', 'TXT', 'PTR', 'SOA'];
+  let type = 'A';
+  let name = '';
+  for (const w of words) {
+    if (TYPES.includes(w.toUpperCase())) type = w.toUpperCase();
+    else name = w;
+  }
+  if (!name) return done('dig', args, [plain('Uso en el simulador: dig <nombre> [tipo] [+short] [@servidor]')], false);
+  const r = net.resolve(name, type, at?.slice(1));
+  if (!r.ok && (r.why === 'timeout' || r.why === 'no-server')) return done('dig', args, [err(';; communications error to ' + (r.server ?? '?') + '#53: timed out'), err(';; no servers could be reached')], false, 1800);
+  if (short) return done('dig', args, r.ok ? r.answers.map((a) => L([a.value, 'hl'])) : [], r.ok, 200);
+  const status = r.ok ? 'NOERROR' : r.why;
+  const fq = name.replace(/\.?$/, '.');
+  const ans = r.ok ? r.answers : [];
+  const lines: Line[] = [
+    plain(`; <<>> DiG 9.18.28 <<>> ${args.join(' ')}`),
+    plain(';; global options: +cmd'),
+    plain(';; Got answer:'),
+    L(';; ->>HEADER<<- opcode: QUERY, status: ', [status, status === 'NOERROR' ? 'ok' : 'err'], `, id: ${4000 + (name.length * 97) % 5000}`),
+    plain(`;; flags: qr rd ra; QUERY: 1, ANSWER: ${ans.length}, AUTHORITY: 0, ADDITIONAL: 1`),
+    plain(''),
+    L([';; QUESTION SECTION:', 'mute']),
+    plain(`;${fq}\t\t\tIN\t${type}`),
+    plain(''),
+  ];
+  if (ans.length) {
+    lines.push(L([';; ANSWER SECTION:', 'mute']));
+    for (const a of ans) lines.push(L([a.name.replace(/\.?$/, '.'), 'key'], `\t\t${a.ttl}\tIN\t${a.type}\t`, [a.value, 'hl']));
+    lines.push(plain(''));
+  }
+  lines.push(plain(`;; Query time: ${r.ok && r.server?.startsWith('192.168') ? 2 : 24} msec`), L(';; SERVER: ', [`${r.server}#53(${r.server})`, 'val'], ' (UDP)'), plain(';; MSG SIZE  rcvd: ' + (40 + ans.length * 16)), plain(''));
+  return done('dig', args, lines, r.ok, 250);
+}
+
+function host(net: SimNet, args: string[]): RunResult {
+  const name = args.find((x) => !x.startsWith('-'));
+  if (!name) return done('host', args, [plain('Uso: host <nombre>')], false);
+  const r = net.resolve(name);
+  if (!r.ok) return done('host', args, [err(r.why === 'timeout' ? ';; connection timed out; no servers could be reached' : `Host ${name} not found: 3(${r.why})`)], false, 300);
+  return done('host', args, r.answers.map((a) => L([a.name, 'key'], ' has address ', [a.value, 'hl'])), true, 200);
+}
+
 function traceroute(net: SimNet, args: string[], cmd: string): RunResult {
   const dst = args.find((x) => !x.startsWith('-'));
   if (!dst) return done(cmd, args, [plain(`Uso: ${cmd} <destino>`)], false);
@@ -179,6 +247,14 @@ function traceroute(net: SimNet, args: string[], cmd: string): RunResult {
   });
   const last = hops[hops.length - 1];
   return { cmd, args, chunks, ok: !!last && last.ip === lk.ip };
+}
+
+function cat(net: SimNet, args: string[]): RunResult {
+  const f = args[0];
+  if (f === '/etc/resolv.conf') return done('cat', args, [L(['# Generado por NetworkManager', 'mute']), ...(net.s.search ? [plain(`search ${net.s.search}`)] : []), ...net.s.dns.map((d) => L('nameserver ', [d, 'hl']))]);
+  if (f === '/etc/hosts') return done('cat', args, [plain('127.0.0.1\tlocalhost'), plain(`127.0.1.1\t${net.s.hostname}`), ...Object.entries(net.s.hosts ?? {}).map(([n, ip]) => plain(`${ip}\t${n}`))]);
+  if (f === '/etc/hostname') return done('cat', args, [plain(net.s.hostname)]);
+  return done('cat', args, [err(`cat: ${f ?? ''}: No such file or directory`)], false);
 }
 
 function ipCmd(net: SimNet, args: string[]): RunResult {
@@ -238,9 +314,17 @@ export function exec(lineIn: string, net: SimNet, history: string[] = []): RunRe
     }
     case 'ping':
       return ping(net, args);
+    case 'nslookup':
+      return nslookup(net, args);
+    case 'dig':
+      return dig(net, args);
+    case 'host':
+      return host(net, args);
     case 'traceroute':
     case 'tracepath':
       return traceroute(net, args, cmd);
+    case 'cat':
+      return cat(net, args);
     case 'hostname':
       return done(cmd, args, [args.includes('-I') ? plain((net.i.up && net.i.ip ? net.i.ip + ' ' : '') + '') : plain(net.s.hostname)]);
     case 'whoami':
