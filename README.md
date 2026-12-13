@@ -15,8 +15,9 @@ pnpm preview
 
 - `src/data/curriculum.ts`: los 29 módulos (nivel, bloque, capa, prerrequisitos). `ready: true` = tiene laboratorio.
 - `src/engine/net.ts`: motor L1/L2 (cables, hub, switch, tabla MAC, broadcast, bucles).
+- `src/modules/vlan/engine.svelte.ts`: motor 802.1Q (PVID, Untagged/Tagged, ingress, egress).
 - `src/labs/shell/`: `LabShell` genérico (guía, retos, escenarios, consola, carrusel).
-- `src/labs/net/`, `src/labs/media/`, `src/labs/layers/` y `src/labs/ip/`: escenario, ficha y consola de cada laboratorio.
+- `src/labs/net/`, `src/labs/media/`, `src/labs/layers/`, `src/labs/ip/` y `src/labs/vlan/`: escenario, ficha y consola de cada laboratorio.
 - `src/modules/<id>/`: `concepts.ts`, `lab.ts` (lecciones, retos y escenarios), `quiz.ts`, `Lab.svelte`.
 - `src/engine/media.ts`: medios (UTP, fibra, Wi-Fi), distancias, ruido, cableado T568A/B, autonegociación y dúplex.
 - `src/engine/layers.ts`: encapsulación por capas (OSI y TCP/IP), piezas de la trama, clasificación y averías por capa.

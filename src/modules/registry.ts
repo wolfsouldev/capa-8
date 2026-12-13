@@ -6,6 +6,9 @@ import { LESSONS as redL, CHALLENGES as redCh } from './red/lab';
 import { CONCEPTS as ethC } from './ethernet/concepts';
 import { QUIZ as ethQ } from './ethernet/quiz';
 import { LESSONS as ethL, CHALLENGES as ethCh } from './ethernet/lab';
+import { CONCEPTS as vlC } from './vlan/concepts';
+import { QUIZ as vlQ } from './vlan/quiz';
+import { LS as vlL, CH as vlCh } from './vlan/legacy-lab';
 import { CONCEPTS as meC } from './medios/concepts';
 import { QUIZ as meQ } from './medios/quiz';
 import { LESSONS as meL, CHALLENGES as meCh } from './medios/lab';
@@ -30,6 +33,7 @@ export const CONTENT: Record<string, ModuleContent> = {
   'modelo-por-capas': { concepts: kaC, quiz: kaQ, lessons: pick(kaL), challenges: pick(kaCh) },
   'ipv4-mascaras': { concepts: ipC, quiz: ipQ, lessons: pick(ipL), challenges: pick(ipCh) },
   'ethernet-mac-switch': { concepts: ethC, quiz: ethQ, lessons: pick(ethL), challenges: pick(ethCh) },
+  'vlan-8021q': { concepts: vlC, quiz: vlQ, lessons: pick(vlL), challenges: pick(vlCh) },
 };
 
 export const totalsOf = (id: string) => {

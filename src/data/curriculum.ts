@@ -106,7 +106,7 @@ export const MODULES: ModuleMeta[] = [
     summary: 'Partir una red en trozos del tamaño justo.',
     goals: ['Calcular subredes', 'VLSM', 'Resumir rutas'],
     prereqs: ['ipv4-mascaras'], tags: ['subnetting', 'cidr'] }),
-  M({ id: 'vlan-8021q', n: 12, title: 'VLAN 802.1Q', level: 'intermedio', block: 'fundamentos', layer: 2, min: 120,
+  M({ id: 'vlan-8021q', n: 12, title: 'VLAN 802.1Q', level: 'intermedio', block: 'fundamentos', layer: 2, min: 120, ready: true,
     summary: 'Varias redes en un mismo switch: acceso, troncales, PVID y la VLAN nativa, con el switch real de la universidad.',
     goals: ['Crear VLAN y puertos de acceso', 'Troncales y etiqueta 802.1Q', 'PVID, VLAN nativa y puertos híbridos', 'Configurar el caso real: OPNsense y Proxmox'],
     prereqs: ['ethernet-mac-switch', 'subredes-vlsm'], tags: ['vlan', 'trunk', 'troncal', 'pvid', 'tagged', 'untagged', 'tp-link', 'proxmox', 'opnsense'] }),

@@ -2,6 +2,7 @@
 import LabLayout from '../../../layouts/LabLayout.astro';
 import RedLab from '../../../modules/red/Lab.svelte';
 import EthLab from '../../../modules/ethernet/Lab.svelte';
+import VlanLab from '../../../modules/vlan/Lab.svelte';
 import MediaLab from '../../../modules/medios/Lab.svelte';
 import CapasLab from '../../../modules/capas/Lab.svelte';
 import IpLab from '../../../modules/ipv4/Lab.svelte';
@@ -22,5 +23,6 @@ const names = { aprender: 'Aprender', retos: 'Retos', libre: 'Modo libre' };
   {m.id === 'modelo-por-capas' && <CapasLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></CapasLab>}
   {m.id === 'ipv4-mascaras' && <IpLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></IpLab>}
   {m.id === 'ethernet-mac-switch' && <EthLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></EthLab>}
+  {m.id === 'vlan-8021q' && <VlanLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></VlanLab>}
   <Gate client:load id={m.id} />
 </LabLayout>

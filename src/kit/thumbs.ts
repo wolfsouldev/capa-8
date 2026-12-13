@@ -13,8 +13,13 @@ const pc = (x: number, y: number, c = INK) => `<rect x="${x - 8}" y="${y - 6}" w
 const B: Record<string, string> = {
   switch: `${sw(20)}<path d="M20 14a14 14 0 0 1 24 0" fill="none" stroke="${A}" stroke-width="2.5" stroke-linecap="round"/>`,
   vlan: `<rect x="5" y="9" width="25" height="34" rx="6" fill="none" stroke="${A2}" stroke-width="1.6" stroke-dasharray="3 2"/><rect x="34" y="9" width="25" height="34" rx="6" fill="none" stroke="${A}" stroke-width="1.6" stroke-dasharray="3 2"/><circle cx="17" cy="20" r="4" fill="${A2}"/><circle cx="17" cy="33" r="4" fill="${A2}"/><circle cx="46" cy="26" r="4" fill="${A}"/>`,
+  pvid: `<rect x="34" y="14" width="22" height="24" rx="4" fill="${INK}"/><text x="45" y="31" font-family="JetBrains Mono" font-size="10" fill="#fff" text-anchor="middle">10</text><path d="M6 26h22M22 20l6 6-6 6" stroke="${A}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+  trunk: `<rect x="3" y="16" width="12" height="20" rx="3" fill="${INK}"/><rect x="49" y="16" width="12" height="20" rx="3" fill="${INK}"/><path d="M15 21h34" stroke="${A2}" stroke-width="2.5"/><path d="M15 26h34" stroke="${A}" stroke-width="2.5"/><path d="M15 31h34" stroke="${G}" stroke-width="2.5"/>`,
+  mix: `<path d="M32 7l20 36H12z" fill="#fbf0d8" stroke="${O}" stroke-width="2"/><circle cx="27" cy="33" r="3.5" fill="${A}"/><circle cx="37" cy="33" r="3.5" fill="${G}"/><path d="M32 17v8" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`,
   warn: `<path d="M32 7l20 36H12z" fill="#fbf0d8" stroke="${O}" stroke-width="2"/><path d="M32 18v12M32 35v1" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
+  server: [8, 20, 32].map((y) => `<rect x="14" y="${y}" width="36" height="10" rx="2.5" fill="${INK}"/><circle cx="20" cy="${y + 5}" r="1.8" fill="#3ddc97"/><rect x="30" y="${y + 3.5}" width="14" height="3" rx="1" fill="${P}"/>`).join(''),
   fw: `<rect x="10" y="9" width="44" height="34" rx="3" fill="${A}"/><path d="M10 20.3h44M10 31.6h44M24 9v11.3M40 20.3v11.3M24 31.6V43" stroke="#e7edfa" stroke-width="2"/>`,
+  loop: `${sw(6)}${sw(32)}<path d="M14 22v10M50 22v10" stroke="${A}" stroke-width="2.5"/><path d="M30 24a5 5 0 1 1 4 6" fill="none" stroke="${R}" stroke-width="2"/>`,
   save: `<path d="M16 8h26l8 8v28a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z" fill="${INK}"/><rect x="21" y="8" width="18" height="11" fill="${A}"/><rect x="20" y="29" width="24" height="17" rx="1" fill="#efe8d8"/>`,
   port: sw(18, '#3d4450'),
   cable: `${pc(14, 24)}${pc(50, 24)}<path d="M14 33c0 10 36 10 36 0" fill="none" stroke="${O}" stroke-width="2.5"/>`,
