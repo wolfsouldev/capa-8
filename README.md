@@ -13,7 +13,7 @@ pnpm preview
 
 ## Dónde está cada cosa
 
-- `src/data/curriculum.ts`: los 29 módulos (nivel, bloque, capa, prerrequisitos). `ready: true` = tiene laboratorio. Por ahora los módulos 1, 2 y 3.
+- `src/data/curriculum.ts`: los 29 módulos (nivel, bloque, capa, prerrequisitos). `ready: true` = tiene laboratorio. Por ahora los módulos 1 a 4.
 - `src/engine/net.ts`: motor L1/L2 (cables, hub, switch, tabla MAC, broadcast, bucles).
 - `src/labs/shell/`: `LabShell` genérico (guía, retos, escenarios, consola, carrusel).
 - `src/labs/net/`, `src/labs/media/` y `src/labs/layers/`: escenario, ficha y consola de cada laboratorio.

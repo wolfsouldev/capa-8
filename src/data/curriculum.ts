@@ -72,7 +72,7 @@ export const MODULES: ModuleMeta[] = [
     summary: 'OSI y TCP/IP: por qué cada problema de red vive en una capa y cómo encontrarlo con el terminal.',
     goals: ['Las 7 capas de OSI y las 4 de TCP/IP', 'Encapsulación y PDU: datos, segmento, paquete, trama, bits', 'Qué mira cada aparato: switch, router, hub', 'Las MAC cambian en cada salto, las IP no', 'Diagnosticar de abajo arriba con ip, ping, nc, nslookup y curl'],
     prereqs: ['que-es-una-red'], tags: ['osi', 'tcp/ip', 'encapsulacion', 'pdu', 'diagnostico', 'capa 8', 'ip link', 'nslookup', 'curl'] }),
-  M({ id: 'ethernet-mac-switch', n: 4, title: 'Ethernet, MAC y switch', level: 'basico', block: 'fundamentos', layer: 2, min: 60,
+  M({ id: 'ethernet-mac-switch', n: 4, title: 'Ethernet, MAC y switch', level: 'basico', block: 'fundamentos', layer: 2, min: 60, ready: true,
     summary: 'Tramas, direcciones MAC y cómo aprende un switch dónde está cada equipo.',
     goals: ['Leer una trama Ethernet y una MAC', 'Hub contra switch', 'Tabla MAC: aprendizaje, inundación y envejecimiento', 'Unicast y broadcast'],
     prereqs: ['que-es-una-red', 'modelo-por-capas'], tags: ['mac', 'trama', 'hub', 'tabla mac', 'broadcast', 'unicast'] }),
