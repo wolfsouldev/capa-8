@@ -174,4 +174,10 @@
   .cap .n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-family: var(--fd); font-weight: 800; font-size: 14px; }
   .cap p { margin: 0; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); }
   .pan { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  @media (max-width: 40rem) {
+    .pan { flex: none; overflow-x: auto; overscroll-behavior-x: contain; }
+    .pan > svg.ipmap { flex: none; min-width: 760px; height: auto; aspect-ratio: 1000 / 560; }
+    .rows { grid-template-columns: auto 1fr; }
+    .rn { grid-column: 2; }
+  }
 </style>
