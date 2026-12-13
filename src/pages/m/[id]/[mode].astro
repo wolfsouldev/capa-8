@@ -2,6 +2,7 @@
 import LabLayout from '../../../layouts/LabLayout.astro';
 import RedLab from '../../../modules/red/Lab.svelte';
 import MediaLab from '../../../modules/medios/Lab.svelte';
+import CapasLab from '../../../modules/capas/Lab.svelte';
 import Gate from '../../../components/Gate.svelte';
 import { MODULES, type ModuleMeta } from '../../../data/curriculum';
 
@@ -16,5 +17,6 @@ const names = { aprender: 'Aprender', retos: 'Retos', libre: 'Modo libre' };
 <LabLayout title={`${names[mode]} · ${m.title}`}>
   {m.id === 'que-es-una-red' && <RedLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></RedLab>}
   {m.id === 'medios-y-cables' && <MediaLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></MediaLab>}
+  {m.id === 'modelo-por-capas' && <CapasLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></CapasLab>}
   <Gate client:load id={m.id} />
 </LabLayout>
