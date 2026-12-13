@@ -51,6 +51,30 @@ const DG: Record<string, () => string> = {
       G.t(522, 135, '172 = 10101100', { f: FONT.m, s: 16, w: 700, c: INK }) +
       G.hand(522, 215, ['al revés: suma los', 'valores de los unos'], ACC_D));
   },
+  mascara: () =>
+    G.svg(220, 'La máscara marca con unos la parte de red y con ceros la de host',
+      lab(90, 62, 'IP') + lab(90, 98, 'máscara') +
+      [192, 168, 10, 23].map((n, q) => byteRow(100 + q * 132, 44, n, () => (q < 3 ? 'n' : 'h'), 16)).join('') +
+      [255, 255, 255, 0].map((n, q) => byteRow(100 + q * 132, 80, n, () => (q < 3 ? 'n' : 'h'), 16)).join('') +
+      G.w([[492, 30], [492, 120]], INK, { sw: 2.5, d: '5 4' }) +
+      G.t(290, 150, 'red: 24 bits', { f: FONT.d, s: 15, w: 700, c: NET }) + G.t(560, 150, 'host: 8', { f: FONT.d, s: 15, w: 700, c: HOST }) +
+      G.hand(320, 200, '255.255.255.0 es lo mismo que /24', ACC_D)),
+  prefijo: () =>
+    G.svg(250, 'Prefijos y máscaras más comunes',
+      ([[8, '255.0.0.0'], [16, '255.255.0.0'], [24, '255.255.255.0'], [26, '255.255.255.192']] as [number, string][]).map(([p, m], i) =>
+        G.t(30, 44 + i * 50, '/' + p, { a: 'start', f: FONT.m, s: 18, w: 700, c: INK }) +
+        Array.from({ length: 32 }, (_, b) => `<rect x="${100 + b * 11 + Math.floor(b / 8) * 6}" y="${28 + i * 50}" width="9" height="22" rx="2" fill="${b < p ? NET : HOST_T}" stroke="${b < p ? NET : HOST}" stroke-width="1"/>`).join('') +
+        G.t(490, 44 + i * 50, m, { a: 'start', f: FONT.m, s: 14, c: SOFT })).join('') +
+      G.hand(320, 240, 'el número dice cuántos unos tiene la máscara', ACC_D)),
+  and: () =>
+    G.svg(240, 'IP AND máscara da la dirección de red',
+      G.t(320, 24, 'Último octeto de 192.168.10.100/26', { f: FONT.d, s: 14, w: 700, c: INK }) +
+      lab(170, 62, 'IP: 100') + lab(170, 98, 'máscara: 192') + lab(170, 146, 'red: 64') +
+      byteRow(190, 44, 100, (i) => (i < 2 ? 'n' : 'h'), 30) + byteRow(190, 80, 192, (i) => (i < 2 ? 'n' : 'h'), 30) +
+      G.w([[190, 116], [427, 116]], INK, { sw: 2 }) +
+      byteRow(190, 128, 64, (i) => (i < 2 ? 'n' : 'h'), 30, true) +
+      G.t(530, 62, '1 AND 1 = 1', { a: 'start', f: FONT.m, s: 12.5, c: SOFT }) + G.t(530, 82, '1 AND 0 = 0', { a: 'start', f: FONT.m, s: 12.5, c: SOFT }) + G.t(530, 102, '0 AND x = 0', { a: 'start', f: FONT.m, s: 12.5, c: SOFT }) +
+      G.hand(320, 205, ['la parte de red pasa tal cual;', 'la de host se queda a 0'], ACC_D)),
 };
 
 export const CONCEPTS: ConceptSet = {
@@ -98,6 +122,39 @@ export const CONCEPTS: ConceptSet = {
       <p>Merece la pena aprenderse los valores de las máscaras: 128, 192, 224, 240, 248, 252, 254 y 255.</p>`,
       k: ['Binario a decimal: suma.', 'Decimal a binario: resta de mayor a menor.', '192 = 11000000, 255 = 11111111.'],
       rel: ['bits', 'mascara'], les: 0, dg: DG.convertir,
+    },
+    {
+      id: 'mascara', sec: 1, t: 'La máscara', s: 'Indica qué parte de la IP es la red y qué parte es el equipo: unos seguidos y después ceros.',
+      cap: 'Con 255.255.255.0, los tres primeros octetos son la red y el último el equipo.',
+      b: `<p>Una IP por sí sola no dice dónde acaba la red. Para eso está la <b>máscara de red</b>, otro número de 32 bits que acompaña siempre a la IP:</p>
+      <ul><li>donde la máscara tiene <b>1</b>, el bit de la IP es de la <b>red</b>;</li><li>donde tiene <b>0</b>, es del <b>host</b> (el equipo).</li></ul>
+      <p>Los unos van siempre <b>seguidos</b> y al principio. Por eso un octeto de máscara solo puede valer 0, 128, 192, 224, 240, 248, 252, 254 o 255. <code>255.255.0.255</code> no es una máscara.</p>
+      <p>Todos los equipos de una misma red tienen la <b>misma parte de red</b> y la <b>misma máscara</b>. La parte de host es lo que los distingue.</p>`,
+      k: ['1 en la máscara: red. 0: host.', 'Los unos van seguidos.', 'Misma red = misma parte de red y misma máscara.'],
+      err: 'Poner a un equipo una máscara distinta de la del resto. Unos equipos lo verán y otros no.',
+      rel: ['prefijo', 'and', 'misma-red'], les: 1, dg: DG.mascara,
+    },
+    {
+      id: 'prefijo', sec: 1, t: 'El prefijo: /24', s: 'Otra forma de escribir la máscara: el número de unos que tiene. /24 es 255.255.255.0.',
+      cap: 'Cuantos más unos, más grande el prefijo y más pequeña la red.',
+      b: `<p>Escribir <code>255.255.255.0</code> cada vez es largo. Desde 1993 se usa la <b>notación CIDR</b>: se pone una barra y cuántos bits a 1 tiene la máscara.</p>
+      <p><code>192.168.10.23/24</code> = IP 192.168.10.23 con máscara 255.255.255.0.</p>
+      <table><thead><tr><th>Prefijo</th><th>Máscara</th><th>Equipos</th></tr></thead><tbody>
+      <tr><td>/8</td><td>255.0.0.0</td><td>16.777.214</td></tr><tr><td>/16</td><td>255.255.0.0</td><td>65.534</td></tr><tr><td>/24</td><td>255.255.255.0</td><td>254</td></tr><tr><td>/25</td><td>255.255.255.128</td><td>126</td></tr><tr><td>/26</td><td>255.255.255.192</td><td>62</td></tr><tr><td>/30</td><td>255.255.255.252</td><td>2</td></tr>
+      </tbody></table>
+      <p>Linux muestra siempre el prefijo (<code>ip a</code>); Windows suele mostrar la máscara (<code>ipconfig</code>). Son lo mismo.</p>`,
+      k: ['/n = n unos en la máscara.', '/24 = 255.255.255.0.', 'Prefijo grande, red pequeña.'],
+      rel: ['mascara', 'hosts'], les: 1, dg: DG.prefijo,
+    },
+    {
+      id: 'and', sec: 1, t: 'La operación AND', s: 'Para sacar la dirección de red se hace IP AND máscara, bit a bit: solo 1 y 1 dan 1.',
+      cap: '100 AND 192 = 64: la red de 192.168.10.100/26 es 192.168.10.64.',
+      b: `<p>El equipo calcula su red con una operación lógica muy simple, el <b>AND</b>, bit a bit entre la IP y la máscara:</p>
+      <p><code>1 AND 1 = 1</code>, <code>1 AND 0 = 0</code>, <code>0 AND 1 = 0</code>, <code>0 AND 0 = 0</code>.</p>
+      <p>Como la máscara tiene unos en la parte de red, esos bits de la IP <b>pasan tal cual</b>. Como tiene ceros en la de host, esa parte <b>sale a 0</b>. El resultado es la <b>dirección de red</b>.</p>
+      <p>Truco: con prefijos múltiplos de 8 (/8, /16, /24) no hace falta binario: copias los octetos de red y pones a 0 los demás. Con /26, /27… solo hay que hacer la cuenta en el octeto donde cae el corte.</p>`,
+      k: ['Red = IP AND máscara.', 'Parte de red: igual. Parte de host: a 0.', 'Solo hay que calcular el octeto del corte.'],
+      rel: ['mascara', 'red-broadcast', 'misma-red'], les: 1, dg: DG.and,
     },
   ],
 };
