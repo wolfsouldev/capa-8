@@ -89,3 +89,42 @@
   </ul>
   <p class="mut">El punto de color sobre cada enlace dice si cumple (verde), si funciona a medias (ámbar) o si no hay enlace (rojo).</p>
 {/if}
+
+<style>
+  .ft { font-size: 22px; margin: 0 0 8px; }
+  .mut { color: var(--mute); font-size: 14.5px; }
+  .sh { font-size: 16px; margin: 16px 0 8px; }
+  .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 0 0 12px; font-size: 15px; }
+  .facts dt { color: var(--mute); }
+  .facts dd { margin: 0; font-weight: 700; }
+  .ev { border-left: 4px solid var(--line-2); background: var(--sheet-2); border-radius: 8px; padding: 8px 12px; }
+  .ev.ok { border-color: var(--ok); background: var(--ok-t); }
+  .ev.warn { border-color: var(--warn); background: var(--warn-t); }
+  .ev.bad { border-color: var(--bad); background: var(--bad-t); }
+  .ev b { font-family: var(--fd); font-size: 16px; }
+  .ev .sp { margin-left: 8px; font-family: var(--fm); font-size: 13px; }
+  .ev ul { margin: 4px 0 0; padding-left: 20px; font-size: 14.5px; }
+  .media { display: grid; gap: 4px; }
+  .media button { display: flex; align-items: center; gap: 12px; text-align: left; border: 1.5px solid var(--line); background: var(--sheet); border-radius: 8px; padding: 8px 12px; cursor: pointer; font: inherit; color: var(--ink); }
+  .media button:hover:not(:disabled) { border-color: var(--acc); }
+  .media button.on { border-color: var(--acc); background: var(--acc-t); }
+  .media button:disabled { cursor: not-allowed; color: var(--mute); background: var(--paper-2); }
+  .mt { flex: 1; min-width: 0; display: grid; }
+  .mt b { font-size: 15px; }
+  .mt small { font-size: 12.5px; color: var(--mute); }
+  .cost { font-size: 12.5px; color: var(--note-ink); }
+  .mk { flex: none; width: 28px; height: 6px; border-radius: 3px; background: var(--cable); display: inline-block; }
+  .mk.copper { background: var(--copper); }
+  .mk.fiber { background: var(--fiber); height: 8px; }
+  .mk.radio { background: repeating-linear-gradient(90deg, var(--radio) 0 4px, transparent 4px 8px); }
+  .leg { list-style: none; padding: 0; display: grid; gap: 8px; }
+  .leg li { display: flex; gap: 12px; align-items: center; }
+  .stds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .std { background: var(--sheet-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  .std ol { margin: 4px 0 0; padding-left: 20px; font-size: 14px; }
+  .box { background: var(--acc-t); border-radius: 8px; padding: 8px 12px; }
+  .fld { display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+  .chk { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 15px; }
+  details { background: var(--sheet-2); border-radius: 8px; padding: 8px 12px; }
+  summary { cursor: pointer; font-weight: 700; }
+</style>
