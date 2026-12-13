@@ -8,12 +8,14 @@
   let {
     questions,
     onfinish,
+    ondisqualify,
     title = 'Test',
     pass = 0.7,
     shuffle = true,
     auto = false,
+    secure = true,
     children,
-  }: { questions: Q[]; onfinish?: (score: number, right: boolean[]) => void; title?: string; pass?: number; shuffle?: boolean; auto?: boolean; children?: Snippet<[number]> } = $props();
+  }: { questions: Q[]; onfinish?: (score: number, right: boolean[]) => void; ondisqualify?: () => void; title?: string; pass?: number; shuffle?: boolean; auto?: boolean; secure?: boolean; children?: Snippet<[number]> } = $props();
 
   type St = { order: number[]; ans: (number | number[] | null)[]; done: boolean[] };
   let qs = $state<Q[]>([]);
@@ -21,6 +23,10 @@
   let st = $state<St>({ order: [], ans: [], done: [] });
   let finished = $state(false);
   let started = $state(false);
+  let ready = $state(!secure);
+  let warning = $state('');
+  let disqualified = $state(false);
+  let active = $state(false);
 
   function mix<T>(a: T[]) {
     const b = a.slice();
@@ -37,9 +43,65 @@
     i = 0;
     finished = false;
     started = true;
+    active = secure;
+  }
+  type ScreenCheck = 'single' | 'multiple' | 'unknown';
+  async function checkScreens(): Promise<ScreenCheck> {
+    const screenInfo = window.screen as Screen & { isExtended?: boolean };
+    if (screenInfo.isExtended === true) return 'multiple';
+
+    if (screenInfo.isExtended === false) return 'single';
+    const getScreenDetails = (window as Window & {
+      getScreenDetails?: () => Promise<{ screens: unknown[] }>;
+    }).getScreenDetails;
+    if (!getScreenDetails) return 'unknown';
+
+    try {
+      const details = await getScreenDetails.call(window);
+      return details.screens.length > 1 ? 'multiple' : 'single';
+    } catch {
+      return 'unknown';
+    }
+  }
+  async function begin() {
+    warning = '';
+    const screens = await checkScreens();
+    if (screens === 'multiple') {
+      warning = 'Para hacer esta prueba debes desconectar los monitores adicionales y dejar uno solo conectado.';
+      return;
+    }
+    if (screens === 'unknown') {
+      warning = 'No se pudo verificar el número de monitores. Usa un navegador compatible y concede el permiso para consultar las pantallas.';
+      return;
+    }
+
+    try {
+      await document.documentElement.requestFullscreen();
+    } catch {
+      warning = 'No se pudo activar la pantalla completa. Debes permitirla en el navegador para comenzar.';
+      return;
+    }
+    ready = true;
+    start();
+  }
+  function retry() {
+    disqualified = false;
+    started = false;
+    finished = false;
+    active = false;
+    ready = !secure;
+  }
+  function onFullscreenChange() {
+    if (secure && active && !document.fullscreenElement) {
+      active = false;
+      disqualified = true;
+      ondisqualify?.();
+    }
   }
   onMount(() => {
-    if (auto) start();
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    if (auto && !secure) start();
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
   });
 
   const q = $derived(qs[i]);
@@ -79,6 +141,7 @@
   function next() {
     if (i < qs.length - 1) i++;
     else {
+      active = false;
       finished = true;
       onfinish?.(score, right);
     }
@@ -86,7 +149,23 @@
 </script>
 
 <div class="quiz">
-  {#if !started}
+  {#if disqualified}
+    <div class="res" data-result="fail">
+      <div>
+        <h3>Prueba descalificada</h3>
+        <p>Saliste del modo de pantalla completa antes de terminar. La nota registrada es 0 %.</p>
+        <button class="btn pri" onclick={retry}>Volver a intentar</button>
+      </div>
+    </div>
+  {:else if secure && !ready}
+    <div class="intro">
+      <h3>Antes de empezar</h3>
+      <p>Comprueba que solo haya <b>un monitor conectado</b>. La prueba se abrirá en modo de pantalla completa.</p>
+      <p class="mut">Si sales de la pantalla completa antes de terminar, quedarás descalificado.</p>
+      {#if warning}<p class="warning" role="alert">{warning}</p>{/if}
+      <button class="btn pri" onclick={begin}>Comenzar {title.toLowerCase()}</button>
+    </div>
+  {:else if !started}
     <div class="intro">
       {#if pass > 0}
         <p>{questions.length} preguntas. Para aprobar necesitas un <b>{Math.round(pass * 100)} %</b>. Puedes repetirlo las veces que quieras: se guarda tu mejor nota.</p>
@@ -140,7 +219,7 @@
         <h3>{pass === 0 ? 'Prueba terminada' : score >= pass ? '¡Aprobado!' : 'Aún no'}</h3>
         <p>{right.filter(Boolean).length} de {qs.length} correctas. {score >= pass || pass === 0 ? '' : `Necesitas un ${Math.round(pass * 100)} %. Repasa los conceptos y vuelve a intentarlo.`}</p>
         {@render children?.(score)}
-        <button class="btn" onclick={start}>Repetir</button>
+        <button class="btn" onclick={secure ? retry : start}>Repetir</button>
       </div>
     </div>
     <h4 class="rv">Repaso</h4>
@@ -194,4 +273,5 @@
   .review li { padding: 8px 12px; border-radius: 8px; background: var(--bad-t); font-size: 15px; }
   .review li.ok { background: var(--ok-t); }
   .review small { display: block; color: var(--ink-2); font-size: 14px; margin-top: 2px; }
+  .warning { padding: 14px 16px; border-radius: 10px; background: var(--bad-t); border: 1.5px solid var(--bad-line); }
 </style>

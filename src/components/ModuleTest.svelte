@@ -19,12 +19,15 @@
     store.quizResult(mod, score);
     unlocked = !wasDone && score >= 0.7 ? next : [];
   }
+  function disqualify() {
+    store.quizResult(mod, 0);
+  }
 </script>
 
 {#if best}
   <p class="prev" data-best>Tu mejor nota: <b>{Math.round(best.best * 100)} %</b> {best.passed ? '· aprobado ✓' : '· aún sin aprobar'}</p>
 {/if}
-<Quiz {questions} onfinish={finish} title="Test">
+<Quiz {questions} onfinish={finish} ondisqualify={disqualify} title="Test">
   {#snippet children(score)}
     {#if score >= 0.7}
       {#if unlocked.length}

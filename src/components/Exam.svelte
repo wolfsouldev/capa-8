@@ -27,6 +27,9 @@
   function finish(score: number) {
     store.examResult(level, score);
   }
+  function disqualify() {
+    store.examResult(level, 0);
+  }
   function saveName() {
     if (name.trim()) store.setExamName(level, name.trim());
   }
@@ -52,7 +55,7 @@
       <div class="nm"><input bind:value={name} placeholder="Nombre y apellidos" maxlength="60" /><button class="btn" onclick={saveName}>Guardar</button><a class="btn pri" href={`/certificado/${level}/`} onclick={saveName}>Ver el certificado</a></div>
     </div>
   {/if}
-  <Quiz questions={pick} onfinish={finish} title="Examen" pass={0.75} />
+  <Quiz questions={pick} onfinish={finish} ondisqualify={disqualify} title="Examen" pass={0.75} />
 {/if}
 
 <style>
