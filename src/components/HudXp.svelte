@@ -1,10 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { store, xpOf, rankOf, streakOf, BADGES } from '../progress/store.svelte';
+  import { sync } from '../progress/sync.svelte';
   import BadgeIcon from './BadgeIcon.svelte';
   let { compact = false }: { compact?: boolean } = $props();
 
-  onMount(() => store.init());
+  onMount(() => {
+    store.init();
+    sync.start();
+  });
   const xp = $derived(xpOf(store.p));
   const rank = $derived(rankOf(xp));
   const streak = $derived(streakOf(store.p));

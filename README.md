@@ -1,14 +1,13 @@
 # Capa 8 · curso de redes de 0 a 100
 
-Sitio estático (Astro 7 + islas Svelte 5) con conceptos, lecciones guiadas, retos, modo libre y test para cada módulo. El progreso vive en `localStorage` (`capa8:v1`, y `capa8:lab:<módulo>` para el estado de cada laboratorio).
+Sitio estático (Astro 7 + islas Svelte 5) con conceptos, lecciones guiadas, retos, modo libre y test para cada módulo. El progreso vive en `localStorage` (`capa8:v1`, y `capa8:lab:<módulo>` para el estado de cada laboratorio) y, si el estudiante entra con GitHub, también en su cuenta (ver [Cuenta con GitHub](#cuenta-con-github)).
 
 ```sh
 pnpm install
 pnpm dev          # desarrollo
 pnpm test         # motores (Vitest)
 pnpm check        # tipos (astro check)
-pnpm build        # genera dist/ (estático, sirve con cualquier nginx)
-pnpm preview
+pnpm build        # genera .vercel/output (páginas estáticas + una función para /api/*)
 ```
 
 ## Dónde está cada cosa
@@ -26,6 +25,22 @@ pnpm preview
 - `src/components/Terminal.svelte`: el terminal interactivo (historial, Tab, Ctrl+C, sugerencias).
 - `src/data/commands.ts` y `src/pages/comandos/`: guías de comandos con salida comentada y terminal para probar.
 - `src/progress/store.svelte.ts`: XP, rangos, insignias, prerrequisitos, ubicación y exámenes.
+- `src/progress/merge.ts` y `sync.svelte.ts`: fusión de progresos y sincronización con la cuenta.
+- `src/pages/api/` y `src/server/`: login con GitHub, sesiones y progreso en Turso.
+
+## Cuenta con GitHub
+
+Es opcional: sin cuenta todo funciona igual, solo en el navegador. Con cuenta, el progreso se guarda en [Turso](https://turso.tech) (SQLite en la nube) y se sincroniza entre dispositivos.
+
+- Solo se pide el perfil público de GitHub (sin permisos). El token de GitHub se usa una vez para leer el perfil y no se guarda.
+- La sesión es una cookie `httpOnly` de 30 días; en la base de datos solo queda su hash SHA-256.
+- El servidor nunca sobrescribe: fusiona lo que llega con lo guardado (`merge.ts`: unión de lo hecho, mejor nota, más estrellas), así dos dispositivos a la vez no se pisan.
+- Al cerrar sesión se borra el progreso de ese navegador (pensado para ordenadores compartidos); sigue en la cuenta.
+- Las tablas (`users`, `sessions`, `progress`) se crean solas la primera vez.
+
+Variables (en Vercel, *Settings → Environment Variables*; en local, en `.env`, ver `.env.example`): `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN`. Sin las de GitHub no aparece el botón «Entrar». En `pnpm dev`, si falta `TURSO_DATABASE_URL`, se usa un archivo `local.db`.
+
+La OAuth App de GitHub admite una sola URL de vuelta: `https://capa-8.vercel.app/api/auth/callback/` en producción. Para probar en local hace falta otra OAuth App con `http://localhost:4321/api/auth/callback/`. En los despliegues de vista previa de Vercel el login no funciona (su URL no coincide).
 
 ## Añadir un módulo
 

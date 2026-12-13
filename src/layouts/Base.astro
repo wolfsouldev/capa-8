@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
 import HudXp from '../components/HudXp.svelte';
+import Account from '../components/Account.svelte';
 interface Props { title?: string; desc?: string; active?: string; bare?: boolean }
 import Analytics from '@vercel/analytics/astro'
 
@@ -33,6 +34,7 @@ const nav = [
           {nav.map((n) => <a href={n.href} class={active === n.id ? 'on' : ''}>{n.label}</a>)}
         </nav>
         <HudXp client:load />
+        <Account client:load />
       </div>
     </header>
     <Analytics/>
@@ -41,7 +43,7 @@ const nav = [
       <footer class="foot">
         <div class="wrap">
           <span>Capa 8 · curso de redes de 0 a 100.</span>
-          <span class="mut">Tu progreso se guarda solo en este navegador. Puedes exportarlo desde <a href="/perfil/">Mi progreso</a>.</span>
+          <span class="mut">Tu progreso se guarda en este navegador y, si entras con GitHub, también en tu cuenta. Más en <a href="/perfil/">Mi progreso</a>.</span>
         </div>
       </footer>
     )}

@@ -1,0 +1,159 @@
+// Sincronización del progreso con la cuenta de GitHub (opcional).
+//
+// - Sin sesión, nada cambia: el progreso vive solo en este navegador.
+// - Al entrar, se junta lo del navegador con lo de la cuenta (merge.ts) y queda igual en los dos.
+// - Cada guardado se sube a los pocos segundos; el servidor fusiona y devuelve lo que tenga de
+//   otros dispositivos, que se junta aquí. Al salir de la página se sube lo pendiente.
+// - Al cerrar sesión se borra el progreso de este navegador (pensado para ordenadores compartidos):
+//   queda en la cuenta.
+import { store } from './store.svelte';
+import { merge, same, sanitize } from './merge';
+
+export interface Account {
+  id: number;
+  login: string;
+  name: string | null;
+  avatar: string | null;
+}
+export type SyncStatus = 'cargando' | 'off' | 'anon' | 'in';
+
+const API = '/api/progreso/';
+/** id de la cuenta dueña del progreso local (fuera del prefijo capa8: para no exportarla ni borrarla) */
+const OWNER = 'capa8-cuenta';
+const DELAY = 3000;
+const RETRY = 30000;
+
+class Sync {
+  status = $state<SyncStatus>('cargando');
+  user = $state<Account | null>(null);
+  busy = $state(false);
+  error = $state('');
+  /** última vez que la cuenta guardó cambios */
+  at = $state<string | null>(null);
+
+  #started = false;
+  #dirty = false;
+  #timer: ReturnType<typeof setTimeout> | undefined;
+
+  start() {
+    if (this.#started || typeof window === 'undefined') return;
+    this.#started = true;
+    store.init();
+    store.onSave = () => this.schedule();
+    const flush = () => this.#dirty && this.status === 'in' && this.push(true);
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush());
+    window.addEventListener('pagehide', flush);
+    this.pull();
+  }
+
+  loginHref() {
+    const next = typeof location === 'undefined' ? '/perfil/' : location.pathname + location.search;
+    return `/api/auth/login/?next=${encodeURIComponent(next)}`;
+  }
+
+  async pull() {
+    try {
+      const r = await fetch(API, { credentials: 'same-origin', headers: { accept: 'application/json' } });
+      // sitio servido sin API (p. ej. un dist/ estático): no se ofrece cuenta
+      if (!r.ok || !(r.headers.get('content-type') ?? '').includes('json')) return void (this.status = 'off');
+      const j = await r.json();
+      if (!j.enabled) return void (this.status = 'off');
+      if (!j.user) return void (this.status = 'anon');
+
+      const remote = sanitize(j.data);
+      const owner = localStorage.getItem(OWNER);
+      // si lo local es de otra cuenta (sesión caducada en un PC compartido), no se mezcla
+      const local = owner && owner !== String(j.user.id) ? remote : merge(sanitize($state.snapshot(store.p)), remote);
+      localStorage.setItem(OWNER, String(j.user.id));
+      if (!same(local, sanitize($state.snapshot(store.p)))) store.replace(local);
+      this.user = j.user;
+      this.at = j.updatedAt;
+      this.status = 'in';
+      if (!same(local, remote)) this.push();
+    } catch {
+      this.status = 'off';
+    }
+  }
+
+  schedule(ms = DELAY) {
+    if (this.status !== 'in') return;
+    this.#dirty = true;
+    clearTimeout(this.#timer);
+    this.#timer = setTimeout(() => this.push(), ms);
+  }
+
+  /** sube el progreso; true si quedó guardado en la cuenta */
+  async push(keepalive = false): Promise<boolean> {
+    if (this.status !== 'in') return false;
+    clearTimeout(this.#timer);
+    this.#dirty = false;
+    this.busy = true;
+    try {
+      const r = await fetch(API, {
+        method: 'PUT',
+        credentials: 'same-origin',
+        keepalive,
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ data: $state.snapshot(store.p) }),
+      });
+      if (r.status === 401) {
+        this.status = 'anon';
+        this.user = null;
+        return false;
+      }
+      if (!r.ok) throw new Error(String(r.status));
+      const j = await r.json();
+      // lo que llegue de otros dispositivos se junta con lo que haya ahora mismo aquí
+      const cur = sanitize($state.snapshot(store.p));
+      const m = merge(cur, sanitize(j.data));
+      if (!same(m, cur)) store.replace(m);
+      this.at = j.updatedAt;
+      this.error = '';
+      return true;
+    } catch {
+      this.error = 'No se pudo guardar en tu cuenta. Se reintentará.';
+      this.schedule(RETRY);
+      return false;
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  /** cierra sesión y deja este navegador limpio; no hace nada si no se pudo guardar antes */
+  async logout(): Promise<boolean> {
+    if (this.status === 'in' && !(await this.push())) {
+      this.error = 'No se pudo guardar tu progreso en la cuenta; revisa la conexión antes de cerrar sesión.';
+      return false;
+    }
+    try {
+      await fetch('/api/auth/logout/', { method: 'POST', credentials: 'same-origin' });
+    } catch {}
+    clearTimeout(this.#timer);
+    this.#dirty = false;
+    this.user = null;
+    this.status = 'anon';
+    this.error = '';
+    localStorage.removeItem(OWNER);
+    store.wipe();
+    return true;
+  }
+
+  /** «Borrar todo»: este navegador y, con sesión, también la cuenta */
+  async wipe(): Promise<boolean> {
+    clearTimeout(this.#timer);
+    this.#dirty = false;
+    store.wipe();
+    if (this.status !== 'in') return true;
+    try {
+      const r = await fetch(API, { method: 'DELETE', credentials: 'same-origin' });
+      if (!r.ok) throw new Error(String(r.status));
+      this.at = null;
+      return true;
+    } catch {
+      this.error = 'Se borró este navegador, pero no la copia de tu cuenta. Inténtalo de nuevo.';
+      return false;
+    }
+  }
+}
+
+export const sync = new Sync();

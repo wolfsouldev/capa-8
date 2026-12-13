@@ -1,5 +1,6 @@
-// Progreso del estudiante. Todo vive en localStorage; se comparte entre las islas de una
-// misma página (mismo módulo ES) y entre pestañas con el evento `storage`.
+// Progreso del estudiante. Vive en localStorage (y, con sesión de GitHub, también en la cuenta:
+// ver sync.svelte.ts); se comparte entre las islas de una misma página (mismo módulo ES) y
+// entre pestañas con el evento `storage`.
 import { MODULES, byId, modulesOfLevel, type LevelId } from '../data/curriculum';
 
 export const KEY = 'capa8:v1';
@@ -60,6 +61,16 @@ class Store {
     const d = today();
     if (!this.p.days.includes(d)) this.p.days = [...this.p.days, d].slice(-60);
     this.checkBadges();
+    try {
+      localStorage.setItem(KEY, JSON.stringify($state.snapshot(this.p)));
+    } catch {}
+    this.onSave?.();
+  }
+  /** aviso tras cada guardado (lo usa la sincronización con la cuenta) */
+  onSave: (() => void) | null = null;
+  /** sustituye el progreso, p. ej. tras fusionarlo con el de la cuenta; no cuenta como actividad */
+  replace(p: Progress) {
+    this.p = p;
     try {
       localStorage.setItem(KEY, JSON.stringify($state.snapshot(this.p)));
     } catch {}
@@ -146,6 +157,7 @@ class Store {
     if (!json || json.app !== 'capa8' || typeof json.data !== 'object') throw new Error('El archivo no es un progreso de Capa 8.');
     for (const k of Object.keys(json.data)) if (k.startsWith('capa8:')) localStorage.setItem(k, JSON.stringify(json.data[k]));
     this.p = read();
+    this.onSave?.();
   }
   wipe() {
     const ks: string[] = [];

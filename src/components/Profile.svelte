@@ -3,9 +3,31 @@
   import { store, xpOf, rankOf, streakOf, RANKS, BADGES, stateOf, pctOf, XP } from '../progress/store.svelte';
   import { MODULES, LEVELS, levelOf } from '../data/curriculum';
   import BadgeIcon from './BadgeIcon.svelte';
+  import GitHubMark from './GitHubMark.svelte';
+  import { sync } from '../progress/sync.svelte';
 
   let { totals }: { totals: Record<string, { concepts: number; lessons: number; challenges: number }> } = $props();
-  onMount(() => store.init());
+  const LOGIN_MSG: Record<string, string> = {
+    error: 'No se pudo iniciar sesión con GitHub. Inténtalo de nuevo.',
+    cancelado: 'Cancelaste el inicio de sesión con GitHub.',
+    off: 'Iniciar sesión no está disponible ahora mismo.',
+  };
+  let loginHref = $state('/api/auth/login/');
+  onMount(() => {
+    store.init();
+    sync.start();
+    loginHref = sync.loginHref();
+    // mensajes de vuelta del login (?cuenta=error|cancelado|off)
+    const u = new URL(location.href);
+    const why = u.searchParams.get('cuenta');
+    if (why) {
+      msg = LOGIN_MSG[why] ?? '';
+      u.searchParams.delete('cuenta');
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    }
+  });
+  const avatar = $derived(sync.user?.avatar ? `${sync.user.avatar}${sync.user.avatar.includes('?') ? '&' : '?'}s=112` : null);
+  const savedAt = $derived(sync.at ? new Date(sync.at).toLocaleString('es', { dateStyle: 'short', timeStyle: 'short' }) : '');
   const xp = $derived(xpOf(store.p));
   const rank = $derived(rankOf(xp));
   const streak = $derived(streakOf(store.p));
@@ -35,10 +57,12 @@
     }
     (e.target as HTMLInputElement).value = '';
   }
-  function wipe() {
-    store.wipe();
+  async function wipe() {
     confirmWipe = false;
-    msg = 'Progreso borrado.';
+    msg = (await sync.wipe()) ? 'Progreso borrado.' : '';
+  }
+  async function logout() {
+    msg = (await sync.logout()) ? 'Sesión cerrada. Tu progreso sigue guardado en tu cuenta.' : '';
   }
   const days = $derived.by(() => {
     const set = new Set(store.p.days);
@@ -120,13 +144,34 @@
 </div>
 
 <h3>Tus datos</h3>
-<p class="mut">Todo se guarda solo en este navegador. Exporta un archivo para pasarlo a otro ordenador o como copia de seguridad.</p>
+{#if sync.status === 'in' && sync.user}
+  <div class="acct" data-acct="in">
+    {#if avatar}<img src={avatar} alt="" width="56" height="56" />{:else}<span class="av"><GitHubMark size={26} /></span>{/if}
+    <div class="who">
+      <b>{sync.user.name ?? sync.user.login}</b> <small>@{sync.user.login}</small>
+      <p>Tu progreso se guarda en tu cuenta de GitHub: entra en otro ordenador o en el móvil y sigue donde lo dejaste. <span class="st">{sync.busy ? 'Guardando…' : savedAt ? `Última copia: ${savedAt}.` : ''}</span></p>
+    </div>
+    <button class="btn ghost sm" onclick={logout} disabled={sync.busy} data-logout>Cerrar sesión</button>
+  </div>
+  <p class="mut small">Al cerrar sesión se borra el progreso de este navegador (útil en ordenadores compartidos); sigue guardado en tu cuenta.</p>
+{:else if sync.status === 'anon'}
+  <div class="acct" data-acct="anon">
+    <span class="av"><GitHubMark size={26} /></span>
+    <div class="who">
+      <b>Guarda tu progreso en tu cuenta</b>
+      <p>Ahora solo está en este navegador. Entra con GitHub para no perderlo y seguir desde otro ordenador o el móvil. Solo se lee tu perfil público.</p>
+    </div>
+    <a class="btn pri" href={loginHref} data-login><GitHubMark size={18} /> Entrar con GitHub</a>
+  </div>
+{/if}
+{#if sync.error}<p class="warn" role="alert">{sync.error}</p>{/if}
+<p class="mut">{sync.status === 'in' ? 'También puedes exportar' : sync.status === 'anon' ? 'O exporta' : 'Todo se guarda solo en este navegador. Exporta'} un archivo para pasarlo a otro ordenador o como copia de seguridad.</p>
 <div class="data">
   <button class="btn" onclick={exportP} data-export>Exportar progreso</button>
   <button class="btn" onclick={() => file.click()}>Importar progreso</button>
   <input type="file" accept="application/json,.json" bind:this={file} onchange={importP} hidden data-import />
   {#if confirmWipe}
-    <span class="warn">¿Seguro? Se borra todo.</span><button class="btn sm" onclick={wipe} data-wipe-yes>Sí, borrar</button><button class="btn sm ghost" onclick={() => (confirmWipe = false)}>Cancelar</button>
+    <span class="warn">{sync.status === 'in' ? '¿Seguro? Se borra todo, también en tu cuenta.' : '¿Seguro? Se borra todo.'}</span><button class="btn sm" onclick={wipe} data-wipe-yes>Sí, borrar</button><button class="btn sm ghost" onclick={() => (confirmWipe = false)}>Cancelar</button>
   {:else}
     <button class="btn ghost" onclick={() => (confirmWipe = true)} data-wipe>Borrar todo</button>
   {/if}
@@ -168,10 +213,21 @@
   .ex { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .ex div { padding: 12px 16px; border-radius: 10px; background: var(--sheet); border-top: 4px solid var(--lv); display: flex; flex-direction: column; }
   .data { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .acct { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 12px; background: var(--sheet); border: 1.5px solid var(--line); margin-bottom: 12px; }
+  .acct img, .acct .av { width: 56px; height: 56px; border-radius: 50%; flex: none; }
+  .acct .av { display: grid; place-items: center; background: var(--paper-2); color: var(--ink); }
+  .acct .who { flex: 1; min-width: 0; }
+  .acct .who b { font-family: var(--fd); font-size: 18px; }
+  .acct .who small { font-family: var(--fm); font-size: 13px; color: var(--mute); }
+  .acct .who p { margin: 4px 0 0; font-size: 15px; color: var(--ink-2); }
+  .acct .st { font-family: var(--fm); font-size: 12.5px; color: var(--mute); }
+  .acct .btn { flex: none; display: inline-flex; align-items: center; gap: 8px; }
   .warn { color: var(--bad); font-weight: 700; }
   .msg { font-family: var(--fm); font-size: 13px; color: var(--ok-ink); }
   @media (max-width: 900px) {
     .top, .ex { grid-template-columns: 1fr; }
+    .acct { flex-wrap: wrap; }
+    .acct .who { flex-basis: calc(100% - 72px); }
     .ladder { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
 </style>
