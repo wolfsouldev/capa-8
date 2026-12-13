@@ -143,3 +143,35 @@
     </div>
   {/if}
 </div>
+
+<style>
+  .term { background: var(--term-bg); color: var(--term-ink); border-radius: 12px; overflow: hidden; border: 1px solid var(--hw-side); box-shadow: var(--shadow); min-width: 0; display: flex; flex-direction: column; }
+  .bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--term-bar); font-family: var(--fb); font-size: 13px; }
+  .tt { font-weight: 700; color: var(--term-ink); }
+  .who { font-family: var(--fm); color: var(--term-mute); font-size: 12px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clr { background: none; border: 1px solid var(--hw-edge); color: var(--term-mute); border-radius: 6px; padding: 2px 8px; font: inherit; font-size: 12px; cursor: pointer; }
+  .clr:hover { color: var(--term-ink); border-color: var(--term-mute); }
+  .scr { font-family: var(--fm); font-size: 13px; line-height: 1.55; padding: 12px 16px 16px; height: calc(var(--rows) * 1.55em + 28px); overflow: auto; cursor: text; overscroll-behavior: contain; flex: 1; }
+  .hello { color: var(--term-mute); margin: 0 0 8px; font-family: var(--fb); font-size: 13.5px; }
+  .ln { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.55em; tab-size: 8; }
+  .ln.cmd { margin-top: 4px; }
+  .in { display: flex; gap: 8px; align-items: baseline; }
+  .ps { white-space: nowrap; }
+  input { flex: 1; min-width: 0; background: none; border: 0; color: var(--term-ink); font: inherit; padding: 0; caret-color: var(--term-hl); outline: none; }
+  input:disabled { color: var(--term-mute); }
+  .in:focus-within .ps { text-decoration: underline; text-decoration-color: var(--term-hl); text-underline-offset: 4px; }
+  .c-key { color: var(--term-key); }
+  .c-val { color: var(--term-val); }
+  .c-hl { color: var(--term-hl); font-weight: 600; }
+  .c-ok { color: var(--term-ok); }
+  .c-err { color: var(--term-err); }
+  .c-warn { color: var(--term-warn); }
+  .c-mute { color: var(--term-mute); }
+  .c-prompt { color: var(--term-prompt); }
+  .sug { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 12px 12px; border-top: 1px solid var(--term-bar); }
+  .sug button { background: var(--term-bar); border: 1px solid var(--hw-edge); color: var(--term-ink); border-radius: 6px; padding: 4px 8px; cursor: pointer; font-size: 12.5px; }
+  .sug button:hover:not(:disabled) { border-color: var(--term-key); color: var(--term-key); }
+  .sug button:disabled { cursor: not-allowed; color: var(--term-mute); border-style: dashed; }
+  .sug code { font-family: var(--fm); background: none; padding: 0; color: inherit; }
+  ::selection { background: var(--term-sel); }
+</style>
