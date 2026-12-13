@@ -66,6 +66,43 @@ export const LESSONS: Lesson[] = [
     ],
     outro: 'Así un switch se configura solo: aprende con cada trama que pasa.',
   },
+  {
+    id: 'e4', title: 'El broadcast', th: 'bcast', setup: () => sw('switch', 4),
+    intro: `<p>Algunos mensajes tienen que llegar a <b>todos</b>: «¿quién tiene esta IP?» (ARP) o «¿hay algún servidor DHCP?». Para eso se usa la MAC de destino <code>FF:FF:FF:FF:FF:FF</code>.</p><p>El switch <b>siempre inunda</b> los broadcast. Todos los equipos que reciben un broadcast forman un <b>dominio de broadcast</b>: sin VLAN, es toda la red.</p>`,
+    points: [['bcast', 'El broadcast llega a todos los equipos de la red.'], ['learn', 'El switch aprende igual la MAC de origen.'], ['vlan', 'Las VLAN sirven para partir el dominio de broadcast.']],
+    steps: [
+      { t: 'Envía un broadcast desde <b>PC-A</b> (Para: Todos).', ok: () => sent('PC-A', '*', (h) => h.got.length >= 3), focus: '#sdst' },
+      { t: 'Pulsa el switch y mira su tabla: aprendió a PC-A, pero no hay ninguna entrada para FF:FF:…, porque esa dirección nunca es origen.', ok: () => knows('Switch-1', 'PC-A') && nev.has('insp-Switch-1'), focus: '[data-dev="Switch-1"]' },
+      { t: 'Envía otro broadcast desde <b>PC-D</b>. Aunque el switch ya conoce a todos, un broadcast se inunda siempre.', ok: () => sent('PC-D', '*', (h) => h.got.length >= 3), focus: '#ssrc' },
+    ],
+    quiz: [{ q: 'El switch ya conoce las MAC de los cuatro PC. Llega un broadcast. ¿Qué hace?', opts: ['Lo envía solo al primero de la tabla', 'Lo inunda por todos los puertos menos el de entrada', 'Lo descarta porque ya conoce a todos'], a: 1, why: 'Un broadcast es para todos: se inunda siempre, conozca o no las MAC.' }],
+    outro: 'Muchos broadcast cargan la red entera. En el nivel intermedio aprenderás a partirla con VLAN.',
+  },
+  {
+    id: 'e5', title: 'La tabla envejece', th: 'clock', setup: () => learned(sw('switch')),
+    intro: `<p>Los equipos se mueven, se apagan o cambian de puerto. Si el switch recordara todo para siempre, acabaría enviando tramas al sitio equivocado.</p><p>Por eso cada entrada de la tabla <b>caduca</b> si no se ve tráfico de esa MAC durante un tiempo: el <b>aging time</b>, normalmente <b>300 segundos</b>. Después, el switch vuelve a inundar hasta aprenderla otra vez.</p>`,
+    points: [['clock', 'Aging time típico: 300 s.'], ['learn', 'Cada trama del equipo refresca su entrada.'], ['check', 'Si un equipo cambia de puerto, el switch lo reaprende.']],
+    steps: [
+      { t: 'La tabla ya tiene entradas. Envía de <b>PC-A</b> a <b>PC-B</b>: va directa, sin inundar.', ok: () => sent('PC-A', 'PC-B', (h) => !h.flooded), focus: '#ssend' },
+      { t: 'Pulsa el switch y, en su ficha, pulsa <b>⏱ Pasar 5 minutos</b>.', ok: () => nev.has('aging'), focus: '[data-age],[data-dev="Switch-1"]' },
+      { t: 'Envía otra vez de <b>PC-A</b> a <b>PC-B</b>: la tabla se vació y el switch vuelve a inundar.', ok: () => nev.has('aging') && lastSend('PC-A', 'PC-B')?.flooded === true, focus: '#ssend' },
+    ],
+    quiz: [{ q: 'Desconectas un PC del puerto 3 y lo conectas en el 7. ¿Qué pasa con la tabla?', opts: ['Se queda mal para siempre', 'En cuanto el PC envíe algo, el switch apunta el puerto 7', 'Hay que borrarla a mano'], a: 1, why: 'El switch aprende de cada trama: la nueva MAC de origen aparece en el puerto 7 y sustituye la entrada vieja.' }],
+    outro: 'La tabla MAC es dinámica: se llena y se vacía sola.',
+  },
+  {
+    id: 'e6', title: 'Dos switches en cascada', th: 'two', setup: cascade,
+    intro: `<p>Cuando hay varios switches unidos, cada uno tiene su propia tabla. El puerto que une los dos switches es especial: detrás de él hay <b>muchos equipos</b>, así que en ese puerto se aprenden <b>muchas MAC</b>.</p>`,
+    points: [['two', 'Cada switch tiene su tabla.'], ['learn', 'En el puerto entre switches se aprenden varias MAC.'], ['check', 'Para el switch, todo lo que está «al otro lado» está en ese puerto.']],
+    steps: [
+      { t: 'Envía de <b>PC-A</b> a <b>PC-D</b>.', ok: () => everDelivered('PC-A', 'PC-D'), focus: '#ssend' },
+      { t: 'Mira la tabla de <b>SW-2</b>: PC-A aparece en el puerto que va hacia SW-1.', ok: () => knows('SW-2', 'PC-A'), focus: '[data-table="SW-2"]' },
+      { t: 'Haz que <b>SW-2</b> aprenda también a <b>PC-B</b>: envía algo desde PC-B.', ok: () => knows('SW-2', 'PC-B'), focus: '#ssrc' },
+      { t: 'Responde de <b>PC-D</b> a <b>PC-A</b>: ahora ningún switch necesita inundar.', ok: () => sent('PC-D', 'PC-A', (h) => !h.flooded && h.got.includes('PC-A')), focus: '#ssrc' },
+    ],
+    quiz: [{ q: 'En la tabla de SW-2, ¿en qué puerto aparecen PC-A y PC-B?', opts: ['En el mismo: el que va hacia SW-1', 'Cada uno en un puerto distinto', 'No aparecen: están en otro switch'], a: 0, why: 'Para SW-2, todo lo que está detrás de SW-1 llega por el mismo puerto.' }],
+    outro: 'Así funcionan las redes con muchos switches. Ahora pon a prueba lo aprendido en los retos.',
+  },
 ];
 
 export const CHALLENGES: Challenge[] = [
