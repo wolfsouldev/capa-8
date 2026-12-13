@@ -23,6 +23,10 @@ export const ACC_S = '#aebfe8';
 export const ACC_D = '#1c3d8c';
 export const LAYER = { 1: '#e4572e', 2: '#f2a541', 3: '#2e9e6a', 4: '#2d6cdf', 7: '#8a4fd8', 8: '#d6336c' } as const;
 
+/** Color estable para cada número de VLAN (mismo que en Aprende VLAN). */
+export const vcolor = (v: number | null | undefined) =>
+  v == null ? GREY : `hsl(${Math.round((v * 137.508 + 18) % 360)} 66% 45%)`;
+
 const MKS: string[] = [];
 export const mk = (c: string) => {
   if (!MKS.includes(c)) MKS.push(c);
