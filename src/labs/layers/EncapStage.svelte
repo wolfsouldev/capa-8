@@ -126,4 +126,8 @@
   .hint { font-size: 13px; color: var(--mute); }
   @media (prefers-reduced-motion: reduce) { .blk { animation: none; } }
   .pan { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  @media (max-width: 40rem) {
+    .pan { flex: none; overflow-x: auto; overscroll-behavior-x: contain; }
+    .pan > svg.enc { flex: none; min-width: 720px; height: auto; aspect-ratio: 1000 / 470; }
+  }
 </style>
