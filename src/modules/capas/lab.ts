@@ -1,6 +1,7 @@
 // Módulo 3 · El modelo por capas: lecciones, retos y escenarios.
 import type { Lesson, Challenge, Preset } from '../types';
-import { LY, lev, blank, puzzle, type LayersS } from '../../labs/layers/store.svelte';
+import { LY, lev, blank, puzzle, classify, type LayersS } from '../../labs/layers/store.svelte';
+import { UI } from '../../labs/shell/ui.svelte';
 import type { Fault, Msg } from '../../engine/layers';
 
 const S = (o: Partial<LayersS> = {}): LayersS => ({ ...blank(), ...o });
@@ -62,6 +63,67 @@ export const LESSONS: Lesson[] = [
       { q: '¿Por qué la FCS va al final?', opts: ['Porque es la menos importante', 'Porque se calcula sobre toda la trama y se añade al terminar', 'Por costumbre'], a: 1, why: 'La FCS es una suma de comprobación de toda la trama: se calcula cuando ya está entera.' },
     ],
     outro: 'Ya sabes qué hay dentro de una trama. ¿Y quién lee cada parte?',
+  },
+  {
+    id: 'k4', title: 'Cada cosa en su capa', th: 'learn', view: 'build', setup: () => S({ ...classify([...DEVICES, 'HTTP', 'TCP', 'IP']) }),
+    intro: `<p>Saber en qué capa vive cada cosa es lo que te permite decir «esto es un problema de capa 2» y acertar.</p><p>Clasifica aparatos, direcciones y protocolos en su capa.</p>`,
+    points: [['learn', 'Switch y MAC: capa 2.'], ['check', 'Router e IP: capa 3.'], ['warn', 'Hub y cable: capa 1.']],
+    steps: [
+      { t: 'Elige la capa de cada elemento en la tabla de <b>Cada cosa en su capa</b>.', ok: () => allCls(), where: 'build', focus: '[data-cls]' },
+      { t: 'Pulsa <b>Comprobar</b>. Si alguno está mal, debajo verás por qué.', ok: () => lev.has('cls-try'), where: 'build', focus: '[data-check-cls]' },
+      { t: 'Corrige hasta que estén todos bien.', ok: () => lev.has('cls-ok'), where: 'build', focus: '[data-check-cls]' },
+    ],
+    quiz: [
+      { q: 'Un switch reenvía tramas mirando…', opts: ['La IP destino', 'La MAC destino', 'El puerto TCP'], a: 1, why: 'El switch trabaja en capa 2: solo mira la MAC.' },
+      { q: '¿En qué capa está el puerto 443?', opts: ['Red', 'Transporte', 'Aplicación'], a: 1, why: 'Los puertos son de transporte: identifican al programa dentro del equipo.' },
+    ],
+    outro: 'Veamos ahora con calma qué hace el router con la trama.',
+  },
+  {
+    id: 'k5', title: 'Lo que hace el router', th: 'clock', setup: () => S({ msg: 'ping' }),
+    intro: `<p>El router está entre dos redes. Recibe una trama, quita la cabecera Ethernet, mira la IP y crea una <b>trama nueva</b> para el siguiente tramo.</p><p>Vamos a verlo paso a paso con un <b>ping</b>, que además tiene una curiosidad: no usa transporte.</p>`,
+    points: [['clock', 'Paso a paso: la animación espera a que pulses Siguiente.'], ['check', 'Las MAC cambian; las IP no.'], ['warn', 'El TTL baja 1 en cada router.']],
+    steps: [
+      { t: 'Marca <b>Paso a paso</b> en Pruébalo tú.', ok: () => UI.step || lev.has('stepped'), focus: '#lstep' },
+      { t: 'Elige <b>Ping (ICMP)</b> y pulsa <b>Enviar</b>. Avanza con <b>Siguiente</b> en la barra de abajo de la vista.', ok: () => lev.has('sent-ping') && lev.has('stepped'), focus: '#lmsg,[data-next-step]' },
+      { t: 'Abre la <b>Ficha</b>: en amarillo verás lo que cambió el router (MAC y TTL).', ok: () => lev.has('side-ficha') && lev.has('sent-ping'), focus: '[data-side="ficha"]' },
+    ],
+    quiz: [
+      { q: 'Al pasar por el router, ¿qué cambia?', opts: ['Las IP de origen y destino', 'Las MAC y el TTL', 'El puerto TCP'], a: 1, why: 'El router pone una cabecera Ethernet nueva (MAC nuevas) y resta 1 al TTL. Las IP viajan intactas.' },
+      { q: '¿Qué cabecera de transporte lleva un ping?', opts: ['TCP', 'UDP', 'Ninguna: ICMP va dentro de IP'], a: 2, why: 'ICMP es parte de la capa de red. No hay puertos.' },
+    ],
+    outro: 'Ya conoces las capas por dentro. Ahora úsalas para encontrar averías.',
+  },
+  {
+    id: 'k6', title: 'De abajo arriba', th: 'broken', view: 'diag', setup: () => fault('cable', WHO.cable),
+    intro: `<p>Llega un aviso: «no me abre la intranet». El síntoma está en la capa de aplicación, pero la causa puede estar en cualquiera.</p><p>Vas a diagnosticar con el terminal de Linux <b>empezando por abajo</b>: la primera capa que falla es la avería.</p>`,
+    points: [['broken', 'ip link: ¿hay señal en el cable?'], ['check', 'La escalera de capas tiene las órdenes de cada una.'], ['warn', 'Elige la capa solo cuando la hayas comprobado.']],
+    steps: [
+      { t: 'Empieza por la capa 1: ejecuta <code>ip link show eth0</code>. Busca <b>NO-CARRIER</b> o <b>LOWER_UP</b>.', ok: () => lev.has('ip-link'), where: 'diag', focus: '[data-run="ip link show eth0"]' },
+      { t: 'Ya sabes dónde está. Elige la capa de la avería arriba.', ok: () => lev.has('diag-ok'), where: 'diag', focus: '[data-verdict]' },
+      { t: 'Comprueba que la intranet ya responde: <code>curl -I http://intranet</code>.', ok: () => lev.has('curl-ok'), where: 'diag', focus: '[data-run="curl -I http://intranet"]' },
+    ],
+    quiz: [
+      { q: '<code>ip link</code> muestra NO-CARRIER. ¿Qué significa?', opts: ['No hay señal en el cable', 'No hay IP', 'El DNS no funciona'], a: 0, why: 'NO-CARRIER: la tarjeta no detecta señal. Cable desconectado, roto o puerto apagado.' },
+      { q: '¿Por qué se empieza por abajo?', opts: ['Porque es más rápido de escribir', 'Porque si una capa falla, todas las de encima fallan también', 'Porque lo dice el manual'], a: 1, why: 'Cada capa depende de la de abajo. El primer fallo desde abajo es la causa.' },
+    ],
+    outro: 'El cable era lo fácil. Ahora una avería que engaña: la red funciona, pero no lo parece.',
+  },
+  {
+    id: 'k7', title: 'Cuando falla el nombre', th: 'spy', view: 'diag', setup: () => fault('dns', WHO.dns),
+    intro: `<p>Otro aviso: «no abre ninguna página». Si pruebas solo con el navegador, parece que no hay red. Pero hay una prueba que lo aclara: <b>¿funciona por IP y no por nombre?</b></p>`,
+    points: [['spy', 'ping a una IP prueba la capa 3.'], ['check', 'nslookup prueba el DNS.'], ['warn', 'Si va por IP y no por nombre, es DNS.']],
+    steps: [
+      { t: 'Capa 3: <code>ping -c 2 192.168.10.1</code> (el gateway).', ok: () => lev.has('ping-gw-ok'), where: 'diag', focus: '[data-run="ping -c 2 192.168.10.1"]' },
+      { t: 'Ahora por IP a la intranet: <code>ping -c 2 192.168.10.10</code>.', ok: () => lev.has('ping-ok') && lev.has('cmd-ping'), where: 'diag', focus: '[data-run="ping -c 2 192.168.10.10"]' },
+      { t: 'Prueba el nombre: <code>nslookup intranet</code>.', ok: () => lev.has('dns-bad') || lev.has('dns-ok'), where: 'diag', focus: '[data-run="nslookup intranet"]' },
+      { t: 'Elige la capa de la avería.', ok: () => lev.has('diag-ok'), where: 'diag', focus: '[data-verdict]' },
+      { t: 'Comprueba con <code>curl -I http://intranet</code>.', ok: () => lev.has('curl-ok'), where: 'diag', focus: '[data-run="curl -I http://intranet"]' },
+    ],
+    quiz: [
+      { q: 'El ping a la IP funciona y nslookup da SERVFAIL. ¿Dónde está la avería?', opts: ['Capa 1', 'Capa 3', 'Capa 7: el DNS'], a: 2, why: 'La red llega (capa 3 bien). Lo que falla es la traducción de nombres, un servicio de aplicación.' },
+    ],
+    outro: 'Has visto las capas por dentro y has diagnosticado dos averías. En los retos te esperan más.',
   },
 ];
 
