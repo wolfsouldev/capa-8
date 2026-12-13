@@ -1,6 +1,7 @@
 ---
 import LabLayout from '../../../layouts/LabLayout.astro';
 import RedLab from '../../../modules/red/Lab.svelte';
+import EthLab from '../../../modules/ethernet/Lab.svelte';
 import MediaLab from '../../../modules/medios/Lab.svelte';
 import CapasLab from '../../../modules/capas/Lab.svelte';
 import Gate from '../../../components/Gate.svelte';
@@ -18,5 +19,6 @@ const names = { aprender: 'Aprender', retos: 'Retos', libre: 'Modo libre' };
   {m.id === 'que-es-una-red' && <RedLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></RedLab>}
   {m.id === 'medios-y-cables' && <MediaLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></MediaLab>}
   {m.id === 'modelo-por-capas' && <CapasLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></CapasLab>}
+  {m.id === 'ethernet-mac-switch' && <EthLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></EthLab>}
   <Gate client:load id={m.id} />
 </LabLayout>
