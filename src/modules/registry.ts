@@ -3,6 +3,9 @@ import type { ConceptSet, QuizQ } from './types';
 import { CONCEPTS as redC } from './red/concepts';
 import { QUIZ as redQ } from './red/quiz';
 import { LESSONS as redL, CHALLENGES as redCh } from './red/lab';
+import { CONCEPTS as ethC } from './ethernet/concepts';
+import { QUIZ as ethQ } from './ethernet/quiz';
+import { LESSONS as ethL, CHALLENGES as ethCh } from './ethernet/lab';
 import { CONCEPTS as meC } from './medios/concepts';
 import { QUIZ as meQ } from './medios/quiz';
 import { LESSONS as meL, CHALLENGES as meCh } from './medios/lab';
@@ -22,6 +25,7 @@ export const CONTENT: Record<string, ModuleContent> = {
   'que-es-una-red': { concepts: redC, quiz: redQ, lessons: pick(redL), challenges: pick(redCh) },
   'medios-y-cables': { concepts: meC, quiz: meQ, lessons: pick(meL), challenges: pick(meCh) },
   'modelo-por-capas': { concepts: kaC, quiz: kaQ, lessons: pick(kaL), challenges: pick(kaCh) },
+  'ethernet-mac-switch': { concepts: ethC, quiz: ethQ, lessons: pick(ethL), challenges: pick(ethCh) },
 };
 
 export const totalsOf = (id: string) => {
