@@ -1,0 +1,67 @@
+<script lang="ts">
+  import Terminal from '../../components/Terminal.svelte';
+  import { LY, lev, diagNet, diagRan } from './store.svelte';
+  import { toast } from '../shell/ui.svelte';
+  import { FAULT_LAYER, FAULT_FIX, LAYER_NAME } from '../../engine/layers';
+
+  let term: ReturnType<typeof Terminal> | undefined = $state();
+  const LADDER: { n: 1 | 2 | 3 | 4 | 7; q: string; cmds: string[] }[] = [
+    { n: 7, q: '¿Se resuelve el nombre y contesta la aplicación?', cmds: ['nslookup intranet', 'curl -I http://intranet'] },
+    { n: 4, q: '¿Está abierto el puerto del servicio?', cmds: ['nc -zv intranet 80'] },
+    { n: 3, q: '¿Tengo IP en la red buena y llego por IP?', cmds: ['ip a', 'ip route', 'ping -c 2 192.168.10.1', 'ping -c 2 192.168.10.10'] },
+    { n: 2, q: '¿Conozco la MAC del gateway (ARP)?', cmds: ['ip neigh'] },
+    { n: 1, q: '¿Hay enlace en el cable?', cmds: ['ip link show eth0', 'ethtool eth0'] },
+  ];
+  function verdict(n: number) {
+    if (LY.S.fault === 'none' || LY.S.fixed) return;
+    const ok = FAULT_LAYER[LY.S.fault] === n;
+    LY.verdict = { ok, n };
+    if (ok) {
+      LY.S.fixed = true;
+      lev.add('diag-ok');
+      toast('Diagnóstico correcto: avería arreglada.', 'g');
+    } else {
+      LY.S.guesses = [...LY.S.guesses, n];
+      lev.add('diag-wrong');
+    }
+  }
+</script>
+
+<div class="diag">
+  <div class="top">
+    <div class="who" data-complaint>
+      <b>Aviso</b>
+      <p>{LY.S.who || 'Prueba el terminal: aquí no hay ninguna avería.'}</p>
+      <small>Red del aula: 192.168.10.0/24, gateway 192.168.10.1, intranet en 192.168.10.10.</small>
+    </div>
+    {#if LY.S.fault !== 'none'}
+      <div class="ver">
+        <b>¿En qué capa está la avería?</b>
+        <div class="vb">
+          {#each [1, 2, 3, 4, 7] as n}
+            <button class="btn sm" class:ko={LY.S.guesses.includes(n)} disabled={LY.S.fixed || LY.S.guesses.includes(n)} onclick={() => verdict(n)} data-verdict={n}>{n} {LAYER_NAME[n as 1]}</button>
+          {/each}
+        </div>
+        {#if LY.S.fixed}<p class="ok" data-fixed>Arreglado. {FAULT_FIX[LY.S.fault]} Compruébalo con <code>curl -I http://intranet</code>.</p>
+        {:else if LY.verdict && !LY.verdict.ok}<p class="bad">La capa {LY.verdict.n} no es. Sigue probando de abajo arriba: ¿qué es lo primero que falla?</p>{/if}
+      </div>
+    {/if}
+  </div>
+  <div class="grid">
+    <ol class="ladder" aria-label="Escalera de diagnóstico, de abajo arriba">
+      {#each LADDER as r}
+        <li class={'l' + r.n}>
+          <span class="ln">{r.n}</span>
+          <div>
+            <b>{LAYER_NAME[r.n]}</b>
+            <p>{r.q}</p>
+            <div class="cm">{#each r.cmds as c}<button onclick={() => term?.run(c)} data-run={c}><code>{c}</code></button>{/each}</div>
+          </div>
+        </li>
+      {/each}
+    </ol>
+    <div class="tw">
+      <Terminal bind:this={term} net={diagNet} onrun={(r) => diagRan(r)} rows={17} label="Terminal de pc-aula" hello="Empieza por abajo: ¿hay enlace? Pulsa las órdenes de la escalera o escríbelas tú." />
+    </div>
+  </div>
+</div>
