@@ -1,0 +1,78 @@
+// Módulo 4 · Ethernet, MAC y switch — lecciones, retos y escenarios.
+import type { Lesson, Challenge, Preset } from '../types';
+import { NL, nev, scene, D, knows, everDelivered, lastSend } from '../../labs/net/store.svelte';
+import { send, byName, BCAST, type NetState } from '../../engine/net';
+
+type Rec = NonNullable<ReturnType<typeof lastSend>>;
+const sent = (a: string, b: string, f: (h: Rec) => boolean = () => true) => NL.hist.some((h) => h.src === a && h.to === b && f(h));
+
+const hub3 = () => scene([['hub', 'Hub-1', 500, 330], ['pc', 'PC-A', 170, 140], ['pc', 'PC-B', 500, 100], ['pc', 'PC-C', 830, 140]], [['PC-A', 'Hub-1'], ['PC-B', 'Hub-1'], ['PC-C', 'Hub-1']]);
+const sw = (kind: 'switch' | 'hub', n = 3, name = 'Switch-1') =>
+  scene(
+    [[kind, name, 500, 250], ['pc', 'PC-A', 170, 110], ['pc', 'PC-B', 830, 110], ['pc', 'PC-C', 170, 420], ...(n > 3 ? ([['pc', 'PC-D', 830, 420]] as const) : [])] as any,
+    [['PC-A', name], ['PC-B', name], ['PC-C', name], ...(n > 3 ? ([['PC-D', name]] as [string, string][]) : [])],
+  );
+const cascade = () =>
+  scene(
+    [['switch', 'SW-1', 320, 280], ['switch', 'SW-2', 680, 280], ['pc', 'PC-A', 150, 110], ['pc', 'PC-B', 150, 450], ['pc', 'PC-C', 850, 110], ['pc', 'PC-D', 850, 450]],
+    [['PC-A', 'SW-1'], ['PC-B', 'SW-1'], ['SW-1', 'SW-2'], ['PC-C', 'SW-2'], ['PC-D', 'SW-2']],
+  );
+function learned(s: NetState) {
+  for (const [a, b] of [['PC-A', 'PC-B'], ['PC-B', 'PC-A'], ['PC-C', 'PC-A']]) send(s, byName(s, a)!.id, byName(s, b)!.mac, true);
+  return s;
+}
+
+export const LESSONS: Lesson[] = [
+  {
+    id: 'e1', title: 'El hub: todos oyen todo', th: 'hub', setup: hub3,
+    intro: `<p>Antes de los switches existían los <b>hubs</b>. Un hub es un repetidor: lo que entra por un puerto lo copia, tal cual, por <b>todos</b> los demás.</p><p>Entonces, ¿cómo sabe cada PC si una trama es para él? Porque cada trama lleva la <b>dirección MAC de destino</b>. La tarjeta de red mira esa dirección y, si no es la suya, <b>ignora</b> la trama.</p>`,
+    points: [['hub', 'Hub = repetidor: copia la señal a todos los puertos.'], ['mac', 'Cada trama lleva la MAC de destino.'], ['warn', 'Todos oyen todo: es lento e inseguro.']],
+    steps: [
+      { t: 'Envía una trama de <b>PC-A</b> a <b>PC-B</b>.', ok: () => everDelivered('PC-A', 'PC-B'), focus: '#ssend' },
+      { t: 'Fíjate en <b>PC-C</b>: también le llegó y la ignoró. Púlsalo para ver su ficha y su MAC.', ok: () => sent('PC-A', 'PC-B', (h) => h.heard.includes('PC-C')) && nev.has('insp-PC-C'), focus: '[data-dev="PC-C"]' },
+      { t: 'Envía de <b>PC-C</b> a <b>PC-A</b>: ahora es <b>PC-B</b> quien la oye sin querer.', ok: () => sent('PC-C', 'PC-A', (h) => h.heard.includes('PC-B')), focus: '#ssrc' },
+    ],
+    quiz: [{ q: 'PC-A envía una trama a PC-B a través de un hub. ¿Quién la recibe físicamente?', opts: ['Solo PC-B', 'Todos los equipos conectados al hub', 'Nadie: el hub la descarta'], a: 1, why: 'El hub la repite por todos los puertos. Cada tarjeta decide después si la acepta o la ignora según la MAC de destino.' }],
+    outro: 'El hub funciona, pero desperdicia ancho de banda y cualquiera puede escuchar lo que no es suyo. El switch lo arregla.',
+  },
+  {
+    id: 'e2', title: 'Direcciones MAC', th: 'mac', setup: () => sw('switch', 4),
+    intro: `<p>Cada tarjeta de red tiene una <b>dirección MAC</b> de 48 bits, escrita como seis pares hexadecimales: <code>AA:BB:CC:00:00:12</code>. Viene grabada de fábrica y la primera mitad identifica al fabricante.</p><p>Toda trama Ethernet empieza con dos MAC: la de <b>destino</b> y la de <b>origen</b>. Hay una MAC especial, <code>FF:FF:FF:FF:FF:FF</code>, que significa «para todos»: el <b>broadcast</b>.</p>`,
+    points: [['mac', 'MAC = 48 bits, 6 pares hexadecimales.'], ['check', 'Trama: MAC destino + MAC origen + datos.'], ['bcast', '<code>FF:FF:FF:FF:FF:FF</code> = broadcast.']],
+    steps: [
+      { t: 'Pulsa <b>PC-A</b> y lee su MAC en la ficha.', ok: () => nev.has('insp-PC-A'), focus: '[data-dev="PC-A"]' },
+      { t: 'Envía de <b>PC-A</b> a <b>PC-B</b> y mira el registro: arriba verás las dos MAC de la trama.', ok: () => sent('PC-A', 'PC-B'), focus: '#ssend' },
+      { t: 'Envía un <b>broadcast</b> desde <b>PC-D</b> (Para: Todos). Su MAC de destino es FF:FF:FF:FF:FF:FF.', ok: () => sent('PC-D', '*'), focus: '#sdst' },
+    ],
+    quiz: [
+      { q: '¿Cuántos bits tiene una dirección MAC?', opts: ['32', '48', '128'], a: 1, why: '48 bits, escritos como 6 bytes en hexadecimal. (32 son las IPv4 y 128 las IPv6.)' },
+      { q: '¿Qué indica la primera mitad de la MAC (los 3 primeros bytes)?', opts: ['El fabricante de la tarjeta', 'La VLAN', 'El puerto del switch'], a: 0, why: 'Es el OUI, el identificador del fabricante asignado por el IEEE.' },
+    ],
+    outro: 'Ya sabes leer una trama. Ahora verás cómo el switch usa la MAC de origen para aprender.',
+  },
+  {
+    id: 'e3', title: 'El switch aprende', th: 'learn', setup: () => sw('switch'),
+    intro: `<p>El switch tiene una <b>tabla MAC</b> (también llamada tabla CAM) donde apunta en qué puerto está cada MAC. Empieza vacía y la llena él solo:</p><ol><li><b>Aprende</b>: cuando entra una trama, apunta su <b>MAC de origen</b> y el puerto por el que entró.</li><li><b>Busca</b> la MAC de destino en la tabla. Si la conoce, envía la trama <b>solo por ese puerto</b>.</li><li>Si no la conoce, la <b>inunda</b>: la envía por todos los puertos menos por el que entró.</li></ol>`,
+    points: [['learn', 'Aprende de la MAC de <b>origen</b>.'], ['check', 'Reenvía según la MAC de <b>destino</b>.'], ['bcast', 'Destino desconocido → inunda.']],
+    steps: [
+      { t: 'Envía de <b>PC-A</b> a <b>PC-B</b>. La tabla está vacía: el switch <b>inunda</b> y PC-C también la oye.', ok: () => sent('PC-A', 'PC-B', (h) => h.flooded), focus: '#ssend' },
+      { t: 'Mira la tabla MAC bajo el switch: apuntó la MAC de PC-A en el <b>puerto 1</b>.', ok: () => knows('Switch-1', 'PC-A'), focus: '[data-table="Switch-1"]' },
+      { t: 'Ahora responde de <b>PC-B</b> a <b>PC-A</b>. El switch ya sabe dónde está PC-A: <b>no inunda</b>.', ok: () => sent('PC-B', 'PC-A', (h) => !h.flooded && h.got.includes('PC-A')), focus: '#ssrc' },
+      { t: 'Repite de <b>PC-A</b> a <b>PC-B</b>. Esta vez PC-C ya no se entera.', ok: () => sent('PC-A', 'PC-B', (h) => !h.flooded && !h.heard.length && h.got.includes('PC-B')), focus: '#ssend' },
+    ],
+    quiz: [
+      { q: '¿Qué MAC usa el switch para aprender?', opts: ['La de origen', 'La de destino', 'La del propio switch'], a: 0, why: 'La MAC de origen le dice quién está detrás del puerto por el que entró la trama.' },
+      { q: 'Llega una trama para una MAC que no está en la tabla. ¿Qué hace el switch?', opts: ['La descarta', 'La envía por todos los puertos menos el de entrada', 'La devuelve al origen'], a: 1, why: 'Inunda (flooding): así seguro que llega, y cuando el destino responda aprenderá dónde está.' },
+    ],
+    outro: 'Así un switch se configura solo: aprende con cada trama que pasa.',
+  },
+];
+
+export const CHALLENGES: Challenge[] = [
+];
+
+export const PRESETS: Preset[] = [
+];
+
+void D;
+void BCAST;
