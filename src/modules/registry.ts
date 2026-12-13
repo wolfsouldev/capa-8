@@ -12,6 +12,9 @@ import { LESSONS as meL, CHALLENGES as meCh } from './medios/lab';
 import { CONCEPTS as kaC } from './capas/concepts';
 import { QUIZ as kaQ } from './capas/quiz';
 import { LESSONS as kaL, CHALLENGES as kaCh } from './capas/lab';
+import { CONCEPTS as ipC } from './ipv4/concepts';
+import { QUIZ as ipQ } from './ipv4/quiz';
+import { LESSONS as ipL, CHALLENGES as ipCh } from './ipv4/lab';
 
 export interface ModuleContent {
   concepts: ConceptSet;
@@ -25,6 +28,7 @@ export const CONTENT: Record<string, ModuleContent> = {
   'que-es-una-red': { concepts: redC, quiz: redQ, lessons: pick(redL), challenges: pick(redCh) },
   'medios-y-cables': { concepts: meC, quiz: meQ, lessons: pick(meL), challenges: pick(meCh) },
   'modelo-por-capas': { concepts: kaC, quiz: kaQ, lessons: pick(kaL), challenges: pick(kaCh) },
+  'ipv4-mascaras': { concepts: ipC, quiz: ipQ, lessons: pick(ipL), challenges: pick(ipCh) },
   'ethernet-mac-switch': { concepts: ethC, quiz: ethQ, lessons: pick(ethL), challenges: pick(ethCh) },
 };
 
