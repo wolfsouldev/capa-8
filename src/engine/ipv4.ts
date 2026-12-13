@@ -234,3 +234,85 @@ function gwOf(sc: IpScene, h: IpHost): { r: IpHost } | { why: string } {
   if (g.kind !== 'router') return { why: `su gateway (${h.gw}) es ${g.name}, que no es un router` };
   return { r: g };
 }
+
+/** Lo que pasa cuando `srcId` hace ping a `dst`, contado paso a paso para la animación. */
+export function pingSim(sc: IpScene, srcId: string, dst: string): PingOut {
+  const out: PingOut = { res: 'ok', beats: [], via: false, dup: [], ttl: 64 };
+  const S = hostOf(sc, srcId);
+  const say = (b: Beat) => out.beats.push(b);
+  const end = (r: PingRes, b?: Beat) => {
+    if (b) say(b);
+    out.res = r;
+    return out;
+  };
+  const nm = (h: IpHost) => `<b>${h.name}</b>`;
+  if (!S) return end('no-ip');
+  if (!S.ip || !isIp(S.ip)) return end('no-ip', { t: `${nm(S)} no tiene una IP válida: no puede enviar nada.`, mark: { [S.id]: 'bad' } });
+  const bad = hostIpProblem(S.ip, S.prefix);
+  if (bad) return end('bad-ip', { t: `${nm(S)} tiene ${S.ip}/${S.prefix}, que ${BAD_TXT[bad]}. Con esa IP no puede enviar.`, mark: { [S.id]: 'bad' } });
+  if (!isIp(dst)) return end('no-ip', { t: `«${dst}» no es una dirección IPv4.` });
+  if (dst === S.ip) {
+    out.to = S.id;
+    return end('self', { t: `${dst} es la IP del propio ${nm(S)}: se contesta a sí mismo sin salir a la red.`, mark: { [S.id]: 'ok' } });
+  }
+  if (dst === '255.255.255.255' || (S.prefix <= 30 && dst === bcastOf(S.ip, S.prefix)))
+    return end('bcast', { t: `${dst} es la dirección de <b>broadcast</b> de la red de ${nm(S)}: va para todos a la vez, no para un equipo.` });
+
+  // la respuesta: el destino compara la IP de origen con su propia red
+  const reply = (T: IpHost): PingOut => {
+    const tb = hostIpProblem(T.ip, T.prefix);
+    if (tb) return end('no-reply', { t: `${nm(T)} tiene una IP que ${BAD_TXT[tb]}: no contesta.`, mark: { [T.id]: 'bad', [S.id]: 'bad' } });
+    const lk = lookOf(T, S.ip);
+    if (lk.same) {
+      say({ t: `Para contestar, ${nm(T)} compara: ${S.ip} está en su red. Responde directamente.`, look: lk });
+      out.to = T.id;
+      return end('ok', { t: `La respuesta llega a ${nm(S)}: <b>¡ping correcto!</b>`, path: [T.id, 'sw', S.id], dir: 'rep', mark: { [S.id]: 'ok', [T.id]: 'ok' } });
+    }
+    say({ t: `Para contestar, ${nm(T)} compara: ${S.ip} <b>no está en su red</b> (${lk.myNet}/${T.prefix}). Necesita su gateway.`, look: lk });
+    const g = gwOf(sc, T);
+    if ('why' in g) return end('no-reply', { t: `Pero ${nm(T)} ${g.why}: la respuesta no sale. ${nm(S)} se queda esperando.`, mark: { [T.id]: 'bad', [S.id]: 'bad' } });
+    if (!sameNet(S.ip, g.r.ip, g.r.prefix)) return end('no-reply', { t: `La respuesta llega al router, pero ${nm(g.r)} no sabe dónde está ${S.ip}.`, path: [T.id, 'sw', g.r.id], dir: 'rep', mark: { [g.r.id]: 'bad', [S.id]: 'bad' } });
+    out.via = true;
+    out.to = T.id;
+    return end('ok', { t: `La respuesta da la vuelta por ${nm(g.r)} y llega a ${nm(S)}. Funciona, pero por un camino raro.`, path: [T.id, 'sw', g.r.id, 'sw', S.id], dir: 'rep', mark: { [S.id]: 'ok', [T.id]: 'ok' } });
+  };
+  // entrega en la red local
+  const deliver = (from: string[]): PingOut => {
+    const ts = sc.hosts.filter((h) => h.ip === dst && h.id !== S.id);
+    if (!ts.length) return end('host-unreach', { t: `Nadie en la red tiene la IP ${dst}: no contesta nadie.`, path: from, dir: 'req', mark: { [S.id]: 'bad' } });
+    if (ts.length > 1) {
+      out.dup = ts.map((t) => t.id);
+      say({ t: `¡${ts.map(nm).join(' y ')} tienen la misma IP! Es un <b>conflicto</b>: el paquete se lo lleva el que contesta antes, ${nm(ts[0])}.`, mark: Object.fromEntries(ts.map((t) => [t.id, 'warn'])) });
+    }
+    const T = ts[0];
+    say({ t: `El ping llega a ${nm(T)}.`, path: [...from, T.id], dir: 'req', mark: { [T.id]: 'in' } });
+    return reply(T);
+  };
+
+  const look = lookOf(S, dst);
+  if (look.same) {
+    say({ t: `${nm(S)} compara: ${dst} está en <b>su misma red</b> (${look.myNet}/${S.prefix}). Lo entrega directamente por el switch.`, look });
+    return deliver([S.id, 'sw']);
+  }
+  say({ t: `${nm(S)} compara: ${dst} <b>no está en su red</b> (${look.myNet}/${S.prefix}). Tiene que mandarlo a su <b>gateway</b>.`, look });
+  if (!S.gw) return end('net-unreach', { t: `${nm(S)} no tiene gateway: no sabe por dónde sacarlo. Linux diría «Network is unreachable».`, mark: { [S.id]: 'bad' } });
+  if (!isIp(S.gw) || !sameNet(S.gw, S.ip, S.prefix)) return end('net-unreach', { t: `El gateway de ${nm(S)} (${S.gw}) no está en su red: no puede usarlo.`, mark: { [S.id]: 'bad' } });
+  const G = sc.hosts.find((h) => h.ip === S.gw && h.id !== S.id);
+  if (!G) return end('host-unreach', { t: `Nadie en la red tiene la IP del gateway (${S.gw}): el paquete no tiene a quién ir.`, path: [S.id, 'sw'], dir: 'req', mark: { [S.id]: 'bad' } });
+  if (G.kind !== 'router') return end('no-reply', { t: `${S.gw} es ${nm(G)}, que no es un router: recibe el paquete pero no lo reenvía.`, path: [S.id, 'sw', G.id], dir: 'req', mark: { [G.id]: 'warn', [S.id]: 'bad' } });
+  out.via = true;
+  out.ttl = 63;
+  say({ t: `El paquete va al router, ${nm(G)} (${G.ip}).`, path: [S.id, 'sw', G.id], dir: 'req', mark: { [G.id]: 'in' } });
+  if (sameNet(dst, G.ip, G.prefix)) {
+    say({ t: `${nm(G)} ve que ${dst} está en su red local y se lo entrega por el switch.`, look: lookOf(G, dst) });
+    return deliver([G.id, 'sw']);
+  }
+  if (!sc.internet) return end('no-reply', { t: `${nm(G)} no tiene salida a Internet: el paquete se pierde.`, mark: { [G.id]: 'bad', [S.id]: 'bad' } });
+  say({ t: `${nm(G)} lo saca a Internet.`, path: [G.id, 'inet'], dir: 'req', mark: { inet: 'in' } });
+  const w = sc.wan.find((x) => x.ip === dst);
+  if (!w) return end('no-reply', { t: `En Internet nadie responde en ${dst}.`, mark: { inet: 'bad', [S.id]: 'bad' } });
+  if (!sameNet(S.ip, G.ip, G.prefix)) return end('no-reply', { t: `${w.name} contesta, pero ${nm(G)} no sabe dónde está ${S.ip}.`, mark: { [S.id]: 'bad' } });
+  out.ttl = 56;
+  out.to = 'inet';
+  return end('ok', { t: `<b>${w.name}</b> contesta. La respuesta vuelve por el router hasta ${nm(S)}: <b>¡ping correcto!</b>`, path: ['inet', G.id, 'sw', S.id], dir: 'rep', mark: { [S.id]: 'ok', inet: 'ok' } });
+}
