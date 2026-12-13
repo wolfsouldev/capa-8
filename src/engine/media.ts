@@ -76,3 +76,76 @@ export function radioRange(m: Medium, walls = 0) {
   const k = m.id === 'wifi5' ? 0.55 : 0.72;
   return Math.round(base * Math.pow(k, walls));
 }
+
+export function evalLink(l: MLink): LinkEval {
+  const reasons: string[] = [];
+  if (!l.medium) return { up: false, speed: 0, errors: 'none', ok: false, quality: 0, reasons: ['Falta elegir el medio.'] };
+  const m = MEDIA[l.medium];
+  let up = true;
+  let speed = 0;
+  let errors: LinkEval['errors'] = 'none';
+  let quality = 100;
+
+  if (l.wireless && m.kind !== 'radio') {
+    return { up: false, speed: 0, errors: 'none', ok: false, quality: 0, reasons: ['Ese equipo no tiene puerto de cable: solo se puede conectar por radio.'] };
+  }
+
+  if (m.kind === 'radio') {
+    const range = radioRange(m, l.walls);
+    const max = m.modes[0][0];
+    if (l.dist > range) {
+      up = false;
+      reasons.push(`Fuera de cobertura: ${l.walls ? `con ${l.walls} pared${l.walls > 1 ? 'es' : ''} ` : ''}esta banda llega a unos ${range} m y hay ${l.dist} m.`);
+    } else {
+      const r = l.dist / range;
+      speed = Math.round(max * (r < 0.4 ? 1 : r < 0.75 ? 0.55 : 0.25));
+      quality = Math.round(100 - r * 70);
+      if (r >= 0.75) {
+        errors = 'some';
+        reasons.push('Muy cerca del límite de cobertura: la señal llega débil y hay que repetir tramas.');
+      }
+    }
+    if (l.env === 'nave') {
+      errors = errors === 'none' ? 'some' : 'many';
+      quality -= 25;
+      reasons.push('Las estructuras metálicas y las máquinas reflejan y tapan la señal de radio.');
+    }
+  } else {
+    const fit = m.modes.find(([, r]) => l.dist <= r);
+    if (fit) speed = fit[0];
+    else if (m.kind === 'copper' && l.dist <= 120) {
+      speed = 100;
+      errors = 'many';
+      quality = 30;
+      reasons.push(`El cobre se atenúa: pasados los 100 m la señal llega tan débil que el enlace baja a 100 Mbps y llega con errores.`);
+    } else {
+      up = false;
+      reasons.push(
+        m.kind === 'copper'
+          ? `${l.dist} m es demasiado para cobre: el límite es 100 m. La señal no llega.`
+          : `${l.dist} m supera el alcance de esta fibra (${m.modes[m.modes.length - 1][1]} m): la luz llega demasiado débil.`,
+      );
+    }
+    if (up && fit && m.modes.length > 1 && fit !== m.modes[0]) reasons.push(`A ${l.dist} m este medio no da ${fmt(m.modes[0][0])}: se queda en ${fmt(speed)}.`);
+    if (up && m.kind === 'copper' && l.env === 'nave' && m.shield === 0) {
+      errors = 'many';
+      quality = Math.min(quality, 35);
+      reasons.push('Junto a motores y cables de fuerza el ruido eléctrico se mete en el UTP: tramas con errores (CRC).');
+    }
+    if (up && m.kind === 'copper' && l.env === 'exterior') {
+      errors = errors === 'none' ? 'some' : errors;
+      quality = Math.min(quality, 45);
+      reasons.push('Entre edificios el cobre conecta dos tomas de tierra distintas y atrae rayos: entre edificios se usa fibra.');
+    }
+  }
+
+  if (l.poe && !m.poe) reasons.push('Este equipo se alimenta por el cable de red (PoE). Ni la fibra ni la radio llevan corriente.');
+  if (up && speed < l.need) reasons.push(`Hacen falta ${fmt(l.need)} y el enlace da ${fmt(speed)}.`);
+
+  const risky = m.kind === 'copper' && l.env === 'exterior';
+  const ok = up && speed >= l.need && errors === 'none' && !risky && !(l.poe && !m.poe);
+  if (ok && !reasons.length) reasons.push('Enlace limpio: llega a la velocidad que hace falta y sin errores.');
+  return { up, speed: up ? speed : 0, errors, ok, quality: up ? Math.max(5, Math.min(100, quality)) : 0, reasons };
+}
+
+export const fmt = (mbps: number) => (mbps >= 1000 ? `${mbps / 1000} Gbps` : `${mbps} Mbps`);
