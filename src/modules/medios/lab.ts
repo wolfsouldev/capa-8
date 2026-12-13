@@ -1,7 +1,7 @@
 // Módulo 2 · Medios y cables: lecciones, retos y escenarios.
 import type { Lesson, Challenge, Preset } from '../types';
-import { mev, scene, link, evalOf, sentOk, type Zone } from '../../labs/media/store.svelte';
-import { MEDIA, emptyEnd, type End } from '../../engine/media';
+import { MS, mev, scene, link, evalOf, sentOk, cableTest, type Zone } from '../../labs/media/store.svelte';
+import { T568B, T568A, MEDIA, emptyEnd, type End } from '../../engine/media';
 
 const Z = (x: number, y: number, w: number, h: number, label: string, env: Zone['env']): Zone => ({ x, y, w, h, label, env });
 const ok = (id: string) => !!evalOf(id)?.ok;
@@ -135,6 +135,39 @@ export const LESSONS: Lesson[] = [
       { q: 'Un móvil a dos paredes no conecta por 5 GHz pero sí por 2,4. ¿Por qué?', opts: ['El móvil es viejo', '2,4 GHz atraviesa mejor las paredes', 'El AP está apagado en 5 GHz'], a: 1, why: 'Las frecuencias más bajas se atenúan menos al atravesar obstáculos.' },
     ],
     outro: 'Volvamos al cobre, pero ahora con las manos: vas a hacer un cable.',
+  },
+  {
+    id: 'm5', title: 'Arma tu cable', th: 'port', view: 'taller', setup: () => taller(),
+    intro: `<p>Un cable de red tiene 8 hilos y el conector <b>RJ45</b> tiene 8 pines. El orden importa: casi todo el mundo usa la norma <b>T568B</b>.</p><p>Vas a crimpar los dos extremos y probarlo con el <b>tester</b>, que comprueba pin a pin que cada hilo llega a su sitio.</p>`,
+    points: [['port', 'T568B: bl-naranja, naranja, bl-verde, azul, bl-azul, verde, bl-marrón, marrón.'], ['check', 'Misma norma en los dos extremos: cable directo.'], ['warn', 'Pares: 1-2, 3-6, 4-5 y 7-8.']],
+    steps: [
+      { t: 'Abre la pestaña <b>Ficha</b>, junto a Guía, y mira las dos normas de colores.', ok: () => mev.has('side-ficha') || mev.has('placed'), where: 'taller', focus: '[data-side="ficha"]' },
+      { t: 'Pon los 8 hilos del <b>extremo 1</b> en orden <b>T568B</b>. Pulsa cada hilo de la bandeja en orden.', ok: () => MS.S.a.every((w, i) => w === T568B[i]), where: 'taller', focus: '[data-wire]' },
+      { t: 'Cambia al <b>extremo 2</b> y haz lo mismo (o usa «Igual que el extremo 1»).', ok: () => MS.S.b.every((w, i) => w === T568B[i]), where: 'taller', focus: '[data-end="1"]' },
+      { t: 'Pulsa <b>Probar con el tester</b>. Tienen que encenderse del 1 al 8 en los dos lados.', ok: () => mev.has('tested-directo') && cableTest().kind === 'directo', where: 'taller', focus: '#mtest' },
+    ],
+    quiz: [
+      { q: '¿Qué hilos van en los pines 3 y 6 en T568B?', opts: ['Blanco-azul y azul', 'Blanco-verde y verde', 'Naranja y marrón'], a: 1, why: 'El par verde va separado, en los pines 3 y 6. Los pares son 1-2, 3-6, 4-5 y 7-8.' },
+      { q: 'Si pones T568A en un extremo y T568B en el otro, el cable es…', opts: ['Directo', 'Cruzado', 'Inservible'], a: 1, why: 'A con B es cruzado. Hoy casi todas las tarjetas lo aceptan gracias a Auto-MDIX.' },
+    ],
+    outro: 'Un cable bien hecho da 1 Gbps. Pero la velocidad la deciden también la tarjeta y el switch.',
+  },
+  {
+    id: 'm6', title: 'Velocidad y dúplex', th: 'clock', view: 'term', setup: () => puesto({ sw: { auto: false, speed: 100, duplex: 'Full' } }),
+    intro: `<p>Un usuario se queja: «la red va lentísima y se corta». Su cable está bien. Alguien configuró el puerto del switch a mano.</p><p>Vas a usar el terminal de Linux para mirar el enlace con <code>ethtool</code>, la herramienta que enseña velocidad, dúplex y si hay señal.</p>`,
+    points: [['clock', 'ethtool eth0: velocidad, dúplex, enlace.'], ['warn', 'Un lado fijo y otro automático: half dúplex.'], ['check', 'Regla: automático en los dos lados.']],
+    steps: [
+      { t: 'Abre la vista <b>Terminal</b> y ejecuta <code>ip link show eth0</code>. ¿Está UP?', ok: () => mev.has('ip-link'), where: 'term', focus: '[data-stage="term"],[data-cmd="ip link show eth0"]' },
+      { t: 'Ejecuta <code>ethtool eth0</code>. Fíjate en <b>Speed</b> y en <b>Duplex</b>.', ok: () => mev.has('ethtool-mismatch'), where: 'term', focus: '[data-cmd="ethtool eth0"]' },
+      { t: 'Haz un <code>ping -c 4 192.168.10.1</code>. Mira el porcentaje de paquetes perdidos.', ok: () => mev.has('cmd-ping'), where: 'term', focus: '[data-cmd^="ping"]' },
+      { t: 'En la <b>Ficha</b>, pon el puerto 5 del switch en <b>Automático</b>.', ok: () => MS.S.sw.auto, where: 'term', focus: '#swcfg,[data-side="ficha"]' },
+      { t: 'Vuelve a ejecutar <code>ethtool eth0</code>: ahora debería decir <b>1000Mb/s</b> y <b>Full</b>.', ok: () => mev.has('ethtool-1000'), where: 'term', focus: '[data-cmd="ethtool eth0"]' },
+    ],
+    quiz: [
+      { q: 'El switch está fijo a 100 Mbps full y el PC en automático. ¿Qué dúplex pone el PC?', opts: ['Full', 'Half', 'Ninguno, no hay enlace'], a: 1, why: 'El lado automático no recibe la negociación: adivina la velocidad, pero el dúplex lo pone en half por norma. Dúplex distinto.' },
+      { q: '¿Qué orden de Linux enseña la velocidad y el dúplex de la tarjeta?', opts: ['ip route', 'ethtool eth0', 'nslookup eth0'], a: 1, why: 'ethtool habla directamente con el driver de la tarjeta. ip link dice si hay señal, pero no la velocidad.' },
+    ],
+    outro: 'Ya sabes elegir el medio, hacer un cable y revisar un enlace. Ponlo a prueba en los retos.',
   },
 ];
 
