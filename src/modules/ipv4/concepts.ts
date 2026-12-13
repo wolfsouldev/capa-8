@@ -96,6 +96,20 @@ const DG: Record<string, () => string> = {
       G.t(320, 126, ['192.168.10.0', '= 192.168.10.0'], { f: FONT.m, s: 12.5, w: 700, c: NET }) + G.ok(320, 166, 10) + G.t(320, 198, 'misma red: directo', { s: 12.5, c: SOFT }) +
       G.t(540, 126, ['192.168.10.0', '≠ 192.168.1.0'], { f: FONT.m, s: 12.5, w: 700, c: BAD }) + G.bad(540, 166, 10) + G.t(540, 198, 'otra red: al gateway', { s: 12.5, c: SOFT }) +
       G.hand(110, 140, ['PC-A hace la', 'cuenta con su /24'], ACC_D)),
+  privadas: () =>
+    G.svg(240, 'Los tres rangos de IP privadas',
+      ([['10.0.0.0/8', '10.0.0.0 a 10.255.255.255', 'redes grandes'], ['172.16.0.0/12', '172.16.0.0 a 172.31.255.255', 'empresas medianas'], ['192.168.0.0/16', '192.168.0.0 a 192.168.255.255', 'casas y aulas']] as string[][]).map(([r, d, u], i) =>
+        `<rect x="20" y="${18 + i * 56}" width="8" height="44" rx="3" fill="${NET}"/>` + G.t(40, 36 + i * 56, r, { a: 'start', f: FONT.m, s: 15, w: 700, c: INK }) + G.t(40, 55 + i * 56, d, { a: 'start', s: 12.5, c: MUTE }) + G.t(360, 46 + i * 56, u, { a: 'start', s: 13, c: SOFT })).join('') +
+      G.hand(320, 220, 'no salen a Internet tal cual: el router hace NAT', ACC_D)),
+  especiales: () =>
+    G.svg(260, 'Direcciones con un significado especial',
+      ([['127.0.0.1', 'loopback: el propio equipo'], ['169.254.x.x', 'enlace local: el DHCP no contestó'], ['0.0.0.0', '«esta red» o «cualquier dirección»'], ['255.255.255.255', 'broadcast a toda la red local'], ['224.0.0.0/4', 'multicast: para un grupo']] as string[][]).map(([a, d], i) =>
+        G.t(30, 36 + i * 42, a, { a: 'start', f: FONT.m, s: 15, w: 700, c: INK }) + G.t(220, 36 + i * 42, d, { a: 'start', s: 13.5, c: SOFT })).join('')),
+  clases: () =>
+    G.svg(240, 'Las antiguas clases de direcciones según el primer octeto',
+      ([['A', '1 a 126', '/8', NET], ['B', '128 a 191', '/16', HOST], ['C', '192 a 223', '/24', LAYER[7]], ['D', '224 a 239', 'multicast', MUTE], ['E', '240 a 255', 'reservadas', MUTE]] as string[][]).map(([c, r, m, col], i) =>
+        `<rect x="${20 + i * 122}" y="30" width="110" height="110" rx="12" fill="${SHEET}" stroke="${col}" stroke-width="2.5"/>` + G.t(75 + i * 122, 74, c, { f: FONT.d, s: 30, w: 800, c: col }) + G.t(75 + i * 122, 102, r, { f: FONT.m, s: 12, c: INK }) + G.t(75 + i * 122, 124, m, { f: FONT.m, s: 12, c: MUTE })).join('') +
+      G.hand(320, 200, 'historia: desde 1993 manda el prefijo (CIDR), no la clase', ACC_D)),
 };
 
 export const CONCEPTS: ConceptSet = {
@@ -207,6 +221,40 @@ export const CONCEPTS: ConceptSet = {
       k: ['Compara las dos redes con tu máscara.', 'Iguales: directo. Distintas: gateway.', 'Mismo switch no significa misma red.'],
       net: 'Si conectas tu portátil con IP fija de casa (192.168.1.x) a la red del aula (192.168.10.x), verás el enlace activo pero no llegarás a nadie.',
       rel: ['and', 'mascara', 'errores'], les: 3, dg: DG.misma,
+    },
+    {
+      id: 'privadas', sec: 3, t: 'IP privadas', s: '10.0.0.0/8, 172.16.0.0/12 y 192.168.0.0/16. Se repiten en millones de redes y no salen a Internet sin NAT.',
+      cap: 'Los tres rangos reservados para redes privadas (RFC 1918).',
+      b: `<p>No hay IP públicas para todos los dispositivos del mundo. La solución fue reservar tres rangos para <b>redes privadas</b>, que cualquiera puede usar dentro de su red:</p>
+      <ul><li><code>10.0.0.0/8</code>: de 10.0.0.0 a 10.255.255.255.</li><li><code>172.16.0.0/12</code>: de 172.16.0.0 a <b>172.31</b>.255.255.</li><li><code>192.168.0.0/16</code>: de 192.168.0.0 a 192.168.255.255.</li></ul>
+      <p>Como se repiten en millones de redes, los routers de Internet <b>no las encaminan</b>. Para salir, el router de tu red cambia la IP privada por una <b>pública</b>: es el <b>NAT</b> (módulo 17).</p>
+      <p>Las <b>públicas</b> son únicas en todo Internet y las reparten los registros regionales a los proveedores.</p>`,
+      k: ['10/8, 172.16/12 y 192.168/16.', 'Se repiten; no salen sin NAT.', 'Las públicas son únicas en el mundo.'],
+      err: 'Pensar que todo 172.x es privado. Solo de 172.16 a 172.31.',
+      rel: ['especiales', 'octetos'], les: 6, dg: DG.privadas,
+    },
+    {
+      id: 'especiales', sec: 3, t: 'Direcciones especiales', s: '127.0.0.1 es el propio equipo, 169.254.x.x sale cuando falla el DHCP y otras no se ponen nunca a un equipo.',
+      cap: 'Si ves una 169.254 en un PC, el DHCP no contestó.',
+      b: `<ul><li><code>127.0.0.0/8</code>, sobre todo <b>127.0.0.1</b>: <b>loopback</b>, el propio equipo. Un servicio en 127.0.0.1 solo es accesible desde la misma máquina.</li>
+      <li><code>169.254.0.0/16</code>: <b>enlace local</b> (en Windows, APIPA). El equipo se la pone solo cuando pide IP por DHCP y nadie le responde. Solo sirve para hablar con equipos de la misma red en la misma situación.</li>
+      <li><code>0.0.0.0</code>: «esta red» o «cualquier dirección». Un servidor que escucha en 0.0.0.0 escucha en todas sus IP.</li>
+      <li><code>255.255.255.255</code>: broadcast a toda la red local.</li>
+      <li><code>224.0.0.0/4</code>: <b>multicast</b>, para grupos de equipos.</li>
+      <li><code>100.64.0.0/10</code>: la usan algunos proveedores entre su red y la tuya (CGNAT).</li></ul>`,
+      k: ['127.0.0.1: tú mismo.', '169.254: el DHCP no contestó.', '0.0.0.0 y 255.255.255.255 no son de ningún equipo.'],
+      net: 'Cuando un PC del aula sale con 169.254, lo primero que se mira es el cable y la VLAN del puerto: el DHCP no le llega.',
+      rel: ['privadas', 'configurar'], les: 6, dg: DG.especiales,
+    },
+    {
+      id: 'clases', sec: 3, t: 'Clases A, B y C', s: 'El sistema antiguo: la máscara dependía del primer octeto. Hoy se usa CIDR, pero los nombres siguen apareciendo.',
+      cap: 'Las clases eran /8, /16 o /24 según el primer número.',
+      b: `<p>Hasta 1993 la máscara no se elegía: venía dada por el <b>primer octeto</b>.</p>
+      <ul><li><b>Clase A</b> (1 a 126): /8. Redes enormes, con 16 millones de equipos.</li><li><b>Clase B</b> (128 a 191): /16.</li><li><b>Clase C</b> (192 a 223): /24.</li><li><b>D</b> (224 a 239): multicast. <b>E</b> (240 a 255): reservadas.</li></ul>
+      <p>Desperdiciaba muchísimas direcciones: una empresa con 300 equipos necesitaba una clase B con 65.534. Por eso se pasó a <b>CIDR</b>, donde el prefijo puede ser cualquiera: /20, /26, /29…</p>
+      <p>Hoy las clases son historia, pero oirás «una clase C» para decir «un /24», e <code>ipcalc</code> todavía las muestra.</p>`,
+      k: ['A: /8. B: /16. C: /24.', 'Se decidía por el primer octeto.', 'Hoy manda el prefijo (CIDR).'],
+      rel: ['prefijo'], les: 2, dg: DG.clases,
     },
   ],
 };
