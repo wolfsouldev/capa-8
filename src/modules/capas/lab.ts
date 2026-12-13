@@ -174,4 +174,14 @@ export const CHALLENGES: Challenge[] = [
 
 const RANDOM: Exclude<Fault, 'none'>[] = ['cable', 'vlan', 'ip', 'port', 'dns', 'http'];
 export const PRESETS: Preset[] = [
+  { id: 'encap', title: 'Encapsulación', th: 'build', desc: 'Envía web, DNS o ping, en TCP/IP u OSI, normal o paso a paso.', make: () => S() },
+  { id: 'build', title: 'Armar y clasificar', th: 'mac', view: 'build', desc: 'El puzzle de la trama con cualquier mensaje y la tabla completa de clasificación.', make: () => S({ pz: puzzle('web', true), ...classify([...ALL_ITEMS]) }) },
+  {
+    id: 'random', title: 'Avería al azar', th: 'spy', view: 'diag', desc: 'Una de seis averías posibles, de la capa 1 a la 7. Vuelve a cargarlo para otra.',
+    make: () => {
+      const f = RANDOM[Math.floor(Math.random() * RANDOM.length)];
+      return fault(f, WHO[f]);
+    },
+  },
+  { id: 'sano', title: 'Red sana', th: 'check', view: 'diag', desc: 'Sin averías: practica las órdenes y mira cómo es una salida normal.', make: () => S({ who: 'Todo funciona. Prueba las órdenes para ver cómo es una red sana.' }) },
 ];
