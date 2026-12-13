@@ -1,6 +1,6 @@
 // Módulo 4 · Ethernet, MAC y switch — fichas. Cuatro vienen de Aprende VLAN (lan, mac, bcast, mactab).
 import type { ConceptSet, Concept } from '../types';
-import { G, INK, MUTE, FONT, OK, ACC, GREY } from '../../kit/diagram';
+import { G, INK, MUTE, FONT, OK, ACC, ACC_D, ACC_T, ACC_S, LAYER, GREY } from '../../kit/diagram';
 import { CX, DG as VDG } from '../vlan/legacy-concepts';
 
 const legacy = (id: string, sec: number, les: number | undefined, extra: Partial<Concept> = {}): Concept => {
@@ -35,6 +35,18 @@ const DG = {
     return G.svg(238, 'Unicast, multicast y broadcast',
       row(28, 'Unicast', 'una MAC concreta', [1], 'a un solo equipo') + row(104, 'Multicast', '01:00:5E:…', [0, 2], 'a un grupo que se apuntó') + row(180, 'Broadcast', 'FF:FF:FF:FF:FF:FF', [0, 1, 2, 3], 'a todos los de la red'));
   },
+  aging: () =>
+    G.svg(230, 'Las entradas de la tabla MAC caducan',
+      `<rect x="20" y="30" width="600" height="10" rx="5" fill="${ACC_T}"/>` +
+      `<rect x="20" y="30" width="420" height="10" rx="5" fill="${ACC}"/>` +
+      G.t(20, 22, '0 s: PC-B envía algo', { a: 'start', s: 12, c: INK, w: 700 }) + G.t(620, 22, '300 s', { a: 'end', f: FONT.m, s: 12, c: INK }) +
+      G.t(440, 60, 'sin noticias de PC-B…', { s: 12, c: MUTE }) +
+      `<rect x="20" y="86" width="270" height="96" rx="10" fill="#fffdf8" stroke="${ACC_S}"/>` + G.t(34, 108, 'ANTES', { a: 'start', f: FONT.m, s: 10, c: ACC_D, w: 600, ls: '.1em' }) +
+      G.t(34, 134, '…:0A   puerto 1', { a: 'start', f: FONT.m, s: 12, c: INK }) + G.t(34, 160, '…:0B   puerto 2', { a: 'start', f: FONT.m, s: 12, c: INK }) +
+      G.w([[300, 134], [340, 134]], MUTE, { sw: 2, m: true }) +
+      `<rect x="350" y="86" width="270" height="96" rx="10" fill="#fffdf8" stroke="${ACC_S}"/>` + G.t(364, 108, 'A LOS 300 s', { a: 'start', f: FONT.m, s: 10, c: ACC_D, w: 600, ls: '.1em' }) +
+      G.t(364, 134, '…:0A   puerto 1', { a: 'start', f: FONT.m, s: 12, c: INK }) + `<path d="M364 156h140" stroke="${LAYER[8]}" stroke-width="2"/>` + G.t(364, 160, '…:0B   puerto 2', { a: 'start', f: FONT.m, s: 12, c: '#b9b2a2' }) +
+      G.hand(500, 210, 'la próxima vez, inunda', ACC_D)),
 };
 
 export const CONCEPTS: ConceptSet = {
@@ -56,6 +68,16 @@ export const CONCEPTS: ConceptSet = {
       k: ['Hub: capa 1, repite a todos.', 'Switch: capa 2, entrega por MAC.', 'Hoy los hubs ya no se usan.'],
       net: 'Todos los equipos de la universidad están conectados a switches. Si alguna vez encuentras un hub viejo, cámbialo: es un riesgo de seguridad y de rendimiento.',
       rel: ['mactab', 'dominios'], les: 0, dg: DG.hubswitch,
+    },
+    legacy('lan', 1, 2, { rel: ['hubswitch', 'mactab', 'mac'] }),
+    legacy('mactab', 1, 2, { rel: ['aging', 'hubswitch', 'bcast'] }),
+    {
+      id: 'aging', sec: 1, t: 'Envejecimiento de la tabla', s: 'Las entradas que no se usan caducan, normalmente a los 300 segundos.',
+      cap: 'Si un equipo no envía nada en 300 s, el switch lo olvida.',
+      b: `<p>Cada entrada de la tabla MAC guarda cuándo se vio por última vez. Si pasa el <b>aging time</b> sin tráfico de esa MAC (por defecto <b>300 s</b> en casi todos los switches), la entrada se borra.</p><p>Así la tabla se adapta sola cuando un portátil cambia de sitio o un equipo se apaga. El precio es pequeño: la próxima trama hacia ese equipo se inundará una vez, hasta que responda y el switch lo vuelva a aprender.</p><p>Además, si una MAC aparece de pronto en otro puerto, el switch actualiza la entrada en el momento.</p>`,
+      k: ['Aging time típico: 300 s.', 'Cada trama del equipo renueva su entrada.', 'Tabla sin entrada → se inunda.'],
+      err: 'Interpretar como avería que «al principio el switch manda tráfico a todos». Es normal: está aprendiendo.',
+      rel: ['mactab', 'hubswitch'], les: 4, dg: DG.aging,
     },
   ],
 };
