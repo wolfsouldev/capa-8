@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+import CommandTerm from '../../components/CommandTerm.svelte';
+import { CMDS, CMD_GROUPS, groupOf } from '../../data/commands';
+import type { Fault } from '../../engine/layers';
+const ALL: [string, Fault][] = [['Red sana', 'none'], ['Avería 1', 'cable'], ['Avería 2', 'vlan'], ['Avería 3', 'ip'], ['Avería 4', 'port'], ['Avería 5', 'dns'], ['Avería 6', 'http']];
+---
+<Base title="Comandos de red" active="comandos" desc="Guías de ip, ping, nslookup, dig, ethtool, curl y más, con un terminal Linux interactivo para probarlos.">
+  <div class="wrap">
+    <header class="hd">
+      <h1>Comandos de red en Linux</h1>
+      <p>Las órdenes que se usan de verdad para ver y arreglar una red. Cada guía explica qué hace la orden, cómo se lee su salida, los errores típicos y su equivalente en Windows. Y todas tienen un <b>terminal para probarla</b>.</p>
+    </header>
+
+    <section class="ladder" aria-labelledby="lad-h">
+      <h2 id="lad-h">Si algo no funciona, de abajo arriba</h2>
+      <ol>
+        <li class="l1"><b>Física</b><code>ip link</code><code>ethtool eth0</code></li>
+        <li class="l2"><b>Enlace</b><code>ip neigh</code></li>
+        <li class="l3"><b>Red</b><code>ip a</code><code>ip route</code><code>ping</code></li>
+        <li class="l4"><b>Transporte</b><code>nc -zv</code><code>ss -tln</code></li>
+        <li class="l7"><b>Aplicación</b><code>nslookup</code><code>dig</code><code>curl -I</code></li>
+      </ol>
+      <p class="mut">La primera capa que falla es la avería. Lo explica la ficha <a href="/m/modelo-por-capas/conceptos/abajo/">Diagnosticar de abajo arriba</a>.</p>
+    </section>
+
+    {CMD_GROUPS.map((g) => (
+      <section class="grp" aria-labelledby={`g-${g.layer}`}>
+        <h2 id={`g-${g.layer}`} class={`gh l${g.layer}`}>{g.title}</h2>
+        <p class="gb">{g.blurb}</p>
+        <div class="cards">
+          {CMDS.filter((c) => groupOf(c) === g.layer).map((c) => (
+            <a class="card" href={`/comandos/${c.id}/`} data-cmd-card={c.id}>
+              <code class="nm">{c.name}</code>
+              <span>{c.summary}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="free" aria-labelledby="free-h">
+      <h2 id="free-h">Terminal libre</h2>
+      <p>Un PC de aula en la red <code>192.168.10.0/24</code>, con su gateway en <code>.1</code> y una intranet en <code>.10</code>. Elige una avería y encuéntrala con las órdenes de arriba. Escribe <code>help</code> para ver todo lo que entiende.</p>
+      <CommandTerm client:visible scenarios={ALL} rows={18} suggest={['help', 'ip a', 'ip link', 'ip route', 'ip neigh', 'ping -c 2 192.168.10.1', 'nslookup intranet', 'nc -zv intranet 80', 'curl -I http://intranet']} />
+    </section>
+  </div>
+</Base>
+
+<style>
+  .hd { margin: 32px 0 24px; max-width: 46em; }
+  h1 { font-size: clamp(34px, 5vw, 54px); margin: 0 0 8px; text-wrap: balance; }
+  .hd p { font-size: 18px; color: var(--ink-2); }
+  h2 { font-size: 26px; margin: 0 0 8px; text-wrap: balance; }
+  .ladder { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; box-shadow: var(--shadow); margin-bottom: 40px; }
+  .ladder ol { list-style: none; margin: 12px 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .ladder li { border-top: 6px solid var(--line-2); background: var(--sheet-2); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 0; }
+  .ladder li b { font-family: var(--fd); font-size: 16px; }
+  .ladder code { font-size: 13px; }
+  .l1 { border-color: var(--l1) !important; }
+  .l2 { border-color: var(--l2) !important; }
+  .l3 { border-color: var(--l3) !important; }
+  .l4 { border-color: var(--l4) !important; }
+  .l7 { border-color: var(--l7) !important; }
+  .mut { color: var(--mute); margin: 0; }
+  .grp { margin-bottom: 40px; }
+  .gh { border-left: 6px solid; padding-left: 12px; }
+  .gb { color: var(--ink-2); margin: 0 0 16px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+  .card { display: flex; flex-direction: column; gap: 8px; padding: 16px; background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); text-decoration: none; box-shadow: var(--shadow); min-width: 0; }
+  .card:hover { border-color: var(--ink-2); }
+  .card .nm { font-family: var(--fm); font-size: 18px; font-weight: 700; background: none; padding: 0; color: var(--acc-d); }
+  .card span { color: var(--ink-2); font-size: 15px; }
+  .free { margin: 48px 0 64px; }
+  .free p { max-width: 46em; color: var(--ink-2); }
+  @media (max-width: 800px) { .ladder ol { grid-template-columns: minmax(0, 1fr); } }
+</style>

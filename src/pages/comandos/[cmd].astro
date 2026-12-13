@@ -1,0 +1,156 @@
+---
+import Base from '../../layouts/Base.astro';
+import CommandTerm from '../../components/CommandTerm.svelte';
+import { CMDS, groupOf, CMD_GROUPS, type Cmd } from '../../data/commands';
+import { MODULES } from '../../data/curriculum';
+import { annotated } from '../../kit/termhtml';
+
+export function getStaticPaths() {
+  return CMDS.map((c) => ({ params: { cmd: c.id }, props: { c } }));
+}
+const { c } = Astro.props as { c: Cmd };
+const i = CMDS.indexOf(c);
+const prev = CMDS[i - 1];
+const next = CMDS[i + 1];
+const out = annotated(c.demo, c.demoFault, c.notes);
+const notes = c.notes.filter((_, k) => out.found[k]);
+const mods = c.mods.map((id) => MODULES.find((m) => m.id === id)).filter(Boolean);
+const LN: Record<number, string> = { 1: 'capa 1, física', 2: 'capa 2, enlace', 3: 'capa 3, red', 4: 'capa 4, transporte', 7: 'capa 7, aplicación' };
+---
+<Base title={`${c.name}: guía`} active="comandos" desc={c.summary}>
+  <div class="wrap g">
+    <aside class="toc" aria-label="Todos los comandos">
+      <a href="/comandos/" class="all">Todos los comandos</a>
+      {CMD_GROUPS.map((g) => (
+        <div class="tg">
+          <span class={`tt l${g.layer}`}>{g.title}</span>
+          <ul>{CMDS.filter((x) => groupOf(x) === g.layer).map((x) => <li><a href={`/comandos/${x.id}/`} class={x.id === c.id ? 'on' : ''} aria-current={x.id === c.id ? 'page' : undefined}><code>{x.name}</code></a></li>)}</ul>
+        </div>
+      ))}
+    </aside>
+    <article class="art">
+      <h1><code>{c.name}</code></h1>
+      <p class="lead">{c.summary}</p>
+      <p class="chips"><span class={`chip lay l${c.layer}`}>{LN[c.layer]}</span></p>
+
+      <section>
+        <h2>Para qué sirve</h2>
+        <div class="prose" set:html={c.what} />
+      </section>
+
+      <section>
+        <h2>Cómo se escribe</h2>
+        <table class="syn">
+          <tbody>{c.syntax.map(([s, d]) => <tr><td><code>{s}</code></td><td>{d}</td></tr>)}</tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>Cómo se lee la salida</h2>
+        <pre class="out" aria-label={`Salida de ${c.demo}`}><code set:html={out.html} /></pre>
+        <ol class="notes">
+          {notes.map(([m, d]) => <li><code>{m}</code><span>{d}</span></li>)}
+        </ol>
+      </section>
+
+      <section>
+        <h2>Pruébalo</h2>
+        <p class="mut">Un PC de aula en <code>192.168.10.0/24</code>, con su gateway en <code>.1</code> y una intranet en <code>.10</code>.{c.scenarios.length > 1 ? ' Cambia de escenario para ver cómo se ve cada avería.' : ''}</p>
+        <CommandTerm client:visible suggest={c.tryCmds} scenarios={c.scenarios} />
+      </section>
+
+      <section>
+        <h2>Opciones útiles</h2>
+        <dl class="flags">{c.flags.map(([f, d]) => <><dt><code>{f}</code></dt><dd>{d}</dd></>)}</dl>
+      </section>
+
+      <section>
+        <h2>Errores típicos</h2>
+        <table class="err">
+          <thead><tr><th>Ves esto</th><th>Quiere decir</th></tr></thead>
+          <tbody>{c.errors.map(([e, d]) => <tr><td><code>{e}</code></td><td>{d}</td></tr>)}</tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>En Windows</h2>
+        <p set:html={c.win} />
+      </section>
+
+      {mods.length > 0 && (
+        <section>
+          <h2>Dónde lo usas en el curso</h2>
+          <ul class="mods">
+            {mods.map((m) => <li><a href={`/m/${m!.id}/`}>Módulo {m!.n}, {m!.title}</a>{!m!.ready && <span class="soon">próximamente</span>}</li>)}
+          </ul>
+        </section>
+      )}
+
+      <nav class="pn" aria-label="Otros comandos">
+        {prev ? <a href={`/comandos/${prev.id}/`} data-prev><small>Anterior</small><code>{prev.name}</code></a> : <span />}
+        {next ? <a href={`/comandos/${next.id}/`} data-next class="nx"><small>Siguiente</small><code>{next.name}</code></a> : <span />}
+      </nav>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .g { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; margin-top: 32px; margin-bottom: 64px; align-items: start; }
+  .toc { position: sticky; top: 88px; display: grid; gap: 16px; font-size: 14.5px; }
+  .toc .all { font-weight: 700; color: var(--ink); }
+  .tt { display: block; font-family: var(--fd); font-weight: 700; color: var(--ink-2); border-left: 4px solid; padding-left: 8px; margin-bottom: 4px; }
+  .toc ul { list-style: none; margin: 0; padding: 0 0 0 12px; display: grid; gap: 2px; }
+  .toc a { color: var(--ink-2); text-decoration: none; }
+  .toc a code { background: none; padding: 0; font-size: 13.5px; }
+  .toc a:hover { color: var(--acc-d); }
+  .toc a.on { color: var(--acc-d); font-weight: 700; }
+  .l1 { border-color: var(--l1); }
+  .l2 { border-color: var(--l2); }
+  .l3 { border-color: var(--l3); }
+  .l4 { border-color: var(--l4); }
+  .l7 { border-color: var(--l7); }
+  .art { max-width: 760px; min-width: 0; }
+  h1 { font-size: clamp(34px, 5vw, 50px); margin: 0 0 8px; text-wrap: balance; }
+  h1 code { font-family: var(--fm); background: none; padding: 0; font-size: inherit; }
+  .lead { font-size: 19px; color: var(--ink-2); margin: 0 0 8px; }
+  .chips { margin: 0 0 24px; }
+  .lay { border-left-width: 6px; }
+  section { margin: 32px 0; }
+  h2 { font-size: 24px; margin: 0 0 12px; text-wrap: balance; }
+  .syn, .err { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  .syn td, .err td, .err th { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+  .err th { font-weight: 400; color: var(--mute); font-size: 14px; }
+  .syn td:first-child, .err td:first-child { width: 45%; }
+  .out { background: var(--term-bg); color: var(--term-ink); border-radius: 12px; padding: 16px 20px; font-family: var(--fm); font-size: 13px; line-height: 1.6; overflow-x: auto; margin: 0 0 16px; }
+  .out code { background: none; padding: 0; color: inherit; font-size: inherit; white-space: pre; }
+  .out :global(.ln) { display: block; min-height: 1.6em; }
+  .out :global(.mk) { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 12px; border-radius: 50%; background: var(--l2); color: var(--ink); font-family: var(--fb); font-size: 12px; font-weight: 700; vertical-align: 1px; }
+  .out :global(.c-key) { color: var(--term-key); }
+  .out :global(.c-val) { color: var(--term-val); }
+  .out :global(.c-hl) { color: var(--term-hl); font-weight: 600; }
+  .out :global(.c-ok) { color: var(--term-ok); }
+  .out :global(.c-err) { color: var(--term-err); }
+  .out :global(.c-warn) { color: var(--term-warn); }
+  .out :global(.c-mute) { color: var(--term-mute); }
+  .out :global(.c-prompt) { color: var(--term-prompt); }
+  .notes { margin: 0; padding: 0; list-style: none; counter-reset: n; display: grid; gap: 8px; }
+  .notes li { counter-increment: n; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 8px; }
+  .notes li::before { content: counter(n); grid-row: span 2; width: 24px; height: 24px; border-radius: 50%; background: var(--l2); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .notes code { font-size: 13.5px; justify-self: start; }
+  .notes span { color: var(--ink-2); }
+  .mut { color: var(--mute); }
+  .flags { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 8px 20px; margin: 0; }
+  .flags dt code { white-space: nowrap; }
+  .flags dd { margin: 0; color: var(--ink-2); }
+  .mods { padding-left: 20px; }
+  .soon { margin-left: 8px; font-size: 13px; color: var(--mute); }
+  .pn { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 20px; margin-top: 48px; }
+  .pn a { display: grid; gap: 2px; text-decoration: none; color: var(--ink); }
+  .pn a.nx { text-align: right; }
+  .pn small { color: var(--mute); }
+  @media (max-width: 900px) {
+    .g { grid-template-columns: minmax(0, 1fr); }
+    .toc { position: static; display: none; }
+    .flags { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

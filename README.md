@@ -24,6 +24,7 @@ pnpm preview
 - `src/engine/ipv4.ts`: bits, máscaras, red y broadcast, tipos de dirección y `pingSim`, la decisión «¿está en mi red?» de cada equipo contada paso a paso. El terminal del laboratorio de IPv4 la usa a través de `NetSpec.reach`.
 - `src/engine/term/`: terminal Linux simulado. `net.ts` es la red (`SimNet`, `demoSpec`) y `shell.ts` las órdenes (`ip`, `sudo ip addr|route`, `ipcalc`, `ping`, `nslookup`, `dig`, `traceroute`, `ethtool`, `curl`, `nc`, `ss`…).
 - `src/components/Terminal.svelte`: el terminal interactivo (historial, Tab, Ctrl+C, sugerencias).
+- `src/data/commands.ts` y `src/pages/comandos/`: guías de comandos con salida comentada y terminal para probar.
 - `src/progress/store.svelte.ts`: XP, rangos, insignias, prerrequisitos, ubicación y exámenes.
 
 ## Añadir un módulo
@@ -34,6 +35,10 @@ pnpm preview
 4. Pon `ready: true` en `curriculum.ts`.
 
 Una lección o un reto puede abrir otra vista del laboratorio con `view: '<id>'`. Las condiciones de los pasos deben apoyarse en eventos ya ocurridos (`nev`, `mev`, `lev`, `iev`, `lab.note`) y no en el estado de la interfaz en ese instante.
+
+## Añadir una guía de comando
+
+Añade una entrada a `CMDS` en `src/data/commands.ts`. Las notas (`notes`) tienen que aparecer literalmente en la salida de `demo`; `tests/commands.test.ts` lo comprueba. Si la orden no existe en el simulador, impleméntala en `src/engine/term/shell.ts`.
 
 ## Estilo
 
