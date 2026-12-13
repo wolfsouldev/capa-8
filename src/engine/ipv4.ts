@@ -110,3 +110,53 @@ export function classOf(ip: string): 'A' | 'B' | 'C' | 'D' | 'E' {
   return a < 128 ? 'A' : a < 192 ? 'B' : a < 224 ? 'C' : a < 240 ? 'D' : 'E';
 }
 export const CLASS_PREFIX: Record<'A' | 'B' | 'C', number> = { A: 8, B: 16, C: 24 };
+
+// ---------- ¿vale para un equipo? ----------
+export type Bad = 'formato' | 'prefijo' | 'cero' | 'loopback' | 'multicast' | 'reservada' | 'difusion' | 'red' | 'broadcast';
+export const BAD_TXT: Record<Bad, string> = {
+  formato: 'no es una dirección IPv4 (cuatro números de 0 a 255)',
+  prefijo: 'tiene un prefijo imposible',
+  cero: 'empieza por 0 y significa «esta red»',
+  loopback: 'es de loopback: es el propio equipo',
+  multicast: 'es multicast, para grupos',
+  reservada: 'está reservada',
+  difusion: 'es el broadcast limitado',
+  red: 'es la dirección de red (todos los bits de host a 0)',
+  broadcast: 'es la dirección de broadcast (todos los bits de host a 1)',
+};
+export function hostIpProblem(ip: string, prefix: number): Bad | null {
+  if (!isIp(ip)) return 'formato';
+  if (!Number.isInteger(prefix) || prefix < 1 || prefix > 32) return 'prefijo';
+  const k = kindOf(ip);
+  if (k === 'cero' || k === 'loopback' || k === 'multicast' || k === 'reservada' || k === 'difusion') return k;
+  if (prefix <= 30) {
+    if (ip === netOf(ip, prefix)) return 'red';
+    if (ip === bcastOf(ip, prefix)) return 'broadcast';
+  }
+  return null;
+}
+
+// ---------- ejercicios ----------
+export type Cat = 'privada' | 'publica' | 'loopback' | 'apipa' | 'novale';
+export const CATS: Cat[] = ['privada', 'publica', 'loopback', 'apipa', 'novale'];
+export const CAT_NAME: Record<Cat, string> = { privada: 'Privada', publica: 'Pública', loopback: 'Loopback', apipa: 'APIPA', novale: 'No vale para un equipo' };
+/** categoría correcta de «ip» o «ip/prefijo» */
+export function catOf(item: string): { cat: Cat; why: string } {
+  const c = parseCidr(item);
+  const ip = c?.ip ?? item;
+  if (c && c.prefix <= 30) {
+    if (ip === netOf(ip, c.prefix)) return { cat: 'novale', why: `Es la dirección de red de ${netOf(ip, c.prefix)}/${c.prefix}: todos los bits de host a 0.` };
+    if (ip === bcastOf(ip, c.prefix)) return { cat: 'novale', why: `Es el broadcast de ${netOf(ip, c.prefix)}/${c.prefix}: todos los bits de host a 1.` };
+  }
+  if (!isIp(ip)) return { cat: 'novale', why: 'Algún número pasa de 255: no es una IPv4.' };
+  const k = kindOf(ip);
+  const why = KIND_WHY[k];
+  if (k === 'privada' || k === 'loopback' || k === 'apipa') return { cat: k, why };
+  if (k === 'publica' || k === 'doc') return { cat: 'publica', why };
+  return { cat: 'novale', why };
+}
+/** ¿están «a» (con su prefijo) y «b» en la misma red? */
+export function samePair(a: string, b: string) {
+  const c = parseCidr(a)!;
+  return sameNet(c.ip, b, c.prefix);
+}
