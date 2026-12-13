@@ -127,4 +127,5 @@
   .res b.bad { color: var(--bad-ink); }
   .res p { margin: 4px 0 0; font-size: 14.5px; }
   .mut { color: var(--mute); }
+  @media (max-width: 700px) { .ends, .tester { grid-template-columns: minmax(0, 1fr); } }
 </style>
