@@ -1,6 +1,6 @@
 // Módulo 2 · Medios y cables: fichas de concepto con diagramas.
 import type { ConceptSet } from '../types';
-import { G, INK, MUTE, SOFT, FONT, ACC, ACC_D, LAYER, SHEET, LINE, DARK } from '../../kit/diagram';
+import { G, INK, MUTE, SOFT, FONT, OK, BAD, WARN, ACC, ACC_D, LAYER, SHEET, LINE, DARK } from '../../kit/diagram';
 
 const CU = '#c8742a';
 const FIB = '#d6336c';
@@ -57,6 +57,21 @@ const DG: Record<string, () => string> = {
       T568B.map(([, , n], i) => G.t(191 + i * 38, 256, n, { s: 9, c: MUTE })).join('') +
       G.w([[191, 274], [229, 274]], W.n, { sw: 3 }) + G.w([[267, 278], [381, 278]], W.v, { sw: 3 }) + G.w([[305, 274], [343, 274]], W.a, { sw: 3 }) + G.w([[419, 274], [457, 274]], W.m, { sw: 3 }) +
       G.hand(560, 90, ['T568B', 'pin 1 a', 'la izquierda'], ACC_D) + G.hand(560, 200, ['3 y 6 son', 'el mismo par'], LAYER[3])),
+  atenuacion: () =>
+    G.svg(260, 'La señal se debilita con la distancia',
+      `<path d="M40 210H610M40 210V30" stroke="${INK}" stroke-width="2" fill="none"/>` + G.t(610, 232, 'metros', { s: 12, c: MUTE, a: 'end' }) + G.t(36, 24, 'fuerza de la señal', { s: 12, c: MUTE, a: 'start' }) +
+      `<path d="${Array.from({ length: 56 }, (_, i) => { const x = 50 + i * 10, a = 80 * Math.exp(-i / 22); return `${i ? 'L' : 'M'}${x} ${120 + (i % 2 ? a : -a)}`; }).join('')}" fill="none" stroke="${CU}" stroke-width="2.4"/>` +
+      `<rect x="40" y="105" width="570" height="30" fill="${BAD}" opacity=".08"/>` + G.t(600, 126, 'umbral: por debajo, la tarjeta no distingue 1 de 0', { s: 11.5, c: BAD, a: 'end' }) +
+      `<path d="M410 40V210" stroke="${BAD}" stroke-width="2" stroke-dasharray="5 4"/>` + G.t(410, 228, '100 m', { f: FONT.m, s: 12, w: 700, c: BAD }) +
+      G.hand(200, 60, 'aquí se lee bien', OK) + G.hand(510, 70, 'demasiado débil', BAD)),
+  ruido: () =>
+    G.svg(270, 'El ruido de un motor se mete en un cable sin apantallar',
+      `<circle cx="90" cy="120" r="46" fill="#fbf0d8" stroke="${WARN}" stroke-width="3"/>` + `<circle cx="90" cy="120" r="16" fill="none" stroke="${INK}" stroke-width="2.5"/>` + G.t(90, 190, 'motor', { f: FONT.d, s: 14, w: 700, c: INK }) +
+      [0, 1, 2].map((i) => `<path d="M${145 + i * 18} ${88 - i * 6}a${40 + i * 12} ${40 + i * 12} 0 0 1 0 ${64 + i * 12}" fill="none" stroke="${WARN}" stroke-width="2.4" stroke-dasharray="4 4"/>`).join('') +
+      G.t(330, 50, 'UTP', { f: FONT.d, s: 14, w: 800, c: CU, a: 'start' }) + square(250, 90, 22, CU) +
+      `<path d="M250 98 l8 -12 l6 18 l6 -16 l6 10" fill="none" stroke="${BAD}" stroke-width="2"/>` + G.bad(450, 90, 11) + G.t(470, 94, 'bits cambiados', { a: 'start', s: 12.5, c: BAD, w: 700 }) +
+      G.t(330, 168, 'STP', { f: FONT.d, s: 14, w: 800, c: ACC, a: 'start' }) + `<rect x="244" y="182" width="190" height="52" rx="10" fill="none" stroke="${MUTE}" stroke-width="3" stroke-dasharray="2 3"/>` + square(252, 208, 22, CU) +
+      G.ok(450, 208, 11) + G.t(470, 212, 'la malla para el ruido', { a: 'start', s: 12.5, c: OK, w: 700 })),
 };
 
 export const CONCEPTS: ConceptSet = {
@@ -116,6 +131,38 @@ export const CONCEPTS: ConceptSet = {
       k: ['RJ45: 8 pines; pin 1 a la izquierda con la pestaña abajo.', 'T568B en los dos extremos = cable directo.', 'Pares: 1-2, 3-6, 4-5 y 7-8.'],
       err: 'Poner los colores en orden «bonito» (verde, verde, azul, azul…). El tester da continuidad, pero los pares quedan partidos y el cable falla a 1 Gbps.',
       rel: ['par', 'tester', 'duplex'], les: 4, dg: DG.rj45,
+    },
+    {
+      id: 'tester', sec: 1, t: 'El tester de cables', s: 'Comprueba pin a pin que cada hilo llega a su sitio en el otro extremo.',
+      cap: 'Si el cable está bien, en el remoto se encienden los LED del 1 al 8 en el mismo orden.',
+      b: `<p>Un <b>tester</b> tiene dos partes: la principal y el remoto. Se pone una en cada extremo del cable y la principal manda señal por cada pin, uno a uno.</p>
+      <ul><li><b>Cable directo bien hecho</b>: se encienden 1, 2, 3… 8 en los dos lados a la vez.</li><li><b>Hilo abierto</b>: un LED no se enciende en el remoto.</li><li><b>Hilos cruzados</b>: el orden no coincide.</li></ul>
+      <p>Un tester barato solo mira la continuidad. No detecta los <b>pares partidos</b>: si pones los colores en el mismo orden mal en los dos extremos, da OK y el cable falla. Los certificadores profesionales sí lo detectan.</p>`,
+      k: ['Prueba continuidad pin a pin.', 'Un LED apagado: hilo abierto.', 'Un tester simple no ve los pares partidos.'],
+      rel: ['rj45', 'par'], les: 4, dg: DG.rj45,
+    },
+    {
+      id: 'cien', sec: 1, t: 'Los 100 metros y la atenuación', s: 'La señal eléctrica se debilita con la distancia. Por eso el cobre tiene un límite de 100 m.',
+      cap: 'A partir de cierto punto la señal es tan débil que el receptor ya no distingue un 1 de un 0.',
+      b: `<p>Cuanto más largo es el cable, más se <b>atenúa</b> la señal: el cobre tiene resistencia y parte de la energía se pierde por el camino.</p>
+      <p>Ethernet sobre cobre está diseñado para un máximo de <b>100 metros</b> por tramo (90 m de cable fijo en la pared más 10 m de latiguillos).</p>
+      <p>¿Qué pasa si te pasas? Un poco más allá, el enlace puede subir pero con errores, o negociar una velocidad menor. Mucho más allá, sencillamente no hay enlace.</p>
+      <p>Para distancias mayores: poner un <b>switch en medio</b> (cada tramo vuelve a empezar con la señal limpia) o pasar a <b>fibra</b>.</p>`,
+      k: ['Cobre: 100 m por tramo como máximo.', 'Pasarse provoca errores o ningún enlace.', 'Más distancia: switch en medio o fibra.'],
+      net: 'En un edificio grande hay un armario de comunicaciones por planta precisamente para que ningún puesto quede a más de 90 m.',
+      err: 'Tirar un cable de 150 m «porque funciona». Funciona hasta que hace calor o alguien enciende un motor, y entonces se corta.',
+      rel: ['categorias', 'fibra', 'elegir'], les: 1, dg: DG.atenuacion,
+    },
+    {
+      id: 'ruido', sec: 1, t: 'Ruido eléctrico y apantallado', s: 'Motores, fluorescentes y cables de fuerza inducen ruido en el cobre. El apantallado lo frena.',
+      cap: 'Junto a un motor el UTP recibe ruido y cambian bits. Con malla metálica (STP) el ruido no entra.',
+      b: `<p>Cualquier cosa que mueva mucha corriente crea un <b>campo electromagnético</b>: motores, transformadores, cables de fuerza, fluorescentes viejos. Ese campo induce corrientes en los hilos de cobre cercanos. Es la <b>interferencia electromagnética (EMI)</b>.</p>
+      <p>El trenzado ayuda, pero cerca de máquinas no basta. Las opciones:</p>
+      <ul><li><b>Cable apantallado (STP, FTP, S/FTP)</b>: una lámina o malla metálica alrededor de los pares, conectada a tierra.</li><li><b>Fibra óptica</b>: es luz, el ruido eléctrico no la afecta.</li><li>Y siempre: no pasar el cable de red pegado a los cables de fuerza.</li></ul>
+      <p>El síntoma típico es una red que «va a ratos»: errores <b>CRC</b> en el puerto del switch que suben cuando arranca la maquinaria.</p>`,
+      k: ['EMI: ruido de motores y cables de fuerza.', 'STP o fibra en entornos ruidosos.', 'Síntoma: errores CRC que van y vienen.'],
+      err: 'Pasar el cable de red por la misma bandeja que la línea trifásica del taller.',
+      rel: ['par', 'fibra', 'elegir'], les: 2, dg: DG.ruido,
     },
   ],
 };
