@@ -273,4 +273,20 @@
     .b { height: 40px; }
     .lb { width: 44px; height: 40px; }
   }
+  @media (max-width: 40rem) {
+    .bits { padding: 12px; }
+    .b { font-size: 16px; }
+    /* en el teléfono cada dirección es una tarjeta con botones rotulados */
+    .tbl { overflow: visible; gap: 8px; }
+    .tr { grid-template-columns: 1fr; padding: 8px; background: var(--sheet-2); }
+    .tr.th { display: none; }
+    .tr { display: flex; flex-wrap: wrap; gap: 4px; }
+    .it { flex: 1 0 100%; }
+    [role='cell'] { display: block; }
+    .lb { width: auto; height: 40px; padding: 0 12px; gap: 8px; display: flex; align-items: center; }
+    .lb i { border: 1.5px solid var(--field); }
+    .lb.on i { border-color: var(--paper); }
+    .ct { display: inline; font-size: 14px; color: var(--ink-2); white-space: nowrap; }
+    .lb.on .ct { color: var(--paper); }
+  }
 </style>
