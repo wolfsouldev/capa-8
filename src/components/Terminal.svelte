@@ -111,6 +111,17 @@
       stop = true;
     }
   }
+  // color de cada trozo de salida según su tono
+  const TONE: Record<string, string> = {
+    key: 'text-term-key',
+    val: 'text-term-val',
+    hl: 'text-term-hl font-semibold',
+    ok: 'text-term-ok',
+    err: 'text-term-err',
+    warn: 'text-term-warn',
+    mute: 'text-term-mute',
+    prompt: 'text-term-prompt',
+  };
   function focusField(e: MouseEvent) {
     if (getSelection()?.toString()) return;
     if ((e.target as HTMLElement).closest('button')) return;
