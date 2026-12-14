@@ -228,21 +228,22 @@
     >
       <title>{d.name}{NL.showMac ? ', ' + d.mac : ''}</title>
       {#if end(d)}
-        <rect x={d.x - w / 2} y={d.y - h / 2} width={w} height={h} rx="11" class="bx" filter="url(#nsh)" />
-        <rect x={d.x - w / 2 + 8} y={d.y - 18} width="36" height="36" rx="8" class="tile" />
+        <rect x={d.x - w / 2} y={d.y - h / 2} width={w} height={h} rx="11" class={['[transition:stroke_0.2s,fill_0.2s]', box(d, mk)]} stroke-dasharray={NL.pick === d.id ? '6 4' : undefined} filter="url(#nsh)" />
+        <rect x={d.x - w / 2 + 8} y={d.y - 18} width="36" height="36" rx="8" class="fill-paper-2" />
         <g class="gl">{@html glyph(d.kind === 'printer' ? 'printer' : d.kind, d.x - w / 2 + 26, d.y)}</g>
-        <text x={d.x - w / 2 + 52} y={d.y - (NL.showMac ? 6 : 0) + 4} class="dn">{d.name}</text>
-        {#if NL.showMac}<text x={d.x - w / 2 + 52} y={d.y + 13} class="dm">…{d.mac.slice(-5)}</text>{/if}
+        <text x={d.x - w / 2 + 52} y={d.y - (NL.showMac ? 6 : 0) + 4} class="font-display font-bold text-[14.5px] fill-ink">{d.name}</text>
+        {#if NL.showMac}<text x={d.x - w / 2 + 52} y={d.y + 13} class="font-mono text-[10.5px] fill-mute">…{d.mac.slice(-5)}</text>{/if}
       {:else}
-        <rect x={d.x - w / 2} y={d.y - h / 2} width={w} height={h} rx="9" class="sw" filter="url(#nsh)" />
+        <rect x={d.x - w / 2} y={d.y - h / 2} width={w} height={h} rx="9" class={swBox(d)} stroke-dasharray={NL.pick === d.id ? '6 4' : undefined} filter="url(#nsh)" />
         {#each Array(8) as _, i}
-          <rect x={d.x - w / 2 + 12 + i * 16} y={d.y - 4} width="11" height="9" rx="2" class="led" class:on={S.links.some((l) => (l.a.dev === d.id && l.a.port === i + 1) || (l.b.dev === d.id && l.b.port === i + 1))} />
+          {@const on = S.links.some((l) => (l.a.dev === d.id && l.a.port === i + 1) || (l.b.dev === d.id && l.b.port === i + 1))}
+          <rect x={d.x - w / 2 + 12 + i * 16} y={d.y - 4} width="11" height="9" rx="2" class={['stroke-hw-dim', !on ? 'fill-hw-port' : d.kind === 'hub' ? 'fill-l2' : 'fill-led']} />
         {/each}
-        <text x={d.x - w / 2 + 12} y={d.y - 10} class="swn">{d.name.toUpperCase()}</text>
-        <text x={d.x + w / 2 - 10} y={d.y + 20} class="swk">{d.kind === 'hub' ? 'HUB' : 'SWITCH'}</text>
+        <text x={d.x - w / 2 + 12} y={d.y - 10} class="font-mono text-[10px] font-semibold fill-code-ink tracking-[0.03em]">{d.name.toUpperCase()}</text>
+        <text x={d.x + w / 2 - 10} y={d.y + 20} class="font-mono text-[8.5px] fill-hw-text-2 tracking-[0.03em]" text-anchor="end">{d.kind === 'hub' ? 'HUB' : 'SWITCH'}</text>
       {/if}
-      {#if mk === 'ok'}<g class="badge">{@html `<circle cx="${d.x + w / 2 - 4}" cy="${d.y - h / 2 + 2}" r="11" fill="#2e9e6a"/><path d="M${d.x + w / 2 - 9} ${d.y - h / 2 + 2}l4 4 6-7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>`}</g>{/if}
-      {#if mk === 'ign'}<g class="badge"><rect x={d.x - 38} y={d.y + h / 2 + 4} width="76" height="17" rx="8.5" fill="#8a6a1c" /><text x={d.x} y={d.y + h / 2 + 16} class="igt">la ignora</text></g>{/if}
+      {#if mk === 'ok'}<g>{@html `<circle cx="${d.x + w / 2 - 4}" cy="${d.y - h / 2 + 2}" r="11" fill="#2e9e6a"/><path d="M${d.x + w / 2 - 9} ${d.y - h / 2 + 2}l4 4 6-7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>`}</g>{/if}
+      {#if mk === 'ign'}<g><rect x={d.x - 38} y={d.y + h / 2 + 4} width="76" height="17" rx="8.5" fill="#8a6a1c" /><text x={d.x} y={d.y + h / 2 + 16} class="font-mono text-[10px] fill-on-color" text-anchor="middle">la ignora</text></g>{/if}
     </g>
   {/each}
 
