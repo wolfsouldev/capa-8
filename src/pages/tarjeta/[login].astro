@@ -1,0 +1,91 @@
+---
+// Credencial pública: /tarjeta/<usuario-de-github>/. Solo existe si su dueño la hizo pública
+// en Mi progreso; si no, 404. Se pinta en el servidor con los datos guardados en la cuenta.
+import Base from '../../layouts/Base.astro';
+import IdCard from '../../card/IdCard.svelte';
+import CardOwner from '../../card/CardOwner.svelte';
+import { db, enabled } from '../../server/db';
+import { empty, sanitize } from '../../progress/merge';
+import { avatarAt, cardData, cleanSettings, type CardData, type CardSettings } from '../../card/data';
+
+export const prerender = false;
+
+const login = Astro.params.login ?? '';
+let found: { data: CardData; settings: CardSettings; login: string } | null = null;
+
+if (enabled() && /^[A-Za-z0-9-]{1,39}$/.test(login)) {
+  try {
+    const r = await (await db()).execute({
+      sql: `SELECT u.id, u.login, u.name, u.avatar, u.created_at, c.settings, p.data
+            FROM users u JOIN cards c ON c.user_id = u.id AND c.public = 1
+            LEFT JOIN progress p ON p.user_id = u.id
+            WHERE u.login = ? COLLATE NOCASE ORDER BY u.seen_at DESC LIMIT 1`,
+      args: [login],
+    });
+    const row = r.rows[0];
+    if (row) {
+      let progress = empty();
+      let settings = cleanSettings(null);
+      try {
+        if (row.data) progress = sanitize(JSON.parse(String(row.data)));
+        settings = cleanSettings(JSON.parse(String(row.settings)));
+      } catch {}
+      const who = { id: Number(row.id), login: String(row.login), name: (row.name as string | null) ?? null, avatar: (row.avatar as string | null) ?? null, created: String(row.created_at) };
+      found = { data: cardData(progress, settings, who), settings, login: who.login };
+    }
+  } catch (e) {
+    console.error('tarjeta pública', e);
+  }
+}
+
+if (!found) Astro.response.status = 404;
+// que la tarjeta privada o recién cambiada no quede guardada en cachés intermedias
+Astro.response.headers.set('cache-control', 'no-store');
+
+const url = found ? `${Astro.url.origin}/tarjeta/${found.login}/` : Astro.url.href;
+const title = found ? `Credencial de ${found.data.name}` : 'Credencial no encontrada';
+const desc = found
+  ? `${found.data.rank.name} · ${found.data.rank.sub}: ${found.data.xp} XP y ${found.data.done} módulos completados en Capa 8, el curso de redes de 0 a 100.`
+  : 'Esta credencial no existe o su dueño no la ha hecho pública.';
+const image = found ? avatarAt(found.data.avatar, 400) : null;
+---
+<Base title={title} desc={desc}>
+  <Fragment slot="head">
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Capa 8" />
+    <meta property="og:title" content={`${title} · Capa 8`} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={url} />
+    {image && <meta property="og:image" content={image} />}
+    <meta name="twitter:card" content="summary" />
+  </Fragment>
+  <div class="wrap grid justify-items-center gap-7 pt-8 pb-6 text-center">
+    {found ? (
+      <>
+        <header class="grid max-w-[60ch] justify-items-center gap-1.5">
+          <p class="m-0 font-mono text-[13px] tracking-[0.12em] text-mute uppercase">Credencial de Capa 8</p>
+          <h1 class="m-0 text-[clamp(32px,5vw,46px)] wrap-anywhere">{found.data.name}</h1>
+          <p class="mut m-0">{found.data.rank.name} · {found.data.rank.sub}, {found.data.xp} XP. Mueve la tarjeta, mira su nivel y sus módulos en las pestañas y gírala.</p>
+          <CardOwner client:load login={found.login} />
+        </header>
+        <IdCard client:load data={found.data} settings={found.settings} qr={url} />
+        <aside class="max-w-[640px] rounded-2xl border-[1.5px] border-line bg-sheet px-7 py-6">
+          <h2 class="mt-0 mb-1.5 text-[24px]">¿Quieres la tuya?</h2>
+          <p class="mt-0 mb-4 text-ink-2">Capa 8 es un curso de redes de 0 a 100 con laboratorios animados, retos y tests. Gana XP, completa módulos y tendrás tu propia credencial.</p>
+          <div class="flex flex-wrap justify-center gap-2">
+            <a class="btn pri" href="/">Empezar el curso</a>
+            <a class="btn" href="/perfil/">Crear mi credencial</a>
+          </div>
+        </aside>
+      </>
+    ) : (
+      <div class="grid justify-items-center gap-3 py-15">
+        <h1 class="m-0 text-[clamp(32px,5vw,46px)] wrap-anywhere">No hay ninguna credencial aquí</h1>
+        <p class="mut">Puede que el enlace esté mal escrito o que su dueño haya desactivado la tarjeta pública.</p>
+        <a class="btn pri" href="/">Ir a Capa 8</a>
+      </div>
+    )}
+  </div>
+</Base>
