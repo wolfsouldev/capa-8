@@ -54,79 +54,45 @@
 {#each LEVELS as l}
   {@const ms = shown.filter((m) => m.level === l.id)}
   {#if ms.length}
-    <section class="lvl lv-{l.id}" id={l.id}>
-      <header>
-        <div class="ln">{l.n}</div>
+    <section class="lv-{l.id} mb-11 scroll-mt-[170px]" id={l.id}>
+      <header class="mb-4 grid grid-cols-[auto_1fr_auto] items-center gap-4 max-[760px]:grid-cols-[auto_1fr]">
+        <div class="grid size-14.5 place-items-center rounded-full border-2 border-ink bg-lv font-display text-[28px] font-extrabold text-on-color shadow-[0_3px_0_var(--ink)]">{l.n}</div>
         <div>
-          <h2>{l.name}</h2>
-          <p>{l.blurb} <span class="rg">Del {l.range} del curso.</span></p>
+          <h2 class="m-0 text-[30px]">{l.name}</h2>
+          <p class="mt-0.5 mb-0 max-w-[42em] text-ink-2">{l.blurb} <span class="ml-2 font-mono text-[14px] font-medium text-lv-ink">Del {l.range} del curso.</span></p>
         </div>
-        <div class="lp">
+        <div class="grid justify-items-end gap-2 font-mono text-[12.5px] text-mute max-[760px]:col-span-full max-[760px]:justify-items-start">
           <span>{lvDone(l.id)}/{MODULES.filter((m) => m.level === l.id).length} completados</span>
           <a class="btn sm" href={`/examen/${l.id}/`}>Examen del nivel</a>
         </div>
       </header>
-      <div class="path">
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4">
         {#each ms as m (m.id)}
           {@const s = st(m.id)}
           {@const p = m.ready ? pctOf(store.p, m.id, totals[m.id]) : 0}
-          <a class="card s-{s} layer-{m.layer}" class:rec={rec === m.id} href={`/m/${m.id}/`} data-mod={m.id} data-state={s}>
-            <span class="nn">{String(m.n).padStart(2, '0')}</span>
-            <span class="lay" title={LAYER_NAMES[m.layer]}>L{m.layer}</span>
-            <b>{m.title}</b>
-            <span class="sm">{m.summary}</span>
-            <span class="ft">
-              <span class="tag">{#if s === 'bloqueado'}<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>{/if}{LBL[s]}</span>
-              {#if m.ready}<span class="bar"><i style="width:{p * 100}%"></i></span>{:else}<span class="min">≈ {m.min} min</span>{/if}
+          <a
+            class={[
+              'layer-' + m.layer,
+              'relative flex min-h-[178px] flex-col gap-2 rounded-xl border-[1.5px] border-t-[5px] border-line border-t-lc p-4 text-ink no-underline',
+              'transition-[translate,rotate,border-color,box-shadow] duration-150 hover:-translate-y-[3px] hover:-rotate-[0.3deg] hover:border-ink hover:border-t-lc hover:shadow-sheet-lg',
+              s === 'pronto' ? 'border-dashed bg-transparent opacity-[.78] [border-top-style:solid]' : 'bg-sheet',
+              rec === m.id && 'shadow-[0_0_0_3px_var(--l2),var(--shadow)]',
+            ]}
+            href={`/m/${m.id}/`} data-mod={m.id} data-state={s}>
+            <span class="font-display text-[30px] leading-none font-extrabold text-lv">{String(m.n).padStart(2, '0')}</span>
+            <span class="absolute top-3.5 right-3.5 rounded-md bg-lc px-2 py-0.5 font-mono text-[11px] font-bold text-on-color" title={LAYER_NAMES[m.layer]}>L{m.layer}</span>
+            <b class={['font-display text-[19px] leading-[1.15]', s === 'pronto' && 'text-ink-2']}>{m.title}</b>
+            <span class="flex-1 text-[14.5px] leading-[1.35] text-ink-2">{m.summary}</span>
+            <span class="mt-2 flex items-center gap-2">
+              <span class={['whitespace-nowrap rounded-full px-2 py-0.5 font-body text-[11px]', TAG[s]]}>{#if s === 'bloqueado'}<svg class="mr-1 size-2.75 fill-none stroke-current stroke-[2.4] align-[-1px]" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>{/if}{LBL[s]}</span>
+              {#if m.ready}<span class="bar h-1.5 flex-1"><i style="width:{p * 100}%"></i></span>{:else}<span class="font-mono text-[11.5px] text-mute">≈ {m.min} min</span>{/if}
             </span>
-            {#if rec === m.id}<span class="hand nx">¡sigue por aquí!</span>{/if}
+            {#if rec === m.id}<span class="hand absolute right-3 -bottom-4 -rotate-3 bg-paper px-2 text-[22px] text-note-ink">¡sigue por aquí!</span>{/if}
           </a>
         {/each}
       </div>
     </section>
   {/if}
 {/each}
-{#if !shown.length}<p class="none">No hay módulos con esos filtros. <button class="btn sm" onclick={() => { q = ''; lv = ''; bl = ''; only = ''; }}>Quitar filtros</button></p>{/if}
+{#if !shown.length}<p class="text-[17px]">No hay módulos con esos filtros. <button class="btn sm" onclick={() => { q = ''; lv = ''; bl = ''; only = ''; }}>Quitar filtros</button></p>{/if}
 
-<style>
-  .filters { position: sticky; top: 72px; z-index: 5; padding: 12px 16px; display: grid; gap: 8px; margin-bottom: 24px; }
-  input { font: inherit; font-size: 17px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--surface-bright); }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  select { font: inherit; font-size: 15px; padding: 8px 8px; border-radius: 8px; border: 1.5px solid var(--field); background: var(--sheet); }
-  .seg { display: flex; background: var(--paper-2); border-radius: 999px; padding: 4px; }
-  .seg button { border: 0; background: none; font-family: var(--fd); font-weight: 700; font-size: 14px; padding: 8px 12px; border-radius: 999px; cursor: pointer; color: var(--ink-2); }
-  .seg button.on { background: var(--ink); color: var(--paper); }
-  .lvl { margin: 0 0 44px; scroll-margin-top: 170px; }
-  .lvl header { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; margin-bottom: 16px; }
-  .ln { width: 58px; height: 58px; border-radius: 50%; background: var(--lv); color: var(--on-color); display: grid; place-items: center; font-family: var(--fd); font-weight: 800; font-size: 28px; box-shadow: 0 3px 0 var(--ink); border: 2px solid var(--ink); }
-  h2 { font-size: 30px; margin: 0; }
-  .rg { font-family: var(--fm); font-size: 14px; font-weight: 500; color: var(--lv-ink); margin-left: 8px; }
-  header p { margin: 2px 0 0; color: var(--ink-2); max-width: 42em; }
-  .lp { display: grid; gap: 8px; justify-items: end; font-family: var(--fm); font-size: 12.5px; color: var(--mute); }
-  .path { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
-  .card { position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 178px; padding: 16px 16px 16px; border-radius: 12px; background: var(--sheet); border: 1.5px solid var(--line); text-decoration: none; color: var(--ink); transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s; border-top: 5px solid var(--lc); }
-  .card:hover { transform: translateY(-3px) rotate(-0.3deg); border-color: var(--ink); border-top-color: var(--lc); box-shadow: var(--shadow-lg); }
-  .nn { font-family: var(--fd); font-weight: 800; font-size: 30px; line-height: 1; color: var(--lv); }
-  .lay { position: absolute; top: 14px; right: 14px; font-family: var(--fm); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--lc); color: var(--on-color); }
-  .card b { font-family: var(--fd); font-size: 19px; line-height: 1.15; }
-  .card .sm { font-size: 14.5px; color: var(--ink-2); line-height: 1.35; flex: 1; }
-  .ft { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-  .tag { font-family: var(--fb); font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--paper-2); white-space: nowrap; }
-  .tag .lk { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2.4; margin-right: 4px; vertical-align: -1px; }
-  .ft .bar { flex: 1; height: 6px; }
-  .min { font-family: var(--fm); font-size: 11.5px; color: var(--mute); }
-  .s-pronto { background: transparent; border-style: dashed; border-top-style: solid; opacity: 0.78; }
-  .s-pronto b { color: var(--ink-2); }
-  .s-en-curso .tag { background: var(--acc-t); color: var(--acc-d); }
-  .s-completado .tag, .s-convalidado .tag { background: var(--ok-t); color: var(--ok-ink); }
-  .s-bloqueado .tag { background: var(--bad-t); color: var(--bad-ink); }
-  .s-disponible .tag { background: var(--ink); color: var(--paper); }
-  .rec { box-shadow: 0 0 0 3px var(--l2), var(--shadow); }
-  .nx { position: absolute; right: 12px; bottom: -16px; background: var(--paper); padding: 0 8px; font-size: 22px; transform: rotate(-3deg); color: var(--note-ink); }
-  .none { font-size: 17px; }
-  @media (max-width: 760px) {
-    .filters { top: 0; position: static; }
-    .lvl header { grid-template-columns: auto 1fr; }
-    .lp { grid-column: 1 / -1; justify-items: start; }
-  }
-</style>
