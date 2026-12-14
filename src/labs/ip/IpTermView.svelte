@@ -38,11 +38,3 @@
     <Terminal net={termNet} onrun={(r) => termRan(r)} suggest={sug} rows={15} label={`Terminal de ${h?.name ?? 'pc'}`} hello="Lo que cambies aquí con sudo se ve también en la Red del aula. Escribe help o pulsa una sugerencia." />
   {/key}
 </div>
-
-<style>
-  .tv { flex: 1; min-height: 0; overflow: auto; padding: 12px 16px; display: grid; gap: 8px; align-content: start; }
-  .who { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 15px; }
-  .who label { display: flex; gap: 8px; align-items: center; color: var(--mute); font-size: 14px; }
-  .cfg { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-size: 14px; color: var(--ink-2); }
-  .cfg code { font-size: 14.5px; font-weight: 700; }
-</style>
