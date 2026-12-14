@@ -66,7 +66,25 @@ async function sessionRow(ctx: Pick<APIContext, 'cookies' | 'url'>, sql: string)
     await c.execute({ sql: 'UPDATE sessions SET expires_at = ? WHERE id = ?', args: [Date.now() + TTL, id] });
     ctx.cookies.set(SESSION_COOKIE, token, cookieOpts(ctx.url, TTL));
   }
-  return { id: Number(row.id), login: String(row.login), name: (row.name as string | null) ?? null, avatar: (row.avatar as string | null) ?? null };
+  return row;
+}
+const toAccount = (row: Record<string, unknown>): Account => ({
+  id: Number(row.id),
+  login: String(row.login),
+  name: (row.name as string | null) ?? null,
+  avatar: (row.avatar as string | null) ?? null,
+});
+
+/** usuario de la cookie de sesión, o null */
+export async function currentUser(ctx: Pick<APIContext, 'cookies' | 'url'>): Promise<Account | null> {
+  const row = await sessionRow(ctx, USER_SQL);
+  return row ? toAccount(row) : null;
+}
+
+/** usuario y su progreso guardado en una sola consulta (lo que pide cada página al cargar) */
+export async function currentUserWithProgress(ctx: Pick<APIContext, 'cookies' | 'url'>) {
+  const row = await sessionRow(ctx, USER_PROGRESS_SQL);
+  return row ? { user: toAccount(row), data: row.data as string | null, updatedAt: row.updated_at == null ? null : String(row.updated_at) } : null;
 }
 
 export async function closeSession(cookies: AstroCookies) {
