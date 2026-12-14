@@ -68,7 +68,7 @@ export async function send(id: string) {
   outer.append(inner);
   if (m.kind === 'radio') {
     const ring = el('g', { transform: `translate(${a.x} ${a.y})` }, 'rings');
-    for (let i = 0; i < 3; i++) ring.append(el('circle', { cx: 0, cy: 0, r: 20, style: `animation-delay:${i * 0.35}s` }, 'ring'));
+    for (let i = 0; i < 3; i++) ring.append(el('circle', { cx: 0, cy: 0, r: 20, style: `animation-delay:${i * 0.35}s` }, 'radio-ring'));
     layer?.append(ring);
   }
   layer?.append(outer);
