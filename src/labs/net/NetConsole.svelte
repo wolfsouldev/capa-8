@@ -35,85 +35,60 @@
     return o;
   });
   const sy: Record<string, string> = { l: '✎', f: '⇶', o: '→', x: '✕' };
+  const SYC: Record<string, string> = { l: 'bg-acc-t text-acc-d', o: 'bg-ok-t text-ok', f: 'bg-warn-t text-warn-ink', x: 'bg-bad-t text-bad' };
+  const OUTC: Record<string, string> = { ok: 'bg-ok-t border-l-ok', mix: 'bg-warn-t border-l-warn', bad: 'bg-paper border-l-cable-2 text-mute' };
+  const LBL = 'grid gap-0.5 text-[12px] font-body text-mute';
+  // font: inherit + fuente propia: queda el interlineado heredado
+  const SEL = 'leading-[inherit] font-body normal-case tracking-normal text-[15px] text-ink p-2 rounded-lg border-[1.5px] border-field bg-sheet';
+  const H5 = 'font-body text-[11px] text-mute mt-4 mb-2 mx-0';
+  const FR = 'grid py-1 px-2 rounded-md border';
+  const SM = 'text-[9.5px] text-mute';
 </script>
 
 <div class="con-body">
-  <div class="ctl">
-    <label>Desde
-      <select id="ssrc" bind:value={src} disabled={NL.busy}>
+  <div class="flex flex-wrap gap-2 items-end py-2 px-3 border-b border-line">
+    <label class={LBL}>Desde
+      <select class="{SEL} min-w-[110px]" id="ssrc" bind:value={src} disabled={NL.busy}>
         {#each ends as d}<option value={d.id}>{d.name}</option>{:else}<option value="">Sin equipos</option>{/each}
       </select>
     </label>
-    <label>Para
-      <select id="sdst" bind:value={dst} disabled={NL.busy}>
+    <label class={LBL}>Para
+      <select class="{SEL} min-w-[110px]" id="sdst" bind:value={dst} disabled={NL.busy}>
         {#each ends.filter((d) => d.id !== src) as d}<option value={d.id}>{d.name}{NL.showMac ? ` (…${d.mac.slice(-5)})` : ''}</option>{/each}
         <option value={BCAST}>Todos (broadcast)</option>
       </select>
     </label>
-    <button class="send" id="ssend" onclick={go} disabled={NL.busy || !src}>▶ Enviar</button>
-    <label class="spd">Velocidad
-      <select bind:value={UI.speed}>
+    <button class="send border-none bg-acc text-on-color font-display font-extrabold text-[16px] py-2 px-4 rounded-full cursor-pointer shadow-[0_2px_0_var(--acc-d)] disabled:opacity-55 disabled:cursor-not-allowed disabled:bg-mute disabled:shadow-none" id="ssend" onclick={go} disabled={NL.busy || !src}>▶ Enviar</button>
+    <label class={LBL}>Velocidad
+      <select class="{SEL} min-w-0" bind:value={UI.speed}>
         <option value={0.5}>lenta</option><option value={1}>normal</option><option value={2}>rápida</option>
       </select>
     </label>
   </div>
-  <div class="log" aria-live="polite">
+  <div class="flex-1 overflow-auto pt-3 px-4 pb-4 text-[15px]" aria-live="polite">
     {#if !t}
-      <div class="empty">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M3 8l9 6 9-6" /></svg>
-        <p>Elige quién envía y a quién, y pulsa <b>Enviar</b>. Aquí verás qué hace cada equipo con la trama.</p>
+      <div class="flex gap-3 items-center text-mute">
+        <svg class="w-10 flex-none fill-none stroke-line-2 stroke-[1.5]" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M3 8l9 6 9-6" /></svg>
+        <p class="m-0">Elige quién envía y a quién, y pulsa <b>Enviar</b>. Aquí verás qué hace cada equipo con la trama.</p>
       </div>
     {:else}
-      <div class="lh">
+      <div class="text-[16px] mb-2">
         <b>{nm(t.src)}</b> → <b>{t.dst === BCAST ? 'todos' : (NL.S.devs.find((d) => d.mac === t.dst)?.name ?? t.dst)}</b>
-        {#if NL.showMac}<div class="frame"><span><small>MAC destino</small>{t.dst}</span><span><small>MAC origen</small>{t.srcMac}</span><span class="d"><small>Datos</small>«hola»</span></div>{/if}
+        {#if NL.showMac}<div class="flex gap-1 mt-2 font-mono text-[11.5px]"><span class="{FR} bg-acc-t border-acc-line"><small class={SM}>MAC destino</small>{t.dst}</span><span class="{FR} bg-acc-t border-acc-line"><small class={SM}>MAC origen</small>{t.srcMac}</span><span class="{FR} bg-sheet-2 border-line"><small class={SM}>Datos</small>«hola»</span></div>{/if}
       </div>
       {#if steps.length}
-        <h5>Por el camino</h5>
-        <ol class="tl">
-          {#each steps as s}<li class={s.k}><span>{sy[s.k]}</span><p>{s.s}</p></li>{/each}
+        <h5 class={H5}>Por el camino</h5>
+        <ol class="list-none m-0 p-0 grid gap-1">
+          {#each steps as s}<li class="flex gap-2 items-start"><span class={['flex-none size-5.5 rounded-full grid place-items-center text-[12px]', SYC[s.k] ?? 'bg-paper-2']}>{sy[s.k]}</span><p class="m-0 text-[14.5px] text-ink-2">{s.s}</p></li>{/each}
         </ol>
       {/if}
-      <h5>Qué le pasa a cada equipo</h5>
-      <ul class="outs">
+      <h5 class={H5}>Qué le pasa a cada equipo</h5>
+      <ul class="list-none m-0 p-0 grid gap-1">
         {#each NL.S.devs.filter((d) => isEnd(d.kind) && d.id !== t.src) as d}
           {@const k = t.got.includes(d.id) ? 'ok' : t.heard.includes(d.id) ? 'mix' : 'bad'}
-          <li class={k}><b>{d.name}</b><span>{k === 'ok' ? 'La recibe' : k === 'mix' ? 'La oye y la ignora' : 'No le llega'}</span></li>
+          <li class={['flex justify-between p-2 rounded-md border-l-4 text-[14.5px]', OUTC[k]]}><b>{d.name}</b><span class="font-mono text-[12px]">{k === 'ok' ? 'La recibe' : k === 'mix' ? 'La oye y la ignora' : 'No le llega'}</span></li>
         {/each}
       </ul>
     {/if}
   </div>
 </div>
-
-<style>
-  .ctl { display: flex; flex-wrap: wrap; gap: 8px 8px; align-items: flex-end; padding: 8px 12px; border-bottom: 1px solid var(--line); }
-  label { display: grid; gap: 2px; font-size: 12px; font-family: var(--fb); color: var(--mute); }
-  select { font: inherit; font-family: var(--fb); text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--ink); padding: 8px 8px; border-radius: 8px; border: 1.5px solid var(--field); background: var(--sheet); min-width: 110px; }
-  .send { border: none; background: var(--acc); color: var(--on-color); font-family: var(--fd); font-weight: 800; font-size: 16px; padding: 8px 16px; border-radius: 999px; cursor: pointer; box-shadow: 0 2px 0 var(--acc-d); }
-  .send:disabled { opacity: 0.55; cursor: not-allowed; background: var(--mute); box-shadow: none; }
-  .spd select { min-width: 0; }
-  .log { flex: 1; overflow: auto; padding: 12px 16px 16px; font-size: 15px; }
-  .empty { display: flex; gap: 12px; align-items: center; color: var(--mute); }
-  .empty svg { width: 40px; flex: none; fill: none; stroke: var(--line-2); stroke-width: 1.5; }
-  .empty p { margin: 0; }
-  .lh { font-size: 16px; margin-bottom: 8px; }
-  .frame { display: flex; gap: 4px; margin-top: 8px; font-family: var(--fm); font-size: 11.5px; }
-  .frame span { display: grid; padding: 4px 8px; border-radius: 6px; background: var(--acc-t); border: 1px solid var(--acc-line); }
-  .frame span.d { background: var(--sheet-2); border-color: var(--line); }
-  .frame small { font-size: 9.5px; color: var(--mute); }
-  h5 { font-family: var(--fb); font-size: 11px; color: var(--mute); margin: 16px 0 8px; }
-  .tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-  .tl li { display: flex; gap: 8px; align-items: flex-start; }
-  .tl li span { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: var(--paper-2); }
-  .tl li.l span { background: var(--acc-t); color: var(--acc-d); }
-  .tl li.o span { background: var(--ok-t); color: var(--ok); }
-  .tl li.f span { background: var(--warn-t); color: var(--warn-ink); }
-  .tl li.x span { background: var(--bad-t); color: var(--bad); }
-  .tl p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
-  .outs { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-  .outs li { display: flex; justify-content: space-between; padding: 8px 8px; border-radius: 6px; border-left: 4px solid; font-size: 14.5px; }
-  .outs li.ok { background: var(--ok-t); border-color: var(--ok); }
-  .outs li.mix { background: var(--warn-t); border-color: var(--warn); }
-  .outs li.bad { background: var(--paper); border-color: var(--cable-2); color: var(--mute); }
-  .outs span { font-family: var(--fm); font-size: 12px; }
-</style>
