@@ -84,6 +84,13 @@ class Sync {
     const flush = () => this.#dirty && this.status === 'in' && this.push(true);
     document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush());
     window.addEventListener('pagehide', flush);
+    // pinta ya la última cuenta conocida; pull() la confirma o la corrige
+    const c = readUi();
+    if (c?.s === 'in' && c.id && c.login) {
+      this.user = { id: c.id, login: c.login, name: c.name ?? null, avatar: c.av ?? null };
+      this.avatarData = c.avd ?? null;
+      this.status = 'in';
+    } else if (c?.s === 'anon') this.status = 'anon';
     this.pull();
   }
 
