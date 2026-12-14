@@ -71,29 +71,3 @@ const nav = [
     )}
   </body>
 </html>
-<style is:global>
-  html, body { overflow-x: clip; }
-</style>
-<style>
-  .top { position: sticky; top: 0; z-index: 20; background: var(--paper-glass); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-  .row { display: flex; align-items: center; gap: 24px; height: 64px; }
-  .home { text-decoration: none; }
-  nav { display: flex; gap: 4px; margin-right: auto; }
-  nav a { font-family: var(--fd); font-weight: 700; font-size: 15.5px; color: var(--ink-2); text-decoration: none; padding: 8px 12px; border-radius: 999px; }
-  nav a:hover { background: var(--paper-2); color: var(--ink); }
-  nav a.on { color: var(--ink); background: var(--sheet); box-shadow: inset 0 0 0 1.5px var(--ink); }
-  .foot { margin-top: 80px; border-top: 1px solid var(--line); padding: 24px 0 40px; font-size: 14px; }
-  .foot .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
-  nav a { white-space: nowrap; }
-  @media (max-width: 60rem) {
-    .top { position: relative; }
-    .row { height: auto; flex-wrap: wrap; gap: 8px 12px; padding: 8px 0; }
-    nav { order: 3; width: 100%; overflow-x: auto; margin-right: 0; scrollbar-width: none; }
-    nav a { flex: none; }
-  }
-  @media (max-width: 40rem) {
-    nav a { font-size: 14.5px; padding: 8px 8px; }
-    /* «Mi progreso» sigue a mano en el marcador de XP de la cabecera */
-    nav a[href='/perfil/'] { display: none; }
-  }
-</style>
