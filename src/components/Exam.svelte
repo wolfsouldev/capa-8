@@ -38,36 +38,25 @@
 {#if !store.loaded}
   <p class="mut">Cargando…</p>
 {:else if !open}
-  <div class="lock" data-exam-locked>
-    <h3>El examen se abre al completar todos los módulos del nivel {lv.name}</h3>
-    <ul class="ms">
+  <div data-exam-locked>
+    <h3 class="text-[22px]">El examen se abre al completar todos los módulos del nivel {lv.name}</h3>
+    <ul class="grid list-none grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-2 p-0">
+      <!-- mb-5 en los completados: lo heredaban de la regla .ok de la caja de aprobado; se mantiene igual -->
       {#each ms as m}
         {@const d = isDone(store.p, m.id)}
-        <li class:ok={d} class:soon={!m.ready}><span>{d ? '✓' : m.ready ? '○' : '…'}</span><a href={`/m/${m.id}/`}>{m.n}. {m.title}</a>{#if !m.ready}<small>próximamente</small>{/if}</li>
+        <li class={['flex items-center gap-2 rounded-lg p-2 text-[15px]', d ? 'mb-5 bg-ok-t' : 'bg-paper-2', !m.ready && 'opacity-65']}>
+          <span class="w-4 font-extrabold">{d ? '✓' : m.ready ? '○' : '…'}</span><a class="text-ink" href={`/m/${m.id}/`}>{m.n}. {m.title}</a>{#if !m.ready}<small class="ml-auto font-mono text-[11px] text-mute">próximamente</small>{/if}
+        </li>
       {/each}
     </ul>
     <p class="mut">Un módulo cuenta como completado cuando apruebas su test (o queda convalidado por la prueba de ubicación).</p>
   </div>
 {:else}
   {#if ex?.passed}
-    <div class="ok">
+    <div class="mb-5 rounded-[10px] bg-ok-t p-4">
       <p>Aprobaste con un <b>{Math.round(ex.score * 100)} %</b>. Escribe tu nombre tal como quieres que salga en el certificado:</p>
-      <div class="nm"><input bind:value={name} placeholder="Nombre y apellidos" maxlength="60" /><button class="btn" onclick={saveName}>Guardar</button><a class="btn pri" href={`/certificado/${level}/`} onclick={saveName}>Ver el certificado</a></div>
+      <div class="flex flex-wrap gap-2"><input class="min-w-[220px] flex-1 rounded-lg border-[1.5px] border-field px-3 py-2 font-[inherit] text-[16px] leading-[inherit]" bind:value={name} placeholder="Nombre y apellidos" maxlength="60" /><button class="btn" onclick={saveName}>Guardar</button><a class="btn pri" href={`/certificado/${level}/`} onclick={saveName}>Ver el certificado</a></div>
     </div>
   {/if}
   <Quiz questions={pick} onfinish={finish} ondisqualify={disqualify} title="Examen" pass={0.75} />
 {/if}
-
-<style>
-  .lock h3 { font-size: 22px; }
-  .ms { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
-  .ms li { display: flex; gap: 8px; align-items: center; padding: 8px 8px; border-radius: 8px; background: var(--paper-2); font-size: 15px; }
-  .ms li.ok { background: var(--ok-t); }
-  .ms li.soon { opacity: 0.65; }
-  .ms span { font-weight: 800; width: 16px; }
-  .ms small { margin-left: auto; font-family: var(--fm); font-size: 11px; color: var(--mute); }
-  .ms a { color: var(--ink); }
-  .ok { padding: 16px 16px; border-radius: 10px; background: var(--ok-t); margin-bottom: 20px; }
-  .nm { display: flex; flex-wrap: wrap; gap: 8px; }
-  .nm input { flex: 1; min-width: 220px; font: inherit; font-size: 16px; padding: 8px 12px; border-radius: 8px; border: 1.5px solid var(--field); }
-</style>
