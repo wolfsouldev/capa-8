@@ -65,4 +65,13 @@ Añade una entrada a `CMDS` en `src/data/commands.ts`. Las notas (`notes`) tiene
 
 ## Estilo
 
+Tailwind CSS 4 (con `@tailwindcss/vite`), configurado en `src/styles/global.css`:
+
+- Los tokens siguen en `:root` y `@theme inline` los expone como utilidades: cada `--x` de color es `bg-x`, `text-x`, `border-x`… (`bg-paper`, `text-ink`, `border-line`, `bg-hw-body`), y además `font-display`, `font-body`, `font-mono`, `font-hand`, `shadow-sheet` y `shadow-sheet-lg`. No hay paleta ni escala de letra por defecto: los tamaños van como `text-[14.5px]`.
+- Sin preflight: la base propia (en `@layer base`) hace de reset, y además pone los bordes a `0 solid` como el preflight (menos en los controles de formulario).
+- `.btn`, `.chip`, `.sheet`, `.bar`, `.prose`… siguen siendo clases propias en `@layer components`; las utilidades pueden ajustarlas.
+- Nada de modificadores de opacidad de color (una barra y un número tras el color): generan `color-mix()`, que no funciona en los Chrome antiguos.
+- En cada componente, `<style>` queda solo para lo que no cabe bien en clases: `@keyframes`, el interior de los SVG animados, `:global()` sobre HTML inyectado y cálculos largos. Ojo: una regla de `<style>` (sin capa) le gana siempre a una utilidad.
+- La credencial se mide en `--u`. Dentro de ella `--spacing` vale `--u`, así `p-20` son 20 px de tarjeta, y tiene utilidades propias: `text-u-*`, `rounded-u-*` y `border-u-*`.
+
 Se revisa con [Hallmark](https://www.usehallmark.com/) (`npx skills add nutlope/hallmark -g --agent claude-code`, luego `node <skill>/scripts/sloplint.mjs src --genre editorial`). Colores y medidas solo como tokens en `:root` de `src/styles/global.css`.
