@@ -256,28 +256,28 @@
                   <tr class:sel={pchk[p]}>
                     <td><input type="checkbox" class="pchk" bind:checked={pchk[p]} aria-label="Seleccionar {pn(p)}" /></td>
                     <td>{pn(p)}</td><td>{P.pvid}</td><td>{P.ing ? 'Enabled' : 'Disabled'}</td><td>{AFT[P.aft]}</td><td>---</td>
-                    <td><button class="link" data-pd={p} onclick={() => (VS.modal = { k: 'details', port: p })}>Details</button></td>
+                    <td><button class="p-0 border-0 bg-transparent text-tp-teal-2 underline cursor-pointer {ar13}" data-pd={p} onclick={() => (VS.modal = { k: 'details', port: p })}>Details</button></td>
                   </tr>
                 {/each}
               </tbody>
             </table>
           </div>
-          <div class="tf">
+          <div class={tf}>
             <span>Total: 28</span><span>{npsel ? `${npsel} entr${npsel === 1 ? 'y' : 'ies'} selected.` : ''}</span>
-            <span class="bs"><button class="cn" onclick={() => (pchk = {})}>Cancel</button><button class="ap" id="papply" onclick={applyPorts}>Apply</button></span>
+            <span class="flex"><button class="px-6 py-2 border-0 border-l border-tp-line bg-tp-white text-tp-ink cursor-pointer [font:15px_Arial,sans-serif]" onclick={() => (pchk = {})}>Cancel</button><button class="px-6 py-2 border-0 bg-tp-teal text-on-color cursor-pointer [font:15px_Arial,sans-serif]" id="papply" onclick={applyPorts}>Apply</button></span>
           </div>
         {/if}
-        <div class="diag">
-          <h4>Diagnóstico del simulador</h4>
-          <ul>
-            {#each issues as x}<li class="w">{x}</li>{:else}<li class="g">No veo errores típicos de VLAN en esta configuración.</li>{/each}
+        <div class="mt-4 px-4 py-2 border border-l-4 border-warn-line border-l-l2 bg-key-t font-body text-[14px]">
+          <h4 class="mt-0 mb-2 font-display font-bold text-[14px] leading-[normal] text-ink">Diagnóstico del simulador</h4>
+          <ul class="m-0 pl-4">
+            {#each issues as x}<li class="my-1 text-warn-ink">{x}</li>{:else}<li class="my-1 text-ok-ink">No veo errores típicos de VLAN en esta configuración.</li>{/each}
           </ul>
-          <p class="notes">El switch real no tiene este recuadro: es una ayuda para aprender.</p>
+          <p class={notes}>El switch real no tiene este recuadro: es una ayuda para aprender.</p>
         </div>
         {#if VS.tab === 'vc'}
-          <p class="notes"><b>Cómo leer Members:</b> la línea gris separa los puertos Untagged (U, sin etiqueta) de los Tagged (T, con etiqueta). En el switch real solo verías la lista junta.</p>
+          <p class={notes}><b class={nb}>Cómo leer Members:</b> la línea gris separa los puertos Untagged (U, sin etiqueta) de los Tagged (T, con etiqueta). En el switch real solo verías la lista junta.</p>
         {:else}
-          <p class="notes"><b>PVID:</b> la VLAN en la que el switch mete lo que entra <b>sin etiqueta</b> por ese puerto. <b>Ingress Checking:</b> si está activado, descarta lo que llegue de una VLAN de la que el puerto no es miembro. <b>Acceptable Frame Types:</b> qué tramas acepta el puerto.</p>
+          <p class={notes}><b class={nb}>PVID:</b> la VLAN en la que el switch mete lo que entra <b class={nb}>sin etiqueta</b> por ese puerto. <b class={nb}>Ingress Checking:</b> si está activado, descarta lo que llegue de una VLAN de la que el puerto no es miembro. <b class={nb}>Acceptable Frame Types:</b> qué tramas acepta el puerto.</p>
         {/if}
       </section>
     </div>
