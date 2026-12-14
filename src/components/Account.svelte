@@ -1,6 +1,8 @@
 <script lang="ts">
   // Cabecera: «Entrar» con GitHub, o el avatar si ya hay sesión. No aparece si el sitio no
-  // tiene la API configurada (sync.status === 'off').
+  // tiene la API configurada (sync.status === 'off'). Mientras carga, un hueco igual al
+  // definitivo se pinta con la última cuenta conocida (data-acct y --acct-av, ver Base.astro),
+  // así el avatar no parpadea al cambiar de página.
   import { onMount } from 'svelte';
   import { sync } from '../progress/sync.svelte';
   import GitHubMark from './GitHubMark.svelte';
