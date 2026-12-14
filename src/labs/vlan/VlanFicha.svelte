@@ -54,6 +54,10 @@
     if (VS.src == null) VS.src = p;
     toast(`${nm} conectado a ${pn(p)}.`);
   }
+  const fld = 'grid gap-1 mb-2 text-[14px] text-mute';
+  const inp = 'p-2 rounded-lg border-[1.5px] border-field bg-sheet text-ink font-body text-[15px] leading-[inherit]';
+  const dd = 'm-0 flex flex-wrap gap-1';
+
   function rm() {
     delete S.dev[p];
     if (VS.src === p) VS.src = null;
