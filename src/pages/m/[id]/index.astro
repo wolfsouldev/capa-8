@@ -72,18 +72,18 @@ const pnLink = 'flex flex-col gap-0.5 py-3 px-4 rounded-[10px] border-[1.5px] bo
     </div>
 
     {m.ready && c && (
-      <section class="cont" aria-label="Contenido del módulo">
-        <details class="ls" open>
-          <summary><h3>Lecciones</h3><span class="n">{c.lessons.length}</span></summary>
-          <ol>{c.lessons.map((l, k) => <li><a href={`/m/${m.id}/aprender/?n=${k + 1}`}>{l.title}</a></li>)}</ol>
+      <section class="grid grid-cols-3 gap-6 mt-8 max-[60rem]:grid-cols-1 max-[60rem]:gap-0" aria-label="Contenido del módulo">
+        <details class="ls group" open>
+          <summary class={sum}><h3 class={sumH3}>Lecciones</h3><span class={sumN}>{c.lessons.length}</span></summary>
+          <ol class={contOl}>{c.lessons.map((l, k) => <li class="my-1"><a class="text-ink" href={`/m/${m.id}/aprender/?n=${k + 1}`}>{l.title}</a></li>)}</ol>
         </details>
-        <details class="ls" open>
-          <summary><h3>Retos</h3><span class="n">{c.challenges.length}</span></summary>
-          <ol>{c.challenges.map((r, k) => <li><a href={`/m/${m.id}/retos/?n=${k + 1}`}>{r.title}</a> {r.lvl && <span class="mut">({r.lvl.toLowerCase()})</span>}</li>)}</ol>
+        <details class="ls group" open>
+          <summary class={sum}><h3 class={sumH3}>Retos</h3><span class={sumN}>{c.challenges.length}</span></summary>
+          <ol class={contOl}>{c.challenges.map((r, k) => <li class="my-1"><a class="text-ink" href={`/m/${m.id}/retos/?n=${k + 1}`}>{r.title}</a> {r.lvl && <span class="mut">({r.lvl.toLowerCase()})</span>}</li>)}</ol>
         </details>
-        <details class="ls" open>
-          <summary><h3>Conceptos</h3><span class="n">{c.concepts.items.length}</span></summary>
-          <ol class="cx">{c.concepts.items.map((x) => <li><a href={`/m/${m.id}/conceptos/${x.id}/`}>{x.t}</a></li>)}</ol>
+        <details class="ls group" open>
+          <summary class={sum}><h3 class={sumH3}>Conceptos</h3><span class={sumN}>{c.concepts.items.length}</span></summary>
+          <ol class={`${contOl} columns-1`}>{c.concepts.items.map((x) => <li class="my-1"><a class="text-ink" href={`/m/${m.id}/conceptos/${x.id}/`}>{x.t}</a></li>)}</ol>
         </details>
       </section>
       <script is:inline>
