@@ -77,58 +77,66 @@
     }
     return out;
   });
+  const CARD = 'rounded-xl border-[1.5px] border-line bg-sheet px-5 py-4';
+  const H3 = 'mt-8 mb-3 text-[22px]';
+  const ACCT = 'mb-3 flex items-center gap-4 rounded-xl border-[1.5px] border-line bg-sheet px-5 py-4 max-[900px]:flex-wrap';
+  const AV = 'grid size-14 flex-none place-items-center rounded-full bg-paper-2 text-ink';
+  const WHO = 'min-w-0 flex-1 max-[900px]:basis-[calc(100%-72px)]';
+  const WHO_P = 'mt-1 mb-0 text-[15px] text-ink-2';
 </script>
 
-<div class="top">
-  <section class="card rk">
-    <div class="ring" style="--p:{rank.pct * 100}%"><b>{rank.i + 1}</b></div>
+<CardStudio />
+
+<div class="grid grid-cols-[1.4fr_1fr_0.8fr] gap-4 max-[900px]:grid-cols-[1fr]">
+  <section class="flex items-center gap-4 rounded-xl border-2 border-ink bg-sheet px-5 py-4 shadow-[0_4px_0_var(--ink)]">
+    <div class="rk-ring grid size-23 flex-none place-items-center rounded-full" style="--p:{rank.pct * 100}%"><b class="grid size-17.5 place-items-center rounded-full bg-sheet font-display text-[34px]">{rank.i + 1}</b></div>
     <div>
-      <h2>{rank.name}, {rank.sub.toLowerCase()}</h2>
-      <p class="xp" data-xp={xp}><b>{xp}</b> XP{#if rank.next}. Te faltan {rank.next.xp - xp} para {rank.next.name}.{/if}</p>
+      <h2 class="my-0.5 text-[28px]">{rank.name}, {rank.sub.toLowerCase()}</h2>
+      <p data-xp={xp}><b class="font-display text-[22px]">{xp}</b> XP{#if rank.next}. Te faltan {rank.next.xp - xp} para {rank.next.name}.{/if}</p>
     </div>
   </section>
-  <section class="card st">
-    <h2>{streak} {streak === 1 ? 'día' : 'días'} de racha</h2>
-    <div class="cal">{#each days as d}<i class:on={d.on} title={d.d}></i>{/each}</div>
+  <section class={CARD}>
+    <h2 class="my-0.5 text-[28px]">{streak} {streak === 1 ? 'día' : 'días'} de racha</h2>
+    <div class="mt-2 grid grid-cols-[repeat(14,1fr)] gap-1">{#each days as d}<i class={['aspect-square rounded-[3px]', d.on ? 'bg-l2' : 'bg-paper-2']} title={d.d}></i>{/each}</div>
   </section>
-  <section class="card st">
+  <section class={CARD}>
     {#if store.p.placement}
-      <h2>{store.p.placement.level === 'fin' ? 'Todo el temario' : 'Nivel ' + levelOf(store.p.placement.level).name.toLowerCase()}</h2>
+      <h2 class="my-0.5 text-[28px]">{store.p.placement.level === 'fin' ? 'Todo el temario' : 'Nivel ' + levelOf(store.p.placement.level).name.toLowerCase()}</h2>
       <p class="mut">Según la prueba de ubicación ({Math.round(store.p.placement.score * 100)} % de aciertos).</p>
     {:else}
-      <h2>Sin ubicar</h2><a href="/ubicacion/">Hacer la prueba de ubicación</a>
+      <h2 class="my-0.5 text-[28px]">Sin ubicar</h2><a href="/ubicacion/">Hacer la prueba de ubicación</a>
     {/if}
   </section>
 </div>
 
-<h3>Escalera de rangos</h3>
-<ol class="ladder">
+<h3 class={H3}>Escalera de rangos</h3>
+<ol class="grid list-none grid-cols-8 gap-2 p-0 max-[900px]:grid-cols-4">
   {#each RANKS as r, i}
-    <li class:on={i <= rank.i} class:cur={i === rank.i}><b>{r.name}</b><small>{r.sub}</small><span>{r.xp} XP</span></li>
+    <li class={['flex flex-col rounded-[10px] p-2 text-[13px]', i === rank.i ? 'bg-ink text-paper' : i < rank.i ? 'bg-acc-t' : 'bg-paper-2']}><b class="font-display text-[16px]">{r.name}</b><small>{r.sub}</small><span class={['font-mono text-[11px]', i === rank.i ? 'text-l2' : 'text-mute']}>{r.xp} XP</span></li>
   {/each}
 </ol>
-<p class="mut small">Cómo se gana XP: {XP.concept} por concepto leído, {XP.lesson} por lección, {XP.challenge} por reto (+{XP.star} por cada estrella extra), {XP.quiz} por test aprobado y {XP.exam} por examen de nivel.</p>
+<p class="mut text-[13.5px]">Cómo se gana XP: {XP.concept} por concepto leído, {XP.lesson} por lección, {XP.challenge} por reto (+{XP.star} por cada estrella extra), {XP.quiz} por test aprobado y {XP.exam} por examen de nivel.</p>
 
-<h3>Insignias <small>{nB}/{Object.keys(BADGES).length}</small></h3>
-<div class="badges">
+<h3 class={H3}>Insignias <small class="font-mono text-[13px] text-mute">{nB}/{Object.keys(BADGES).length}</small></h3>
+<div class="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-2">
   {#each Object.entries(BADGES) as [k, b]}
-    <div class="bd" class:got={store.p.badges[k]} data-badge={k}>
-      <span class="ic"><BadgeIcon id={k} /></span><b>{b.name}</b><small>{b.desc}</small>
+    <div class={['flex flex-col gap-0.5 rounded-xl border-[1.5px] p-3', store.p.badges[k] ? 'border-l2 bg-key-t' : 'border-dashed border-line-2 opacity-50 grayscale']} data-badge={k}>
+      <span class="text-[28px]"><BadgeIcon id={k} /></span><b class="font-display">{b.name}</b><small class="text-[13px] text-ink-2">{b.desc}</small>
     </div>
   {/each}
 </div>
 
-<h3>Módulos</h3>
+<h3 class={H3}>Módulos</h3>
 {#if touched.length}
-  <div class="mods">
+  <div class="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-2">
     {#each touched as m}
       {@const s = stateOf(store.p, m.id)}
       {@const x = store.p.modules[m.id]}
-      <a class="md lv-{m.level}" href={`/m/${m.id}/`}>
-        <span class="n">{m.n}</span>
+      <a class="lv-{m.level} grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 rounded-[10px] border-[1.5px] border-line bg-sheet px-4 py-3 text-ink no-underline" href={`/m/${m.id}/`}>
+        <span class="row-span-3 font-display text-[26px] font-extrabold text-lv">{m.n}</span>
         <b>{m.title}</b>
         <span class="bar"><i style="width:{m.ready ? pctOf(store.p, m.id, totals[m.id] ?? { concepts: 0, lessons: 0, challenges: 0 }) * 100 : 100}%"></i></span>
-        <small>{s}{x?.quiz ? ` · test ${Math.round(x.quiz.best * 100)} %` : ''}</small>
+        <small class="font-mono text-[11.5px] text-mute">{s}{x?.quiz ? ` · test ${Math.round(x.quiz.best * 100)} %` : ''}</small>
       </a>
     {/each}
   </div>
