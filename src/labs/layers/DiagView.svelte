@@ -12,6 +12,7 @@
     { n: 2, q: '¿Conozco la MAC del gateway (ARP)?', cmds: ['ip neigh'] },
     { n: 1, q: '¿Hay enlace en el cable?', cmds: ['ip link show eth0', 'ethtool eth0'] },
   ];
+  const LN: Record<number, string> = { 7: 'bg-l7 text-on-color', 4: 'bg-l4 text-on-color', 3: 'bg-l3 text-on-color', 2: 'bg-l2 text-ink', 1: 'bg-l1 text-on-color' };
   function verdict(n: number) {
     if (LY.S.fault === 'none' || LY.S.fixed) return;
     const ok = FAULT_LAYER[LY.S.fault] === n;
