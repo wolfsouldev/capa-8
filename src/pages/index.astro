@@ -15,20 +15,25 @@ const L = [
 ];
 const figA = RC.items.find((c) => c.id === 'topologias') ?? RC.items[0];
 const figB = VC.items[0];
+const h2 = 'text-[clamp(28px,3.6vw,40px)] mb-4';
+const cta = 'flex flex-wrap gap-2 mt-6';
+const big = 'text-[18px] py-3 px-6';
+const peek = 'wrap grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-8 items-center mt-20 max-[960px]:grid-cols-[1fr]';
+const fig = 'sheet p-4 m-0 [&_svg]:w-full [&_svg]:h-auto [&_svg]:block';
 ---
 <Base>
-  <section class="hero wrap">
-    <div class="copy">
-      <h1>Aprende redes de 0 a 100, tocando los cables</h1>
-      <p class="lead">Conceptos con dibujos, lecciones guiadas en un laboratorio animado, retos para pensar solo y tests que desbloquean el siguiente paso. Sin instalar nada y sin cuenta: tu progreso se guarda en este navegador.</p>
-      <div class="cta">
-        <a class="btn pri big" href="/m/que-es-una-red/" data-start-zero>Empezar desde cero</a>
-        <a class="btn big" href="/ubicacion/">Ya sé algo: ¿por dónde empiezo?</a>
+  <section class="wrap grid grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] gap-8 items-center pt-[clamp(32px,6vw,72px)] max-[960px]:grid-cols-[1fr]">
+    <div>
+      <h1 class="text-[clamp(40px,6.2vw,76px)] leading-none mt-2 mb-4 tracking-[-0.02em]">Aprende redes de 0 a 100, tocando los cables</h1>
+      <p class="text-[20px] text-ink-2 max-w-[34em]">Conceptos con dibujos, lecciones guiadas en un laboratorio animado, retos para pensar solo y tests que desbloquean el siguiente paso. Sin instalar nada y sin cuenta: tu progreso se guarda en este navegador.</p>
+      <div class={cta}>
+        <a class={`btn pri ${big}`} href="/m/que-es-una-red/" data-start-zero>Empezar desde cero</a>
+        <a class={`btn ${big}`} href="/ubicacion/">Ya sé algo: ¿por dónde empiezo?</a>
       </div>
-      <p class="hand note">{MODULES.length} módulos, {ready.length} ya con laboratorio</p>
+      <p class="hand mt-4 text-[26px]">{MODULES.length} módulos, {ready.length} ya con laboratorio</p>
     </div>
-    <figure class="art" aria-hidden="true">
-      <svg viewBox="0 -40 520 480">
+    <figure class="max-[960px]:max-w-[460px]" aria-hidden="true">
+      <svg viewBox="0 -40 520 480" class="w-full h-auto">
         <defs>
           <path id="trip" d="M108 34 V 352 Q108 392 150 392 H 370 Q412 392 412 352 V 34" />
         </defs>
