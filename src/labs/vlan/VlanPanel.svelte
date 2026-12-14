@@ -142,48 +142,81 @@
   const odd = range(1, 24).filter((p) => p % 2),
     even = range(1, 24).filter((p) => !(p % 2));
   const nope = () => toast('Esa sección no está en el simulador: aquí solo se practica 802.1Q VLAN.');
+  // ---------- clases que se repiten (la web del switch usa Arial; los controles no heredan la letra) ----------
+  const ar13 = '[font:13px_Arial,sans-serif]';
+  const navb = 'px-3 py-0 border-0 border-b-[3px] [font:700_11.5px_Arial,sans-serif] tracking-[0.03em] whitespace-nowrap cursor-pointer';
+  const sub = 'py-2 pr-4 pl-6';
+  const ic = 'px-2 py-1 rounded-sm border-0 bg-transparent text-tp-teal-2 cursor-pointer enabled:hover:bg-tp-hover disabled:opacity-35 disabled:cursor-not-allowed disabled:text-tp-mute';
+  const lnk = 'flex items-center gap-2 p-2 border-0 bg-transparent text-tp-ink-2 cursor-pointer ' + ar13;
+  const pl = 'grid size-5.5 place-items-center rounded-full text-on-color font-bold';
+  const tb = 'max-h-110 overflow-auto border border-tp-line';
+  const tf = 'flex items-center justify-between min-h-[34px] pl-2 border border-t-0 border-tp-line bg-tp-head text-[12px]';
+  const notes = 'mt-4 text-[12px] text-tp-mute';
+  const nb = 'font-normal text-tp-ink-2';
+  const box = 'lab-modal max-h-[90vh] overflow-auto rounded-lg shadow-[0_30px_60px_-20px_var(--shade-strong)]';
+  const tpBox = box + ' w-[min(760px,100%)] bg-tp-white';
+  const mh = 'px-7 py-4 bg-tp-teal text-on-color [font:19px_Arial,sans-serif]';
+  const mb = 'px-7 py-2 text-tp-ink [font:13px/1.5_Arial,Helvetica,sans-serif]';
+  const mf = 'sticky bottom-0 flex justify-end gap-2 px-7 pt-4 pb-5 bg-inherit';
+  const help = 'mt-2 mb-0 text-[12.5px] text-tp-mute';
+  const fr = 'grid grid-cols-[120px_minmax(0,220px)_auto] items-center gap-2 my-2';
+  const frIn = 'p-2 rounded-sm border border-tp-line ' + ar13;
+  const hint = 'text-[12px] text-tp-mute';
+  const bt = 'px-6 py-2 rounded-[5px] cursor-pointer [font:16px_Arial,sans-serif]';
+  const bp = bt + ' border-0 bg-tp-teal text-on-color hover:bg-tp-teal-2';
+  const bo = bt + ' border border-tp-teal bg-tp-white text-tp-teal';
 </script>
 
-<div class="browser">
-  <div class="bbar"><i></i><i></i><i></i><span class="url">http://192.168.0.1/#vlan · Capa8 SG-28</span></div>
-  <div class="swui">
-    <div class="tp-top">
-      <div class="tp-brand">
+<div class="flex flex-1 flex-col min-h-0 m-3 overflow-hidden rounded-[10px] border border-line-2 bg-tp-white shadow-[0_18px_40px_-28px_var(--shade-warm)]">
+  <div class="flex flex-none items-center gap-2 h-8 px-3 border-b border-line bg-paper-2">
+    <i class="size-[11px] rounded-full bg-l8"></i><i class="size-[11px] rounded-full bg-line-2"></i><i class="size-[11px] rounded-full bg-line-2"></i>
+    <span class="flex-1 max-w-105 ml-3 px-2 py-0.5 rounded-[7px] border border-line bg-sheet-2 font-mono font-medium text-[11.5px] leading-[normal] text-mute truncate">http://192.168.0.1/#vlan · Capa8 SG-28</span>
+  </div>
+  <div class="@container flex-1 overflow-auto bg-tp-bg text-tp-ink [font:13px/1.5_Arial,Helvetica,sans-serif]">
+    <div class="flex items-center gap-1 h-11.5 px-2 bg-tp-nav text-tp-nav-ink">
+      <div class="flex items-center gap-2 mr-2 whitespace-nowrap text-on-color [font:700_15px_Arial,sans-serif]">
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 26 26"><rect x="1" y="7" width="24" height="12" rx="3" fill="none" stroke="#4acbd6" stroke-width="2" /><g fill="#4acbd6"><rect x="5" y="11" width="3" height="4" /><rect x="10" y="11" width="3" height="4" /><rect x="15" y="11" width="3" height="4" /></g><circle cx="21" cy="13" r="1.6" fill="#34d399" /></svg>
         Capa8 SG-28
       </div>
-      <nav class="tp-nav">
-        <button onclick={nope}>SYSTEM</button><button class="on">L2 FEATURES</button><button onclick={nope}>L3 FEATURES</button><button onclick={nope}>QoS</button><button onclick={nope}>SECURITY</button><button onclick={nope}>MAINTENANCE</button>
+      <nav class="flex h-full overflow-x-auto scrollbar-none">
+        {#each ['SYSTEM', 'L2 FEATURES', 'L3 FEATURES', 'QoS', 'SECURITY', 'MAINTENANCE'] as s}
+          {#if s === 'L2 FEATURES'}<button class="{navb} border-tp-teal bg-tp-nav-d text-on-color">{s}</button>{:else}<button class="{navb} border-transparent bg-transparent text-tp-nav-mute hover:text-on-color" onclick={nope}>{s}</button>{/if}
+        {/each}
       </nav>
-      <div class="tp-r">
-        <button id="hsave" class="tp-save" class:dirty={S.dirty} title="Guardar la configuración (Save Config)" onclick={save}>
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" /><path d="M8 3v5h7V3M8 21v-7h8v7" /></svg>Save<i></i>
+      <div class="flex gap-0.5 ml-auto">
+        <button id="hsave" class="tp-save relative flex items-center gap-2 p-2 rounded-md border-0 bg-transparent text-tp-nav-ink cursor-pointer hover:bg-tp-nav-d hover:text-on-color [font:12.5px_Arial,sans-serif]" class:dirty={S.dirty} title="Guardar la configuración (Save Config)" onclick={save}>
+          <svg class="size-[17px]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" /><path d="M8 3v5h7V3M8 21v-7h8v7" /></svg>Save<i class="absolute top-1 left-5 hidden size-2 rounded-full bg-tp-dot"></i>
         </button>
       </div>
     </div>
-    <div class="adm">
-      <aside class="sb">
-        <div class="g">Switching ›</div>
-        <div class="g open">VLAN ⌄</div>
-        <div class="sub"><div class="on">802.1Q VLAN</div><div class="off">MAC VLAN</div><div class="off">Protocol VLAN</div><div class="off">GVRP</div><div class="off">Private VLAN</div></div>
-        <div class="g">Multicast ›</div>
-        <div class="g">Spanning Tree ›</div>
-        <div class="g">LLDP ›</div>
+    <div class="grid grid-cols-[186px_minmax(0,1fr)] min-h-[calc(100%-46px)] @max-[680px]:grid-cols-[1fr]">
+      <aside class="pt-2 border-r border-tp-side-line bg-tp-side @max-[680px]:hidden">
+        <div class="px-4 py-2 text-tp-ink-2">Switching ›</div>
+        <div class="px-4 py-2 bg-tp-teal-d text-on-color">VLAN ⌄</div>
+        <div class="bg-tp-teal-l"><div class="{sub} bg-tp-teal text-on-color">802.1Q VLAN</div><div class="{sub} text-tp-mute">MAC VLAN</div><div class="{sub} text-tp-mute">Protocol VLAN</div><div class="{sub} text-tp-mute">GVRP</div><div class="{sub} text-tp-mute">Private VLAN</div></div>
+        <div class="px-4 py-2 text-tp-ink-2">Multicast ›</div>
+        <div class="px-4 py-2 text-tp-ink-2">Spanning Tree ›</div>
+        <div class="px-4 py-2 text-tp-ink-2">LLDP ›</div>
       </aside>
-      <section class="mn">
-        <div class="tabs">
-          <button data-tab="vc" class:on={VS.tab === 'vc'} onclick={() => setTab('vc')}>VLAN Config</button>
-          <button data-tab="pc" class:on={VS.tab === 'pc'} onclick={() => setTab('pc')}>Port Config</button>
+      <section class="ml-2 p-[16px_clamp(12px,2.4vw,28px)_24px] bg-tp-white @max-[680px]:ml-0">
+        <div class="flex flex-wrap gap-2 mb-4">
+          {#each [['vc', 'VLAN Config'], ['pc', 'Port Config']] as [t, label]}
+            <button
+              data-tab={t}
+              class={['px-4 py-2 rounded-md border bg-tp-white cursor-pointer', ar13, VS.tab === t ? 'border-tp-teal-d text-tp-teal-d shadow-[inset_0_0_0_1px_var(--tp-teal-d)]' : 'border-tp-line-2 text-tp-ink-2']}
+              onclick={() => setTab(t as 'vc' | 'pc')}>{label}</button
+            >
+          {/each}
         </div>
+        <h2 class="mt-0 mb-4 pb-2 border-b border-tp-rule text-tp-ink tracking-[0] [font:17px_Arial,sans-serif]">{VS.tab === 'vc' ? 'VLAN Config' : 'Port Config'}</h2>
         {#if VS.tab === 'vc'}
-          <h2 class="h2">VLAN Config</h2>
-          <div class="bar">
-            <input bind:value={q} placeholder="Buscar VLAN ID o nombre" />
-            <span class="sp"></span>
-            <button class="lnk" id="vadd" onclick={() => openV(null)}><span class="pl">+</span>Add</button>
-            <button class="lnk" onclick={() => delV(Object.keys(vchk).map(Number).filter((v) => vchk[v]))}><span class="pl mi">−</span>Delete</button>
+          <div class="bar flex flex-wrap items-center gap-2 mb-2">
+            <input class="w-[210px] p-2 rounded-sm border border-tp-line-2 {ar13}" bind:value={q} placeholder="Buscar VLAN ID o nombre" />
+            <span class="flex-1"></span>
+            <button class={lnk} id="vadd" onclick={() => openV(null)}><span class="{pl} bg-tp-teal">+</span>Add</button>
+            <button class={lnk} onclick={() => delV(Object.keys(vchk).map(Number).filter((v) => vchk[v]))}><span class="{pl} bg-tp-line-2">−</span>Delete</button>
           </div>
-          <div class="tb">
+          <div class={tb}>
             <table class="t">
               <thead><tr><th style="width:44px"></th><th>VLAN ID</th><th>VLAN Name</th><th>Members</th><th style="width:110px">Operation</th></tr></thead>
               <tbody>
