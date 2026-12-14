@@ -5,7 +5,7 @@
 // El servidor siempre fusiona (nunca sobrescribe), así dos dispositivos a la vez no se pisan.
 import type { APIRoute } from 'astro';
 import { db, enabled } from '../../server/db';
-import { currentUser, json, sameOrigin } from '../../server/auth';
+import { currentUser, currentUserWithProgress, json, sameOrigin } from '../../server/auth';
 import { empty, merge, same, sanitize } from '../../progress/merge';
 
 export const prerender = false;
