@@ -192,16 +192,4 @@
   :global(#pk-vlan .burst.in) { stroke: var(--acc); }
   @keyframes vbu { from { transform: scale(0.6); opacity: 1; } to { transform: scale(3.4); opacity: 0; } }
   :global(#pk-vlan .xm) { stroke: var(--bad); stroke-width: 3.5; stroke-linecap: round; }
-  @media (max-width: 1240px) {
-    .legend { display: none; }
-    .cap { width: calc(100% - 24px); }
-  }
-  .pan { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  @media (max-width: 40rem) {
-    .pan { flex: none; overflow-x: auto; overscroll-behavior-x: contain; }
-    .pan > svg#topo { flex: none; min-width: 820px; height: auto; aspect-ratio: 1000 / 500; }
-    .cap { position: relative; top: auto; left: auto; width: auto; min-width: 0; margin: 8px 8px 0; }
-    .pill { position: relative; bottom: auto; left: auto; transform: none; margin: 0 8px 8px; align-self: center; }
-    svg#topo { margin: 0; }
-  }
 </style>
