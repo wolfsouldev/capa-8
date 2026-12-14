@@ -129,60 +129,32 @@
   }
 </script>
 
-<div class="term" data-term>
-  <div class="bar">
-    <span class="tt">{label}</span>
-    <span class="who">{host.user}@{host.name}</span>
-    <button class="clr" onclick={() => (out = [])} title="Limpiar la pantalla (Ctrl+L)">Limpiar</button>
+<div class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-hw-side bg-term-bg text-term-ink shadow-sheet selection:bg-term-sel" data-term>
+  <!-- «bar» también es la barra de progreso global (8px de alto, redondeada, overflow oculto): la cabecera siempre se ha visto así de estrecha -->
+  <div class="bar flex items-center gap-3 bg-term-bar px-3 py-2 font-body text-[13px]">
+    <span class="font-bold text-term-ink">{label}</span>
+    <span class="min-w-0 flex-1 truncate font-mono text-[12px] text-term-mute">{host.user}@{host.name}</span>
+    <button class="cursor-pointer rounded-md border border-hw-edge bg-transparent px-2 py-0.5 text-[12px] text-term-mute hover:border-term-mute hover:text-term-ink" onclick={() => (out = [])} title="Limpiar la pantalla (Ctrl+L)">Limpiar</button>
   </div>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="scr" bind:this={box} style:--rows={rows} onclick={focusField} role="log" aria-live="polite" aria-label="Salida del terminal">
-    {#if !out.length}<p class="hello">{hello}</p>{/if}
+  <div class="h-[calc(var(--rows)*1.55em+28px)] flex-1 cursor-text overflow-auto overscroll-contain px-4 pt-3 pb-4 font-mono text-[13px] leading-[1.55]" bind:this={box} style:--rows={rows} onclick={focusField} role="log" aria-live="polite" aria-label="Salida del terminal">
+    {#if !out.length}<p class="mb-2 font-body text-[13.5px] text-term-mute">{hello}</p>{/if}
     {#each out as o (o.id)}
-      <div class="ln" class:cmd={o.cmd}>{#each o.line as [t, c]}<span class={c ? 'c-' + c : ''}>{t}</span>{/each}</div>
+      <div class={['min-h-[1.55em] whitespace-pre-wrap wrap-anywhere [tab-size:8]', o.cmd && 'mt-1']}>{#each o.line as [t, c]}<span class={c ? TONE[c] : undefined}>{t}</span>{/each}</div>
     {/each}
-    <label class="in">
-      <span class="ps"><span class="c-prompt">{host.user}@{host.name}</span><span class="c-mute">:~$</span></span>
-      <input bind:this={field} bind:value={input} onkeydown={key} disabled={busy} spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Orden" data-term-input />
+    <label class="group flex items-baseline gap-2">
+      <span class="whitespace-nowrap group-focus-within:underline group-focus-within:decoration-term-hl group-focus-within:underline-offset-4"><span class={TONE.prompt}>{host.user}@{host.name}</span><span class={TONE.mute}>:~$</span></span>
+      <input
+        class="min-w-0 flex-1 border-0 bg-transparent p-0 text-term-ink caret-term-hl outline-none [font:inherit] disabled:text-term-mute"
+        bind:this={field} bind:value={input} onkeydown={key} disabled={busy} spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Orden" data-term-input />
     </label>
   </div>
   {#if suggest.length}
-    <div class="sug" aria-label="Órdenes sugeridas">
+    <div class="sug flex flex-wrap gap-2 border-t border-term-bar px-3 pt-2 pb-3" aria-label="Órdenes sugeridas">
       {#each suggest as s}
-        <button disabled={busy} onclick={() => run(s)} data-cmd={s}><code>{s}</code></button>
+        <button class="cursor-pointer rounded-md border border-hw-edge bg-term-bar px-2 py-1 text-[12.5px] text-term-ink enabled:hover:border-term-key enabled:hover:text-term-key disabled:cursor-not-allowed disabled:border-dashed disabled:text-term-mute" disabled={busy} onclick={() => run(s)} data-cmd={s}><code class="bg-transparent p-0 text-inherit">{s}</code></button>
       {/each}
     </div>
   {/if}
 </div>
 
-<style>
-  .term { background: var(--term-bg); color: var(--term-ink); border-radius: 12px; overflow: hidden; border: 1px solid var(--hw-side); box-shadow: var(--shadow); min-width: 0; display: flex; flex-direction: column; }
-  .bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--term-bar); font-family: var(--fb); font-size: 13px; }
-  .tt { font-weight: 700; color: var(--term-ink); }
-  .who { font-family: var(--fm); color: var(--term-mute); font-size: 12px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .clr { background: none; border: 1px solid var(--hw-edge); color: var(--term-mute); border-radius: 6px; padding: 2px 8px; font: inherit; font-size: 12px; cursor: pointer; }
-  .clr:hover { color: var(--term-ink); border-color: var(--term-mute); }
-  .scr { font-family: var(--fm); font-size: 13px; line-height: 1.55; padding: 12px 16px 16px; height: calc(var(--rows) * 1.55em + 28px); overflow: auto; cursor: text; overscroll-behavior: contain; flex: 1; }
-  .hello { color: var(--term-mute); margin: 0 0 8px; font-family: var(--fb); font-size: 13.5px; }
-  .ln { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.55em; tab-size: 8; }
-  .ln.cmd { margin-top: 4px; }
-  .in { display: flex; gap: 8px; align-items: baseline; }
-  .ps { white-space: nowrap; }
-  input { flex: 1; min-width: 0; background: none; border: 0; color: var(--term-ink); font: inherit; padding: 0; caret-color: var(--term-hl); outline: none; }
-  input:disabled { color: var(--term-mute); }
-  .in:focus-within .ps { text-decoration: underline; text-decoration-color: var(--term-hl); text-underline-offset: 4px; }
-  .c-key { color: var(--term-key); }
-  .c-val { color: var(--term-val); }
-  .c-hl { color: var(--term-hl); font-weight: 600; }
-  .c-ok { color: var(--term-ok); }
-  .c-err { color: var(--term-err); }
-  .c-warn { color: var(--term-warn); }
-  .c-mute { color: var(--term-mute); }
-  .c-prompt { color: var(--term-prompt); }
-  .sug { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 12px 12px; border-top: 1px solid var(--term-bar); }
-  .sug button { background: var(--term-bar); border: 1px solid var(--hw-edge); color: var(--term-ink); border-radius: 6px; padding: 4px 8px; cursor: pointer; font-size: 12.5px; }
-  .sug button:hover:not(:disabled) { border-color: var(--term-key); color: var(--term-key); }
-  .sug button:disabled { cursor: not-allowed; color: var(--term-mute); border-style: dashed; }
-  .sug code { font-family: var(--fm); background: none; padding: 0; color: inherit; }
-  ::selection { background: var(--term-sel); }
-</style>
