@@ -25,6 +25,14 @@ const SCHEMA = [
      data TEXT NOT NULL,
      updated_at TEXT NOT NULL
    )`,
+  // credencial: personalización y si tiene enlace público (/tarjeta/<login>/)
+  `CREATE TABLE IF NOT EXISTS cards (
+     user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+     public INTEGER NOT NULL DEFAULT 0,
+     settings TEXT NOT NULL,
+     updated_at TEXT NOT NULL
+   )`,
+  `CREATE INDEX IF NOT EXISTS users_login ON users(login COLLATE NOCASE)`,
 ];
 
 /** ¿hay todo lo necesario para iniciar sesión y guardar? */
