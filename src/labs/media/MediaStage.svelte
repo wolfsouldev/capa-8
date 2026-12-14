@@ -59,12 +59,13 @@
     {@const b = site(l.b)}
     {#if a && b}
       {@const m = l.medium ? MEDIA[l.medium] : null}
+      {@const k = m ? m.kind : 'none'}
+      {@const sel = MS.sel === l.id}
       {@const e = evalOf(l.id)}
       {@const p = mid(a, b)}
       {@const last = MS.last[l.id]}
       <g
-        class="lk {m ? m.kind : 'none'}"
-        class:sel={MS.sel === l.id}
+        class="group cursor-pointer focus-visible:outline-none"
         role="button"
         tabindex="0"
         aria-label={`Enlace entre ${l.a} y ${l.b}, ${l.dist} metros, ${m ? m.name : 'sin medio'}`}
