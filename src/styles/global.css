@@ -323,135 +323,181 @@
   --rj-line: #9aa9b5;
 }
 
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
-body {
-  margin: 0;
-  overflow-x: clip;
-  font-family: var(--fb);
-  font-size: 17px;
-  line-height: 1.6;
-  color: var(--ink);
-  background-color: var(--paper);
-  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 24px 24px;
-  -webkit-font-smoothing: antialiased;
-}
-h1, h2, h3, h4 { font-family: var(--fd); line-height: 1.15; margin: 0 0 0.4em; letter-spacing: -0.01em; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
-h1 { font-size: clamp(34px, 5vw, 58px); font-weight: 800; letter-spacing: -0.025em; }
-h2 { font-size: clamp(26px, 3vw, 36px); font-weight: 800; }
-h3 { font-size: 21px; font-weight: 700; }
-p { margin: 0 0 0.9em; }
-a { color: var(--acc); text-underline-offset: 3px; }
-code, kbd, pre { font-family: var(--fm); font-size: 0.88em; }
-code { background: var(--paper-2); padding: 0.1em 0.35em; border-radius: 4px; }
-pre { background: var(--code-bg); color: var(--code-ink); padding: 16px 16px; border-radius: var(--r); overflow: auto; line-height: 1.5; }
-pre code { background: none; padding: 0; color: inherit; }
-mark, .hl { background: linear-gradient(transparent 52%, var(--hl) 52%); color: inherit; padding: 0 0.1em; }
-img, svg { max-width: 100%; }
-button { font: inherit; color: inherit; }
-::selection { background: var(--hl); }
-:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+@layer base {
+  * { box-sizing: border-box; }
+  /* como el preflight de Tailwind (pero sin tocar los controles de formulario): los bordes empiezan en
+     0 y sólidos, así `border-t border-dashed` pinta solo el lado de arriba */
+  :where(*:not(input, select, textarea, button, hr, fieldset, iframe, progress, meter)), ::before, ::after { border-width: 0; border-style: solid; }
+  html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+  body {
+    margin: 0;
+    overflow-x: clip;
+    font-family: var(--fb);
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--ink);
+    background-color: var(--paper);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 { font-family: var(--fd); line-height: 1.15; margin: 0 0 0.4em; letter-spacing: -0.01em; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+  h1 { font-size: clamp(34px, 5vw, 58px); font-weight: 800; letter-spacing: -0.025em; }
+  h2 { font-size: clamp(26px, 3vw, 36px); font-weight: 800; }
+  h3 { font-size: 21px; font-weight: 700; }
+  p { margin: 0 0 0.9em; }
+  a { color: var(--acc); text-underline-offset: 3px; }
+  code, kbd, pre { font-family: var(--fm); font-size: 0.88em; }
+  code { background: var(--paper-2); padding: 0.1em 0.35em; border-radius: 4px; }
+  pre { background: var(--code-bg); color: var(--code-ink); padding: 16px 16px; border-radius: var(--r); overflow: auto; line-height: 1.5; }
+  pre code { background: none; padding: 0; color: inherit; }
+  mark, .hl { background: linear-gradient(transparent 52%, var(--hl) 52%); color: inherit; padding: 0 0.1em; }
+  img, svg { max-width: 100%; }
+  button { font: inherit; color: inherit; }
+  ::selection { background: var(--hl); }
+  :focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
 
-.wrap { width: min(1180px, 100% - 40px); margin-inline: auto; }
-.hand { font-family: var(--fh); font-weight: 600; font-size: 1.35em; color: var(--acc-d); line-height: 1; }
-.kicker { font-family: var(--fb); font-size: 14px; color: var(--mute); }
-.mut { color: var(--mute); }
+  /* campos de formulario sin estilo propio: borde con contraste 3:1 sobre cualquier hoja */
+  select:not([class]) { font: inherit; font-size: 15px; color: var(--ink); padding: 4px 8px; border-radius: 8px; border: 1.5px solid var(--field); background: var(--sheet); }
 
-/* hoja de cuaderno */
-.sheet {
-  background: var(--sheet);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  box-shadow: var(--shadow);
-}
-.tape { position: relative; }
-.tape::before {
-  content: '';
-  position: absolute;
-  top: -11px;
-  left: 50%;
-  width: 92px;
-  height: 22px;
-  transform: translateX(-50%) rotate(-2deg);
-  background: var(--hl);
-  border-left: 1px dashed var(--shade-soft);
-  border-right: 1px dashed var(--shade-soft);
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
 }
 
-/* botones */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 1.5px solid var(--ink);
-  background: var(--sheet);
-  color: var(--ink);
-  font-family: var(--fd);
-  font-weight: 700;
-  font-size: 16px;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 0.12s, box-shadow 0.12s, background 0.12s;
-  box-shadow: 0 2px 0 var(--ink);
-  white-space: nowrap;
+/* clases compartidas: en la capa components, así cualquier utilidad las puede ajustar */
+@layer components {
+  .wrap { width: min(1180px, 100% - 40px); margin-inline: auto; }
+  .hand { font-family: var(--fh); font-weight: 600; font-size: 1.35em; color: var(--acc-d); line-height: 1; }
+  .kicker { font-family: var(--fb); font-size: 14px; color: var(--mute); }
+  .mut { color: var(--mute); }
+
+  /* hoja de cuaderno */
+  .sheet {
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+  }
+  .tape { position: relative; }
+  .tape::before {
+    content: '';
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    width: 92px;
+    height: 22px;
+    transform: translateX(-50%) rotate(-2deg);
+    background: var(--hl);
+    border-left: 1px dashed var(--shade-soft);
+    border-right: 1px dashed var(--shade-soft);
+  }
+
+  /* botones */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    background: var(--sheet);
+    color: var(--ink);
+    font-family: var(--fd);
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s, background 0.12s;
+    box-shadow: 0 2px 0 var(--ink);
+    white-space: nowrap;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 3px 0 var(--ink); }
+  .btn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--ink); }
+  .btn.pri { background: var(--ink); color: var(--paper); }
+  .btn.acc { background: var(--acc); border-color: var(--acc-d); color: var(--on-color); box-shadow: 0 2px 0 var(--acc-d); }
+  .btn.sm { padding: 8px 12px; font-size: 14px; }
+  .btn.ghost { border-color: transparent; box-shadow: none; background: transparent; }
+  .btn.ghost:hover { background: var(--paper-2); }
+  .btn[disabled] { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  /* chips */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-family: var(--fb);
+    font-size: 13px;
+    border: 1px solid var(--line-2);
+    background: var(--sheet);
+    white-space: nowrap;
+  }
+  .chip i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .layer-1 { --lc: var(--l1); }
+  .layer-2 { --lc: var(--l2); }
+  .layer-3 { --lc: var(--l3); }
+  .layer-4 { --lc: var(--l4); }
+  .layer-7 { --lc: var(--l7); }
+  .layer-8 { --lc: var(--l8); }
+  .chip.layer i { background: var(--lc); }
+  .lv-basico { --lv: var(--lv-basico); --lv-ink: var(--lv-basico-ink); }
+  .lv-intermedio { --lv: var(--lv-intermedio); --lv-ink: var(--lv-intermedio-ink); }
+  .lv-avanzado { --lv: var(--lv-avanzado); --lv-ink: var(--lv-avanzado-ink); }
+  .chip.lv { border-color: var(--lv); color: var(--lv-ink); font-weight: 600; }
+
+  .bar { height: 8px; border-radius: 99px; background: var(--paper-2); overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--lv, var(--acc)); border-radius: inherit; }
+
+  /* textos de lección/concepto */
+  .prose p, .prose li { color: var(--ink-2); }
+  .prose b, .prose strong { color: var(--ink); }
+  .prose ul, .prose ol { padding-left: 1.3em; margin: 0 0 1em; }
+  .prose li { margin: 0.25em 0; }
+  .prose table { border-collapse: collapse; margin: 0 0 1em; font-size: 0.92em; }
+  .prose th, .prose td { text-align: left; padding: 4px 16px 4px 0; border-bottom: 1px solid var(--line); }
+  .prose th { color: var(--mute); font-weight: 400; }
+  .prose td:not(:last-child) { font-family: var(--fm); }
+
+  /* diagramas */
+  svg.dg { width: 100%; height: auto; display: block; }
 }
-.btn:hover { transform: translateY(-1px); box-shadow: 0 3px 0 var(--ink); }
-.btn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--ink); }
-.btn.pri { background: var(--ink); color: var(--paper); }
-.btn.acc { background: var(--acc); border-color: var(--acc-d); color: var(--on-color); box-shadow: 0 2px 0 var(--acc-d); }
-.btn.sm { padding: 8px 12px; font-size: 14px; }
-.btn.ghost { border-color: transparent; box-shadow: none; background: transparent; }
-.btn.ghost:hover { background: var(--paper-2); }
-.btn[disabled] { opacity: 0.45; cursor: not-allowed; transform: none; }
 
-/* chips */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-family: var(--fb);
-  font-size: 13px;
-  border: 1px solid var(--line-2);
-  background: var(--sheet);
-  white-space: nowrap;
-}
-.chip i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-.layer-1 { --lc: var(--l1); }
-.layer-2 { --lc: var(--l2); }
-.layer-3 { --lc: var(--l3); }
-.layer-4 { --lc: var(--l4); }
-.layer-7 { --lc: var(--l7); }
-.layer-8 { --lc: var(--l8); }
-.chip.layer i { background: var(--lc); }
-.lv-basico { --lv: var(--lv-basico); --lv-ink: var(--lv-basico-ink); }
-.lv-intermedio { --lv: var(--lv-intermedio); --lv-ink: var(--lv-intermedio-ink); }
-.lv-avanzado { --lv: var(--lv-avanzado); --lv-ink: var(--lv-avanzado-ink); }
-.chip.lv { border-color: var(--lv); color: var(--lv-ink); font-weight: 600; }
-
-.bar { height: 8px; border-radius: 99px; background: var(--paper-2); overflow: hidden; }
-.bar > i { display: block; height: 100%; background: var(--lv, var(--acc)); border-radius: inherit; }
-
-/* textos de lección/concepto */
-.prose p, .prose li { color: var(--ink-2); }
-.prose b, .prose strong { color: var(--ink); }
-.prose ul, .prose ol { padding-left: 1.3em; margin: 0 0 1em; }
-.prose li { margin: 0.25em 0; }
-.prose table { border-collapse: collapse; margin: 0 0 1em; font-size: 0.92em; }
-.prose th, .prose td { text-align: left; padding: 4px 16px 4px 0; border-bottom: 1px solid var(--line); }
-.prose th { color: var(--mute); font-weight: 400; }
-.prose td:not(:last-child) { font-family: var(--fm); }
-
-/* diagramas */
-svg.dg { width: 100%; height: auto; display: block; }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+@layer base {
+  /* ---------- credencial (tarjeta de identificación): temas ----------
+     Cada tema da fondo (bg → bg2), tinta (fg), texto suave (sub), acento (acc),
+     rellenos (soft), bordes (line) y trama (pat). Colores explícitos, sin color-mix(),
+     para que se vea igual en móviles con navegadores antiguos. */
+  :root {
+    --holo-a: rgba(214, 51, 108, 0.55);
+    --holo-b: rgba(242, 165, 65, 0.55);
+    --holo-c: rgba(46, 158, 106, 0.55);
+    --holo-d: rgba(45, 108, 223, 0.55);
+    --glare: rgba(255, 255, 255, 0.6);
+    --slot-shade: rgba(20, 16, 8, 0.38);
+    --qr-paper: #fffdf8;
+    --qr-ink: #1d2330;
+  }
+  [data-ct] { --c-bg: #1d2330; --c-bg2: #2c3342; --c-fg: #f6f1e6; --c-sub: rgba(246, 241, 230, 0.68); --c-acc: #f2a541; --c-soft: rgba(246, 241, 230, 0.1); --c-line: rgba(246, 241, 230, 0.2); --c-pat: rgba(246, 241, 230, 0.11); }
+  [data-ct='papel'] { --c-bg: #fffdf8; --c-bg2: #ece3cf; --c-fg: #1d2330; --c-sub: #5a5d67; --c-acc: #d6336c; --c-soft: rgba(29, 35, 48, 0.07); --c-line: rgba(29, 35, 48, 0.17); --c-pat: rgba(29, 35, 48, 0.1); }
+  [data-ct='coral'] { --c-bg: #d4502a; --c-bg2: #7f2e1b; --c-fg: #fffdf8; --c-sub: rgba(255, 253, 248, 0.78); --c-acc: #ffd08a; --c-soft: rgba(255, 253, 248, 0.14); --c-line: rgba(255, 253, 248, 0.26); --c-pat: rgba(255, 253, 248, 0.13); }
+  [data-ct='ambar'] { --c-bg: #f5b453; --c-bg2: #d9822b; --c-fg: #1d2330; --c-sub: rgba(29, 35, 48, 0.74); --c-acc: #8f3420; --c-soft: rgba(29, 35, 48, 0.1); --c-line: rgba(29, 35, 48, 0.2); --c-pat: rgba(29, 35, 48, 0.11); }
+  [data-ct='verde'] { --c-bg: #258a5b; --c-bg2: #123f2b; --c-fg: #fffdf8; --c-sub: rgba(255, 253, 248, 0.76); --c-acc: #f2c14e; --c-soft: rgba(255, 253, 248, 0.13); --c-line: rgba(255, 253, 248, 0.24); --c-pat: rgba(255, 253, 248, 0.12); }
+  [data-ct='azul'] { --c-bg: #2d6cdf; --c-bg2: #172f70; --c-fg: #fffdf8; --c-sub: rgba(255, 253, 248, 0.76); --c-acc: #f2a541; --c-soft: rgba(255, 253, 248, 0.13); --c-line: rgba(255, 253, 248, 0.24); --c-pat: rgba(255, 253, 248, 0.12); }
+  [data-ct='violeta'] { --c-bg: #8a4fd8; --c-bg2: #3d2270; --c-fg: #fffdf8; --c-sub: rgba(255, 253, 248, 0.76); --c-acc: #f2a541; --c-soft: rgba(255, 253, 248, 0.13); --c-line: rgba(255, 253, 248, 0.24); --c-pat: rgba(255, 253, 248, 0.12); }
+  [data-ct='magenta'] { --c-bg: #d6336c; --c-bg2: #6e1a3a; --c-fg: #fffdf8; --c-sub: rgba(255, 253, 248, 0.78); --c-acc: #ffd08a; --c-soft: rgba(255, 253, 248, 0.14); --c-line: rgba(255, 253, 248, 0.26); --c-pat: rgba(255, 253, 248, 0.13); }
 }
 
-/* campos de formulario sin estilo propio: borde con contraste 3:1 sobre cualquier hoja */
-select:not([class]) { font: inherit; font-size: 15px; color: var(--ink); padding: 4px 8px; border-radius: 8px; border: 1.5px solid var(--field); background: var(--sheet); }
+/* Credencial: todo se mide en --u (1/340 del ancho de la tarjeta; ver IdCard.svelte). Dentro de la
+   tarjeta --spacing vale --u, así p-20 o size-112 son «px de tarjeta»; estas utilidades hacen lo mismo
+   con la letra, los radios y los bordes: text-u-11, rounded-u-18, border-u-1.5 (múltiplos de 0.25). */
+@utility text-u-* {
+  font-size: calc(var(--u) * --value(number));
+}
+@utility rounded-u-* {
+  border-radius: calc(var(--u) * --value(number));
+}
+@utility border-u-* {
+  border-width: calc(var(--u) * --value(number));
+}
