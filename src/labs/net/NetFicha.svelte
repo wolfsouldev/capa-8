@@ -10,6 +10,14 @@
   const rows = $derived(d && d.kind === 'switch' ? Object.entries(S.tables[d.id] || {}).sort((a, b) => a[1].port - b[1].port) : []);
   const byMac = (m: string) => S.devs.find((x) => x.mac === m)?.name ?? '?';
 
+  const KV = 'grid grid-cols-[90px_1fr] gap-2 m-0 mb-3 text-[15px]';
+  const NOTE = 'text-[14.5px] text-ink-2 bg-sheet-2 border-l-[3px] border-l-l2 py-2 px-3 rounded-r-lg';
+  const SH = 'flex justify-between items-baseline text-[17px] mt-4 mb-2 mx-0 pb-1 [border-bottom:1.5px_dashed_var(--line-2)]';
+  const TH = 'text-left font-mono text-[11px] text-mute font-semibold py-1 px-2 border-b border-line';
+  const TD = 'py-1 px-2 border-b border-paper-2';
+  const ROW = 'flex flex-wrap gap-2 my-2 mx-0';
+  const TTL = 'text-[24px] mt-1 mb-2 mx-0';
+
   function repair() {
     if (!l) return;
     l.broken = false;
