@@ -73,26 +73,26 @@
         onclick={() => pick(l.id)}
         onkeydown={(ev) => key(ev, l.id)}
       >
-        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="hit" />
-        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="cb" />
-        {#if m?.kind === 'fiber'}<line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="core" />{/if}
+        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="stroke-transparent stroke-[22]" />
+        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class={[CB[k], 'group-hover:stroke-7', sel && 'drop-shadow-[0_0_4px_var(--acc)]']} stroke-linecap="round" stroke-dasharray={DASH[k]} />
+        {#if k === 'fiber'}<line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="stroke-on-color stroke-[1.5]" stroke-dasharray="3 6" />{/if}
         <g transform="translate({p.x} {p.y})">
-          <rect x="-58" y="-26" width="116" height="40" rx="10" class="pill" />
-          <text y="-9" class="pd">{l.dist} m</text>
-          <text y="7" class="pm">{m ? m.short : 'sin medio'}</text>
+          <rect x="-58" y="-26" width="116" height="40" rx="10" class={['fill-sheet', sel ? 'stroke-acc stroke-[2.5]' : 'stroke-line-2 stroke-[1.4] group-focus-visible:stroke-acc group-focus-visible:stroke-3']} />
+          <text y="-9" class="fill-ink font-mono text-[13px] font-bold" text-anchor="middle">{l.dist} m</text>
+          <text y="7" class={['font-body text-[12px]', m ? 'fill-mute' : 'fill-bad']} text-anchor="middle">{m ? m.short : 'sin medio'}</text>
           {#if e && l.medium}
-            <circle cx="52" cy="-22" r="8" class="st" class:ok={e.ok} class:warn={!e.ok && e.up} class:bad={!e.up} />
+            <circle cx="52" cy="-22" r="8" class={['stroke-sheet stroke-2', !e.up ? 'fill-bad' : e.ok ? 'fill-ok' : 'fill-warn']} />
           {/if}
         </g>
         {#if last}
-          <g transform="translate({b.x + (a.x < b.x ? -48 : -48)} {b.y + 44})" class="rx" data-rx={l.id}>
-            <rect x="-6" y="-14" width={8 * 13 + 12} height="24" rx="6" class="rxb" class:bad={!last.up} />
+          <g transform="translate({b.x + (a.x < b.x ? -48 : -48)} {b.y + 44})" data-rx={l.id}>
+            <rect x="-6" y="-14" width={8 * 13 + 12} height="24" rx="6" class={last.up ? 'fill-ok-t stroke-ok' : 'fill-bad-t stroke-bad'} />
             {#if last.up}
               {#each last.rx.split('') as bit, i}
-                <text x={i * 13 + 4} y="3" class="bit" class:fl={last.flipped.includes(i)}>{bit}</text>
+                <text x={i * 13 + 4} y="3" class={['font-mono text-[13px] font-bold', last.flipped.includes(i) ? 'fill-bad underline' : 'fill-ok-ink']}>{bit}</text>
               {/each}
             {:else}
-              <text x={(8 * 13) / 2} y="3" class="bit nos">sin señal</text>
+              <text x={(8 * 13) / 2} y="3" class="fill-bad-ink font-body text-[13px] font-bold" text-anchor="middle">sin señal</text>
             {/if}
           </g>
         {/if}
