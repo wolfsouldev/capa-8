@@ -7,6 +7,9 @@
  * waive 72, 73: the measured text is inside the guide's own scroll container (desktop), clipped by it, not painted under the console
  * built: the project · redesign: polish · v2.0.0 */
 /* Capa 8, cuaderno de laboratorio */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
 @import '@fontsource/bricolage-grotesque/500.css';
 @import '@fontsource/bricolage-grotesque/700.css';
 @import '@fontsource/bricolage-grotesque/800.css';
