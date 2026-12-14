@@ -16,81 +16,59 @@
   });
   const cur = $derived(link(pickL));
   const recent = $derived(MS.hist.slice(-6).reverse());
+  const lbl = 'grid min-w-0 gap-0.5 text-[13px] text-mute';
+  const log = 'flex-1 overflow-auto px-4 pt-3 pb-4 text-[15px]';
 </script>
 
 <div class="con-body">
   {#if UI.view === 'lab'}
-    <div class="ctl">
-      <label>Enlace
-        <select id="mlink" bind:value={pickL} onchange={() => (MS.sel = pickL)} disabled={MS.busy}>
+    <div class="flex flex-wrap items-end gap-2 border-b border-line px-3 py-2">
+      <label class={lbl}>Enlace
+        <select class="max-w-full" id="mlink" bind:value={pickL} onchange={() => (MS.sel = pickL)} disabled={MS.busy}>
           {#each MS.S.links as l}<option value={l.id}>{linkName(l)}{l.medium ? '' : ' (sin medio)'}</option>{/each}
         </select>
       </label>
-      <button class="send" id="msend" onclick={() => send(pickL)} disabled={MS.busy || !cur?.medium}>Enviar 8 bits</button>
-      <label class="spd">Velocidad
-        <select bind:value={UI.speed}>
+      <button class="send cursor-pointer rounded-full border-0 bg-acc px-4 py-2 font-display text-[16px] font-extrabold text-on-color shadow-[0_2px_0_var(--acc-d)] disabled:cursor-not-allowed disabled:bg-mute disabled:opacity-55 disabled:shadow-none" id="msend" onclick={() => send(pickL)} disabled={MS.busy || !cur?.medium}>Enviar 8 bits</button>
+      <label class={lbl}>Velocidad
+        <select class="max-w-full" bind:value={UI.speed}>
           <option value={0.5}>lenta</option><option value={1}>normal</option><option value={2}>rápida</option>
         </select>
       </label>
     </div>
-    <div class="log" aria-live="polite">
-      {#if cur && !cur.medium}<p class="warn">Ese enlace no tiene medio todavía. Elígelo en la ficha.</p>{/if}
+    <div class={log} aria-live="polite">
+      {#if cur && !cur.medium}<p class="mt-0 mb-2 text-warn-ink">Ese enlace no tiene medio todavía. Elígelo en la ficha.</p>{/if}
       {#if !recent.length}
-        <div class="empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2-6 4 12 2-6h7" /></svg><p>Elige un enlace y pulsa <b>Enviar 8 bits</b>. Mandamos siempre <code>10110010</code> para que compares lo que sale con lo que llega.</p></div>
+        <div class="flex items-center gap-3 text-mute"><svg class="w-10 flex-none fill-none stroke-line-2 stroke-[1.8]" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2-6 4 12 2-6h7" /></svg><p class="mt-0 mb-2">Elige un enlace y pulsa <b>Enviar 8 bits</b>. Mandamos siempre <code>10110010</code> para que compares lo que sale con lo que llega.</p></div>
       {:else}
-        <ul class="outs">
+        <ul class="m-0 grid list-none gap-1 p-0">
           {#each recent as h (h.id)}
             {@const l = link(h.link)}
-            <li class={h.ok ? 'ok' : h.up ? 'mix' : 'bad'}>
+            <li class={['flex justify-between gap-2 rounded-md border-l-4 p-2 text-[14.5px]', h.ok ? 'border-ok bg-ok-t' : h.up ? 'border-warn bg-warn-t' : 'border-bad bg-bad-t']}>
               <div>
                 <b>{l ? linkName(l) : h.link}</b>, por {MEDIA[h.medium].name}
-                <p>{h.up ? (h.flipped.length ? `${8 - h.flipped.length} de 8 bits bien a ${fmt(h.speed)}: trama descartada por CRC.` : h.ok ? `8 de 8 bits bien a ${fmt(h.speed)}.` : `Llega a ${fmt(h.speed)}, pero no cumple lo que pide el enlace.`) : 'No llega nada: sin enlace.'}</p>
+                <p class="m-0 text-[13.5px] text-ink-2">{h.up ? (h.flipped.length ? `${8 - h.flipped.length} de 8 bits bien a ${fmt(h.speed)}: trama descartada por CRC.` : h.ok ? `8 de 8 bits bien a ${fmt(h.speed)}.` : `Llega a ${fmt(h.speed)}, pero no cumple lo que pide el enlace.`) : 'No llega nada: sin enlace.'}</p>
               </div>
-              <span class="bits">{#each (h.up ? h.rx : '--------').split('') as b, i}<i class:f={h.flipped.includes(i)}>{b}</i>{/each}</span>
+              <span class="self-center font-mono text-[13px] whitespace-nowrap">{#each (h.up ? h.rx : '--------').split('') as b, i}<i class={h.flipped.includes(i) ? 'font-extrabold text-bad not-italic underline' : 'not-italic'}>{b}</i>{/each}</span>
             </li>
           {/each}
         </ul>
       {/if}
     </div>
   {:else if UI.view === 'taller'}
-    <div class="log">
-      <p>Pon los 8 hilos en cada extremo y pulsa <b>Probar con el tester</b>. El tester comprueba la continuidad pin a pin.</p>
-      <p class="mut">Truco de electricista: la mayoría de las redes usan <b>T568B en los dos extremos</b>. Así el cable es «directo».</p>
+    <div class={log}>
+      <p class="mt-0 mb-2">Pon los 8 hilos en cada extremo y pulsa <b>Probar con el tester</b>. El tester comprueba la continuidad pin a pin.</p>
+      <p class="mt-0 mb-2 text-[14px] text-mute">Truco de electricista: la mayoría de las redes usan <b>T568B en los dos extremos</b>. Así el cable es «directo».</p>
     </div>
   {:else}
-    <div class="log">
-      <p>Prueba en el terminal:</p>
-      <ul class="cmds">
+    <div class={log}>
+      <p class="mt-0 mb-2">Prueba en el terminal:</p>
+      <ul class="grid gap-1 pl-5 text-[14.5px]">
         <li><code>ip link show eth0</code>: si la interfaz está UP y hay señal (LOWER_UP).</li>
         <li><code>ethtool eth0</code>: velocidad, dúplex y si se detecta enlace.</li>
         <li><code>sudo ethtool -s eth0 autoneg on</code>: deja que la tarjeta negocie sola.</li>
         <li><code>ping -c 4 192.168.10.1</code>: si se pierden paquetes.</li>
       </ul>
-      <p class="mut">Usa ↑ y ↓ para repetir órdenes y Tab para completar.</p>
+      <p class="mt-0 mb-2 text-[14px] text-mute">Usa ↑ y ↓ para repetir órdenes y Tab para completar.</p>
     </div>
   {/if}
 </div>
-
-<style>
-  .ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; padding: 8px 12px; border-bottom: 1px solid var(--line); }
-  .ctl label { display: grid; gap: 2px; font-size: 13px; color: var(--mute); min-width: 0; }
-  .ctl select { max-width: 100%; }
-  .send { border: none; background: var(--acc); color: var(--on-color); font-family: var(--fd); font-weight: 800; font-size: 16px; padding: 8px 16px; border-radius: 999px; cursor: pointer; box-shadow: 0 2px 0 var(--acc-d); }
-  .send:disabled { opacity: 0.55; cursor: not-allowed; background: var(--mute); box-shadow: none; }
-  .log { flex: 1; overflow: auto; padding: 12px 16px 16px; font-size: 15px; }
-  .log p { margin: 0 0 8px; }
-  .mut { color: var(--mute); font-size: 14px; }
-  .warn { color: var(--warn-ink); }
-  .empty { display: flex; gap: 12px; align-items: center; color: var(--mute); }
-  .empty svg { width: 40px; flex: none; fill: none; stroke: var(--line-2); stroke-width: 1.8; stroke-linejoin: round; }
-  .outs { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-  .outs li { display: flex; justify-content: space-between; gap: 8px; padding: 8px; border-radius: 6px; border-left: 4px solid; font-size: 14.5px; }
-  .outs li p { margin: 0; color: var(--ink-2); font-size: 13.5px; }
-  .outs li.ok { background: var(--ok-t); border-color: var(--ok); }
-  .outs li.mix { background: var(--warn-t); border-color: var(--warn); }
-  .outs li.bad { background: var(--bad-t); border-color: var(--bad); }
-  .bits { font-family: var(--fm); font-size: 13px; white-space: nowrap; align-self: center; }
-  .bits i { font-style: normal; }
-  .bits i.f { color: var(--bad); font-weight: 800; text-decoration: underline; }
-  .cmds { padding-left: 20px; display: grid; gap: 4px; font-size: 14.5px; }
-</style>
