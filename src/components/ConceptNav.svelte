@@ -20,39 +20,27 @@
   const n = $derived(Object.keys(read).filter((k) => items.some((i) => i.id === k)).length);
 </script>
 
-<div class="cxs">
-  <div class="cnt"><b>{n}</b>/{items.length} leídos</div>
-  <div class="bar"><i style="width:{(n / items.length) * 100}%"></i></div>
-  <input type="search" placeholder="Buscar un concepto…" bind:value={q} aria-label="Buscar un concepto" />
+<div class="grid gap-2 border-b border-line px-4 pt-4 pb-2">
+  <div class="font-mono text-[12px] text-mute"><b class="text-[15px] text-ink">{n}</b>/{items.length} leídos</div>
+  <div class="bar h-1.5"><i style="width:{(n / items.length) * 100}%"></i></div>
+  <input class="rounded-full border-[1.5px] border-field bg-sheet px-3 py-2 font-[inherit] text-[15px] leading-[inherit]" type="search" placeholder="Buscar un concepto…" bind:value={q} aria-label="Buscar un concepto" />
 </div>
-<div class="cxl">
+<div class="cxl overflow-auto px-2 pt-1 pb-4">
   {#each sections as s, si}
     {@const it = items.map((c, i) => [c, i] as const).filter(([c]) => c.sec === si && hit(c))}
     {#if it.length}
-      <h4>{s}</h4>
+      <h4 class="mx-2 mt-4 mb-2 font-body text-[11px] font-semibold text-mute">{s}</h4>
       {#each it as [c, i]}
-        <a href={`/m/${mod}/conceptos/${c.id}/`} class:on={c.id === current} class:rd={read[c.id]} data-cid={c.id}>
-          <i>{read[c.id] && c.id !== current ? '✓' : i + 1}</i><span>{c.t}</span>
+        {@const on = c.id === current}
+        <a
+          href={`/m/${mod}/conceptos/${c.id}/`}
+          class={['flex items-center gap-2 rounded-lg p-2 text-[15px] leading-tight no-underline', on ? 'on bg-ink text-paper' : 'text-ink-2 hover:bg-paper-2 hover:text-ink']}
+          data-cid={c.id}
+        >
+          <i class={['grid size-6 flex-none place-items-center rounded-full font-display text-[12px] font-extrabold not-italic', on ? 'bg-l2 text-ink' : read[c.id] ? 'bg-ok-t text-ok' : 'bg-paper-2 text-ink-2']}>{read[c.id] && !on ? '✓' : i + 1}</i><span>{c.t}</span>
         </a>
       {/each}
     {/if}
   {/each}
-  {#if !items.some(hit)}<p class="mut">No hay conceptos con ese texto.</p>{/if}
+  {#if !items.some(hit)}<p class="mut p-2 text-[14px]">No hay conceptos con ese texto.</p>{/if}
 </div>
-
-<style>
-  .cxs { padding: 16px 16px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
-  .cnt { font-family: var(--fm); font-size: 12px; color: var(--mute); }
-  .cnt b { color: var(--ink); font-size: 15px; }
-  .bar { height: 6px; }
-  input { font: inherit; font-size: 15px; padding: 8px 12px; border-radius: 999px; border: 1.5px solid var(--field); background: var(--sheet); }
-  .cxl { overflow: auto; padding: 4px 8px 16px; }
-  h4 { font-family: var(--fb); font-size: 11px; font-weight: 600; color: var(--mute); margin: 16px 8px 8px; }
-  a { display: flex; gap: 8px; align-items: center; padding: 8px 8px; border-radius: 8px; text-decoration: none; color: var(--ink-2); font-size: 15px; line-height: 1.25; }
-  a:hover { background: var(--paper-2); color: var(--ink); }
-  a i { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-family: var(--fd); font-weight: 800; font-size: 12px; background: var(--paper-2); color: var(--ink-2); }
-  a.rd i { background: var(--ok-t); color: var(--ok); }
-  a.on { background: var(--ink); color: var(--paper); }
-  a.on i { background: var(--l2); color: var(--ink); }
-  .mut { color: var(--mute); padding: 8px; font-size: 14px; }
-</style>
