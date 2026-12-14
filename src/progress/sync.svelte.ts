@@ -26,6 +26,34 @@ const API = '/api/progreso/';
 const OWNER = 'capa8-cuenta';
 const DELAY = 3000;
 const RETRY = 30000;
+/** caché para pintar la cuenta sin esperar a la red (la lee también un script en Base.astro) */
+export const UI_CACHE = 'capa8-cuenta-ui';
+interface UiCache {
+  s: 'in' | 'anon';
+  id?: number;
+  login?: string;
+  name?: string | null;
+  av?: string | null;
+  /** avatar de 72 px como data: URL */
+  avd?: string | null;
+}
+function readUi(): UiCache | null {
+  try {
+    const c = JSON.parse(localStorage.getItem(UI_CACHE) || 'null');
+    return c && (c.s === 'in' || c.s === 'anon') ? c : null;
+  } catch {
+    return null;
+  }
+}
+function writeUi(c: UiCache | null) {
+  try {
+    if (c) localStorage.setItem(UI_CACHE, JSON.stringify(c));
+    else localStorage.removeItem(UI_CACHE);
+    const d = document.documentElement;
+    if (c) d.dataset.acct = c.s;
+    else delete d.dataset.acct;
+  } catch {}
+}
 
 class Sync {
   status = $state<SyncStatus>('cargando');
