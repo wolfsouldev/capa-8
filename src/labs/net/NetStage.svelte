@@ -252,17 +252,15 @@
     {#each S.devs.filter((d) => d.kind === 'switch') as d (d.id)}
       {@const p = tablePos(d)}
       {@const rows = tableRows(d.id)}
-      <g class="mt" data-table={d.name}>
-        <rect x={p.x} y={p.y} width="204" height={p.h} rx="8" class="mtb" />
-        <text x={p.x + 10} y={p.y + 16} class="mth">TABLA MAC · {d.name}</text>
-        <text x={p.x + 194} y={p.y + 16} class="mth r">PUERTO</text>
-        {#if !rows.length}<text x={p.x + 10} y={p.y + 38} class="mte">vacía: aún no ha aprendido nada</text>{/if}
+      <g data-table={d.name}>
+        <rect x={p.x} y={p.y} width="204" height={p.h} rx="8" class="fill-sheet stroke-acc stroke-[1.5]" />
+        <text x={p.x + 10} y={p.y + 16} class={MONO9}>TABLA MAC · {d.name}</text>
+        <text x={p.x + 194} y={p.y + 16} class={MONO9} text-anchor="end">PUERTO</text>
+        {#if !rows.length}<text x={p.x + 10} y={p.y + 38} class="font-body text-[12px] fill-mute italic">vacía: aún no ha aprendido nada</text>{/if}
         {#each rows as [mac, e], i}
-          <g class:flash={MARK.flash === d.id + '|' + mac}>
-            <rect x={p.x + 4} y={p.y + 24 + i * 20} width="196" height="19" rx="4" class="mtr" />
-            <text x={p.x + 10} y={p.y + 38 + i * 20} class="mtm">{mac.slice(-8)} <tspan class="mtn">{nameByMac(mac)}</tspan></text>
-            <text x={p.x + 194} y={p.y + 38 + i * 20} class="mtm r">{e.port}</text>
-          </g>
+          <rect x={p.x + 4} y={p.y + 24 + i * 20} width="196" height="19" rx="4" class="fill-acc-t" class:flash={MARK.flash === d.id + '|' + mac} />
+          <text x={p.x + 10} y={p.y + 38 + i * 20} class={MTM}>{mac.slice(-8)} <tspan class="font-display font-bold fill-acc-d">{nameByMac(mac)}</tspan></text>
+          <text x={p.x + 194} y={p.y + 38 + i * 20} class={MTM} text-anchor="end">{e.port}</text>
         {/each}
       </g>
     {/each}
