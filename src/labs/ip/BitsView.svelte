@@ -28,265 +28,185 @@
   };
   const clsDone = $derived(d?.k === 'cls' ? d.items.filter((i) => IP.S.ans[i]).length : 0);
   const sameDone = $derived(d?.k === 'same' ? d.pairs.filter((_, i) => IP.S.ans['same' + i]).length : 0);
+
+  // Las piezas que la guía resalta (bits, botones) llevan clases fijas: el estado va por class:x, aria-pressed
+  // o disabled, porque si cambiara la clase entera Svelte borraría la .coach que añade la guía.
+  const KIND_CLS: Partial<Record<string, string>> = {
+    privada: 'bg-ok-t text-ok-ink',
+    publica: 'bg-acc-t text-acc-d',
+    doc: 'bg-acc-t text-acc-d',
+    apipa: 'bg-warn-t text-warn-ink',
+    loopback: 'bg-warn-t text-warn-ink',
+  };
+  const H2 = 'text-[20px] m-0';
+  const HD = 'flex items-baseline justify-between gap-3 flex-wrap';
+  const MSG = 'font-mono text-[13px] text-mute';
+  const MUT = 'mut text-[14.5px] m-0 mt-2';
+  const G = 'grid grid-cols-8 gap-0.5';
+  const PV = 'font-mono text-[11px] text-mute text-center';
+  // un bit: .cut marca el corte red/host y .cur la columna que se está calculando
+  const BIT = 'h-8 pointer-coarse:h-10 rounded-md border-[1.5px] font-mono font-bold text-[15px] max-sm:text-[16px] grid place-items-center p-0 border-l4 [&.n]:border-l3 [&.cut]:shadow-[-4px_0_0_-1px_var(--ink)] [&.cur]:outline-3 [&.cur]:outline-coach [&.cur]:outline-offset-1';
+  const BTN = 'cursor-pointer disabled:cursor-not-allowed';
+  const IPBIT = `${BIT} ${BTN} bg-acc-t text-ink-2 [&.n]:bg-ok-t aria-pressed:bg-l4 aria-pressed:text-paper [&.n]:aria-pressed:bg-ok-ink [&.n]:aria-pressed:border-ok-ink`;
+  const MBIT = `${BIT} ${BTN} bg-sheet-2 text-ink-2 [&.n]:bg-ok-t`;
+  const RBIT = `${BIT} bg-sheet-2 text-ink border-dashed [&.on]:border-solid`;
+  const DT = 'text-[13px] text-mute';
+  const DD = 'm-0 font-mono font-bold text-[16px]';
+  const DRILL = 'pt-4 [border-top:1.5px_dashed_var(--line-2)]';
+  const ACTS = 'flex flex-wrap items-center gap-3 mt-3';
+  const TR = 'grid grid-cols-[minmax(9rem,1.6fr)_repeat(5,minmax(3.4rem,1fr))] gap-1 items-center py-1 px-2 rounded-lg';
+  const res = (ok: boolean) => ['text-[14.5px]', ok ? 'text-ok-ink font-bold' : 'text-bad-ink'];
+  const mark = (r: boolean | undefined, i: number) => (r === true ? 'bg-ok-t' : r === false ? 'bg-bad-t' : i % 2 === 0 ? 'bg-sheet-2' : 'max-sm:bg-sheet-2');
 </script>
 
-<div class="bits">
+<div class="flex-1 min-h-0 overflow-auto py-4 px-5 max-sm:p-3 grid gap-6 content-start @container">
   {#if !d || d.k !== 'bin'}
     <section aria-labelledby="b-h">
-      <div class="hd">
-        <h2 id="b-h">La dirección, bit a bit</h2>
-        <span class="kind k-{k}" data-kind={k}>{KIND_NAME[k]}</span>
+      <div class={HD}>
+        <h2 id="b-h" class={H2}>La dirección, bit a bit</h2>
+        <span class={['text-[14px] font-bold py-1 px-3 rounded-full', KIND_CLS[k] ?? 'bg-paper-2 text-ink-2']} data-kind={k}>{KIND_NAME[k]}</span>
       </div>
-      <div class="pf">
-        <span class="pl" id="pf-l">Prefijo</span>
-        <div class="stp" role="group" aria-labelledby="pf-l">
-          <button onclick={() => setPrefix(c.prefix - 1)} disabled={IP.busy || c.prefix <= 1} aria-label="Prefijo más corto" data-pfx="-">−</button>
-          <output data-prefix>/{c.prefix}</output>
-          <button onclick={() => setPrefix(c.prefix + 1)} disabled={IP.busy || c.prefix >= 32} aria-label="Prefijo más largo" data-pfx="+">+</button>
+      <div class="flex flex-wrap gap-x-4 gap-y-2 items-center mt-3 mb-2">
+        <span class="text-[14px] text-mute" id="pf-l">Prefijo</span>
+        <div class="flex items-center gap-1 bg-paper-2 rounded-full p-1" role="group" aria-labelledby="pf-l">
+          <button class="w-8 h-8 rounded-full border-0 bg-sheet text-[18px] font-bold cursor-pointer text-ink disabled:opacity-55 disabled:cursor-not-allowed" onclick={() => setPrefix(c.prefix - 1)} disabled={IP.busy || c.prefix <= 1} aria-label="Prefijo más corto" data-pfx="-">−</button>
+          <output class="font-mono font-bold text-[17px] min-w-[3.2ch] text-center" data-prefix>/{c.prefix}</output>
+          <button class="w-8 h-8 rounded-full border-0 bg-sheet text-[18px] font-bold cursor-pointer text-ink disabled:opacity-55 disabled:cursor-not-allowed" onclick={() => setPrefix(c.prefix + 1)} disabled={IP.busy || c.prefix >= 32} aria-label="Prefijo más largo" data-pfx="+">+</button>
         </div>
-        <span class="mk">máscara <code data-mask>{I.mask}</code></span>
+        <span class="text-[14px] text-ink-2">máscara <code class="text-[15px]" data-mask>{I.mask}</code></span>
       </div>
-      <ul class="leg">
-        <li><span class="sw n" aria-hidden="true"></span> parte de red</li>
-        <li><span class="sw h" aria-hidden="true"></span> parte de host</li>
-        <li>Filas: tu IP, la máscara (pulsa un bit para mover el corte) y {IP.row === 'red' ? 'la red, que es IP AND máscara' : 'el broadcast: la red con los bits de host a 1'}.</li>
+      <ul class="list-none m-0 mb-3 p-0 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] text-ink-2">
+        <li class="flex items-center gap-2"><span class="inline-block w-3.5 h-3.5 rounded-[3px] border-[1.5px] border-l3 bg-ok-t" aria-hidden="true"></span> parte de red</li>
+        <li class="flex items-center gap-2"><span class="inline-block w-3.5 h-3.5 rounded-[3px] border-[1.5px] border-l4 bg-acc-t" aria-hidden="true"></span> parte de host</li>
+        <li class="flex items-center gap-2">Filas: tu IP, la máscara (pulsa un bit para mover el corte) y {IP.row === 'red' ? 'la red, que es IP AND máscara' : 'el broadcast: la red con los bits de host a 1'}.</li>
       </ul>
-      <div class="octs">
+      <!-- los cuatro octetos en fila; si no caben, de dos en dos o uno debajo de otro, nunca 3 + 1 -->
+      <div class="grid grid-cols-4 @max-[46rem]:grid-cols-2 @max-[26rem]:grid-cols-1 gap-3">
         {#each [0, 1, 2, 3] as q}
-          <div class="oct" data-octet={q}>
-            <label class="ov">Octeto {q + 1}
-              <input type="number" min="0" max="255" value={octs[q]} disabled={IP.busy} onchange={(e) => setOct(q, +(e.currentTarget as HTMLInputElement).value)} data-oct={q} />
+          <div class="bg-sheet border border-line rounded-[10px] p-2 grid gap-1" data-octet={q}>
+            <label class="flex justify-between items-center gap-2 text-[13px] text-mute">Octeto {q + 1}
+              <input class="w-[5.2em] leading-[inherit] font-mono text-[16px] font-bold py-1 px-2 rounded-lg border-[1.5px] border-field bg-sheet text-ink" type="number" min="0" max="255" value={octs[q]} disabled={IP.busy} onchange={(e) => setOct(q, +(e.currentTarget as HTMLInputElement).value)} data-oct={q} />
             </label>
-            <div class="g pv" aria-hidden="true">{#each PLACE as v}<span>{v}</span>{/each}</div>
-            <div class="g" role="group" aria-label="Bits del octeto {q + 1} de la IP">
+            <div class={G} aria-hidden="true">{#each PLACE as v}<span class={PV}>{v}</span>{/each}</div>
+            <div class={G} role="group" aria-label="Bits del octeto {q + 1} de la IP">
               {#each PLACE as v, j}
                 {@const i = q * 8 + j}
-                <button class="b" class:n={i < c.prefix} class:one={ipb[i] === 1} class:cut={i === c.prefix} class:cur={IP.andAt === i} aria-pressed={ipb[i] === 1} aria-label="Bit de valor {v}" disabled={IP.busy} onclick={() => flipBit(i)} data-bit={i}>{ipb[i]}</button>
+                <button class={IPBIT} class:n={i < c.prefix} class:cut={i === c.prefix} class:cur={IP.andAt === i} aria-pressed={ipb[i] === 1} aria-label="Bit de valor {v}" disabled={IP.busy} onclick={() => flipBit(i)} data-bit={i}>{ipb[i]}</button>
               {/each}
             </div>
-            <div class="g" role="group" aria-label="Bits del octeto {q + 1} de la máscara">
+            <div class={G} role="group" aria-label="Bits del octeto {q + 1} de la máscara">
               {#each PLACE as _, j}
                 {@const i = q * 8 + j}
-                <button class="b m" class:n={i < c.prefix} class:cut={i === c.prefix} class:cur={IP.andAt === i} aria-label="Máscara hasta este bit, /{i + 1}" disabled={IP.busy} onclick={() => setPrefix(i + 1)} data-mbit={i}>{mb[i]}</button>
+                <button class={MBIT} class:n={i < c.prefix} class:cut={i === c.prefix} class:cur={IP.andAt === i} aria-label="Máscara hasta este bit, /{i + 1}" disabled={IP.busy} onclick={() => setPrefix(i + 1)} data-mbit={i}>{mb[i]}</button>
               {/each}
             </div>
-            <div class="g" aria-label="Resultado del octeto {q + 1}">
+            <div class={G} aria-label="Resultado del octeto {q + 1}">
               {#each PLACE as _, j}
                 {@const i = q * 8 + j}
-                <span class="b r" class:n={i < c.prefix} class:cut={i === c.prefix} class:cur={IP.andAt === i} class:on={shown(i)}>{shown(i) || IP.andAt === i ? rb[i] : ''}</span>
+                <span class={RBIT} class:n={i < c.prefix} class:cut={i === c.prefix} class:cur={IP.andAt === i} class:on={shown(i)}>{shown(i) || IP.andAt === i ? rb[i] : ''}</span>
               {/each}
             </div>
-            <p class="res-o">{IP.row === 'red' ? 'red' : 'broadcast'} <b>{done ? octVal(q) : '?'}</b></p>
+            <p class="m-0 text-[13px] text-mute text-right">{IP.row === 'red' ? 'red' : 'broadcast'} <b class="font-mono text-[16px] text-ink">{done ? octVal(q) : '?'}</b></p>
           </div>
         {/each}
       </div>
-      <div class="rs">
-        <div class="seg" role="group" aria-label="Qué muestra la tercera fila">
-          <button class:on={IP.row === 'red'} aria-pressed={IP.row === 'red'} onclick={() => row('red')} data-row="red">Red</button>
-          <button class:on={IP.row === 'bcast'} aria-pressed={IP.row === 'bcast'} onclick={() => row('bcast')} data-row="bcast">Broadcast</button>
+      <div class="flex flex-wrap gap-x-4 gap-y-2 items-center mt-3">
+        <div class="flex gap-0.5 bg-paper-2 p-1 rounded-full" role="group" aria-label="Qué muestra la tercera fila">
+          {#each [['red', 'Red'], ['bcast', 'Broadcast']] as const as [r, t]}
+            <button class="border-0 bg-transparent py-1 px-3 rounded-full font-display font-bold text-[15px] cursor-pointer text-ink-2 whitespace-nowrap aria-pressed:bg-ink aria-pressed:text-paper" aria-pressed={IP.row === r} onclick={() => row(r)} data-row={r}>{t}</button>
+          {/each}
         </div>
-        {#if !done}<span class="mut">Pulsa <b>Calcular la red</b> en Pruébalo tú para rellenar la tercera fila.</span>{/if}
+        {#if !done}<span class="mut text-[14.5px]">Pulsa <b>Calcular la red</b> en Pruébalo tú para rellenar la tercera fila.</span>{/if}
       </div>
-      <dl class="out" data-result>
-        <div><dt>Red</dt><dd data-net>{I.net}/{c.prefix}</dd></div>
-        <div><dt>Broadcast</dt><dd data-bcast>{I.bcast}</dd></div>
-        <div><dt>Primer equipo</dt><dd>{I.first}</dd></div>
-        <div><dt>Último equipo</dt><dd>{I.last}</dd></div>
-        <div><dt>Equipos posibles</dt><dd data-hosts>{I.usable.toLocaleString('es')}{#if c.prefix <= 30} <small>= 2<sup>{I.hostBits}</sup> − 2</small>{/if}</dd></div>
-        <div><dt>Clase (histórica)</dt><dd>{classOf(c.ip)}</dd></div>
+      <dl class="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-2 m-0 mt-3 *:bg-sheet-2 *:rounded-lg *:py-2 *:px-3" data-result>
+        <div><dt class={DT}>Red</dt><dd class={DD} data-net>{I.net}/{c.prefix}</dd></div>
+        <div><dt class={DT}>Broadcast</dt><dd class={DD} data-bcast>{I.bcast}</dd></div>
+        <div><dt class={DT}>Primer equipo</dt><dd class={DD}>{I.first}</dd></div>
+        <div><dt class={DT}>Último equipo</dt><dd class={DD}>{I.last}</dd></div>
+        <div><dt class={DT}>Equipos posibles</dt><dd class={DD} data-hosts>{I.usable.toLocaleString('es')}{#if c.prefix <= 30} <small class="font-normal text-[13px] text-mute">= 2<sup>{I.hostBits}</sup> − 2</small>{/if}</dd></div>
+        <div><dt class={DT}>Clase (histórica)</dt><dd class={DD}>{classOf(c.ip)}</dd></div>
       </dl>
-      <p class="why"><b>{KIND_NAME[k]}.</b> {KIND_WHY[k]}</p>
+      <p class="text-[14.5px] text-ink-2 m-0 mt-3"><b>{KIND_NAME[k]}.</b> {KIND_WHY[k]}</p>
     </section>
   {/if}
 
   {#if d?.k === 'bin'}
-    <section aria-labelledby="bin-h" class="drill">
-      <div class="hd"><h2 id="bin-h">Binario a mano</h2><span class="msg">{IP.binDone.length} de {d.targets.length}</span></div>
-      <ol class="tg">
-        {#each d.targets as t, i}<li class:ok={i < IP.binAt || IP.binDone.length > i} class:now={i === IP.binAt}>{t}</li>{/each}
+    <!-- aquí es el primer hijo: sin la raya de separación -->
+    <section aria-labelledby="bin-h">
+      <div class={HD}><h2 id="bin-h" class={H2}>Binario a mano</h2><span class={MSG}>{IP.binDone.length} de {d.targets.length}</span></div>
+      <ol class="list-none my-3 mx-0 p-0 flex flex-wrap gap-2">
+        {#each d.targets as t, i}
+          {@const ok = i < IP.binAt || IP.binDone.length > i}
+          <li class={['font-mono font-bold text-[15px] py-1 px-3 rounded-full', ok ? 'bg-ok-t text-ok-ink line-through' : i === IP.binAt ? 'bg-ink text-paper' : 'bg-paper-2 text-ink-2']}>{t}</li>
+        {/each}
       </ol>
       {#if target !== undefined}
-        <p class="goal">Enciende los bits que suman <b data-target>{target}</b>.</p>
-        <div class="oct one">
-          <div class="g pv" aria-hidden="true">{#each PLACE as v}<span>{v}</span>{/each}</div>
-          <div class="g" role="group" aria-label="Bits del número">
-            {#each PLACE as v, j}<button class="b big" class:one={(IP.byte & (128 >> j)) !== 0} aria-pressed={(IP.byte & (128 >> j)) !== 0} aria-label="Bit de valor {v}" onclick={() => flipByte(j)} data-byte={j}>{(IP.byte & (128 >> j)) !== 0 ? 1 : 0}</button>{/each}
+        <p class="text-[16px] m-0 mb-2">Enciende los bits que suman <b class="font-mono text-[22px]" data-target>{target}</b>.</p>
+        <div class="bg-sheet border border-line rounded-[10px] p-2 grid gap-1 max-w-[26rem]">
+          <div class={G} aria-hidden="true">{#each PLACE as v}<span class={PV}>{v}</span>{/each}</div>
+          <div class={G} role="group" aria-label="Bits del número">
+            {#each PLACE as v, j}<button class="h-11 rounded-md border-[1.5px] font-mono font-bold text-[18px] grid place-items-center p-0 cursor-pointer border-line-2 bg-sheet-2 text-ink-2 aria-pressed:bg-ink aria-pressed:border-ink aria-pressed:text-paper" aria-pressed={(IP.byte & (128 >> j)) !== 0} aria-label="Bit de valor {v}" onclick={() => flipByte(j)} data-byte={j}>{(IP.byte & (128 >> j)) !== 0 ? 1 : 0}</button>{/each}
           </div>
-          <p class="sum" class:ok={IP.byte === target}>
+          <p class={['mt-1 mx-0 mb-0 font-mono text-[15px]', IP.byte === target ? 'text-ok-ink font-bold' : 'text-ink-2']}>
             {#if IP.byte}{PLACE.filter((v) => IP.byte & v).join(' + ')} = <b>{IP.byte}</b>{:else}todos a 0 = <b>0</b>{/if}
             {#if IP.byte === target} ¡Correcto!{:else if IP.byte > target} Te pasas: apaga alguno.{/if}
           </p>
         </div>
       {:else}
-        <p class="sum ok" data-bin-done>¡Hecho! Los {d.targets.length} números en binario.</p>
+        <p class="mt-1 mx-0 mb-0 font-mono text-[15px] text-ok-ink font-bold" data-bin-done>¡Hecho! Los {d.targets.length} números en binario.</p>
       {/if}
-      <p class="mut">Truco: empieza por el bit más grande que quepa (128, 64, 32…) y ve restando.</p>
+      <p class={MUT}>Truco: empieza por el bit más grande que quepa (128, 64, 32…) y ve restando.</p>
     </section>
   {/if}
 
   {#if d?.k === 'cls'}
-    <section aria-labelledby="cls-h" class="drill">
-      <div class="hd"><h2 id="cls-h">¿Qué tipo de dirección es?</h2><span class="msg">{clsDone} de {d.items.length}</span></div>
-      <div class="tbl" role="table">
-        <div class="tr th" role="row"><span role="columnheader">Dirección</span>{#each CATS as ct}<span role="columnheader">{CAT_NAME[ct]}</span>{/each}</div>
-        {#each d.items as it}
-          <div class="tr" role="row" class:right={IP.clsRes?.[it] === true} class:wrong={IP.clsRes?.[it] === false}>
-            <span class="it" role="rowheader"><code>{it}</code>{#if IP.clsRes?.[it] === false}<small>{catOf(it).why}</small>{/if}</span>
+    <section aria-labelledby="cls-h" class={DRILL}>
+      <div class={HD}><h2 id="cls-h" class={H2}>¿Qué tipo de dirección es?</h2><span class={MSG}>{clsDone} de {d.items.length}</span></div>
+      <!-- en el teléfono cada dirección es una tarjeta con botones rotulados -->
+      <div class="grid gap-0.5 max-sm:gap-2 mt-3 overflow-x-auto max-sm:overflow-visible" role="table">
+        <div class="{TR} text-[12.5px] text-mute text-center max-sm:hidden" role="row"><span class="text-left" role="columnheader">Dirección</span>{#each CATS as ct}<span role="columnheader">{CAT_NAME[ct]}</span>{/each}</div>
+        {#each d.items as it, n}
+          <div class={[TR, 'max-sm:flex max-sm:flex-wrap max-sm:p-2', mark(IP.clsRes?.[it], n)]} role="row">
+            <span class="grid max-sm:flex-[1_0_100%]" role="rowheader"><code class="text-[14.5px] bg-transparent p-0">{it}</code>{#if IP.clsRes?.[it] === false}<small class="text-[12.5px] text-bad-ink">{catOf(it).why}</small>{/if}</span>
             {#each CATS as ct}
-              <span role="cell"><button class="lb" class:on={IP.S.ans[it] === ct} aria-pressed={IP.S.ans[it] === ct} aria-label="{it}: {CAT_NAME[ct]}" onclick={() => ansCls(it, ct)} data-cls={it} data-cat={ct}><i aria-hidden="true"></i><span class="ct" aria-hidden="true">{ct === 'novale' ? 'No vale' : CAT_NAME[ct]}</span></button></span>
+              <span class="grid place-items-center max-sm:block" role="cell"><button class="group w-9 h-8 sm:pointer-coarse:w-11 pointer-coarse:h-10 rounded-lg border-[1.5px] border-field bg-sheet cursor-pointer grid place-items-center aria-pressed:bg-ink aria-pressed:border-ink max-sm:w-auto max-sm:h-10 max-sm:py-0 max-sm:px-3 max-sm:gap-2 max-sm:flex max-sm:items-center" aria-pressed={IP.S.ans[it] === ct} aria-label="{it}: {CAT_NAME[ct]}" onclick={() => ansCls(it, ct)} data-cls={it} data-cat={ct}><i class="w-3 h-3 rounded-full max-sm:border-[1.5px] max-sm:border-field group-aria-pressed:bg-paper max-sm:group-aria-pressed:border-paper" aria-hidden="true"></i><span class="hidden max-sm:inline max-sm:text-[14px] max-sm:text-ink-2 max-sm:whitespace-nowrap max-sm:group-aria-pressed:text-paper" aria-hidden="true">{ct === 'novale' ? 'No vale' : CAT_NAME[ct]}</span></button></span>
             {/each}
           </div>
         {/each}
       </div>
-      <div class="acts">
+      <div class={ACTS}>
         <button class="btn pri sm" onclick={checkCls} disabled={clsDone < d.items.length} data-check-cls>Comprobar</button>
         {#if IP.clsRes}
           {@const bad = Object.values(IP.clsRes).filter((x) => !x).length}
-          <span class="res" class:ok={!bad} data-cls-result={bad ? 'bad' : 'ok'}>{bad ? `${bad} mal. Debajo de cada una tienes el porqué.` : '¡Todas bien!'}</span>
+          <span class={res(!bad)} data-cls-result={bad ? 'bad' : 'ok'}>{bad ? `${bad} mal. Debajo de cada una tienes el porqué.` : '¡Todas bien!'}</span>
         {/if}
       </div>
     </section>
   {/if}
 
   {#if d?.k === 'same'}
-    <section aria-labelledby="same-h" class="drill">
-      <div class="hd"><h2 id="same-h">¿Están en la misma red?</h2><span class="msg">{sameDone} de {d.pairs.length}</span></div>
-      <p class="mut">El primero lleva su prefijo. Usa la calculadora de arriba si lo necesitas.</p>
-      <ol class="pairs">
+    <section aria-labelledby="same-h" class={DRILL}>
+      <div class={HD}><h2 id="same-h" class={H2}>¿Están en la misma red?</h2><span class={MSG}>{sameDone} de {d.pairs.length}</span></div>
+      <p class={MUT}>El primero lleva su prefijo. Usa la calculadora de arriba si lo necesitas.</p>
+      <ol class="list-none m-0 mt-3 p-0 grid gap-1">
         {#each d.pairs as [a, b], i}
-          <li class:right={IP.sameRes?.[i] === true} class:wrong={IP.sameRes?.[i] === false}>
-            <span class="pp"><code>{a}</code> y <code>{b}</code></span>
-            <span class="yn">
-              <button class="btn sm" class:on={IP.S.ans['same' + i] === 'si'} aria-pressed={IP.S.ans['same' + i] === 'si'} onclick={() => ansSame(i, 'si')} data-same={i} data-v="si">Misma red</button>
-              <button class="btn sm" class:on={IP.S.ans['same' + i] === 'no'} aria-pressed={IP.S.ans['same' + i] === 'no'} onclick={() => ansSame(i, 'no')} data-same={i} data-v="no">Otra red</button>
+          {@const r = IP.sameRes?.[i]}
+          <li class={['flex flex-wrap justify-between items-center gap-2 p-2 rounded-lg', r === true ? 'bg-ok-t' : r === false ? 'bg-bad-t' : 'bg-sheet-2']}>
+            <span><code class="text-[14.5px]">{a}</code> y <code class="text-[14.5px]">{b}</code></span>
+            <span class="flex gap-1">
+              <button class="btn sm aria-pressed:bg-ink aria-pressed:text-paper aria-pressed:border-ink" aria-pressed={IP.S.ans['same' + i] === 'si'} onclick={() => ansSame(i, 'si')} data-same={i} data-v="si">Misma red</button>
+              <button class="btn sm aria-pressed:bg-ink aria-pressed:text-paper aria-pressed:border-ink" aria-pressed={IP.S.ans['same' + i] === 'no'} onclick={() => ansSame(i, 'no')} data-same={i} data-v="no">Otra red</button>
             </span>
           </li>
         {/each}
       </ol>
-      <div class="acts">
+      <div class={ACTS}>
         <button class="btn pri sm" onclick={checkSame} disabled={sameDone < d.pairs.length} data-check-same>Comprobar</button>
         {#if IP.sameRes}
           {@const bad = Object.values(IP.sameRes).filter((x) => !x).length}
-          <span class="res" class:ok={!bad} data-same-result={bad ? 'bad' : 'ok'}>{bad ? `${bad} mal. Calcula la red de los dos con el mismo prefijo.` : '¡Todas bien!'}</span>
+          <span class={res(!bad)} data-same-result={bad ? 'bad' : 'ok'}>{bad ? `${bad} mal. Calcula la red de los dos con el mismo prefijo.` : '¡Todas bien!'}</span>
         {/if}
       </div>
     </section>
   {/if}
 </div>
-
-<style>
-  .bits { flex: 1; min-height: 0; overflow: auto; padding: 16px 20px; display: grid; gap: 24px; align-content: start; container-type: inline-size; }
-  .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  h2 { font-size: 20px; margin: 0; }
-  .msg { font-family: var(--fm); font-size: 13px; color: var(--mute); }
-  .mut { color: var(--mute); font-size: 14.5px; margin: 8px 0 0; }
-  .kind { font-size: 14px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); }
-  .kind.k-privada { background: var(--ok-t); color: var(--ok-ink); }
-  .kind.k-publica, .kind.k-doc { background: var(--acc-t); color: var(--acc-d); }
-  .kind.k-apipa, .kind.k-loopback { background: var(--warn-t); color: var(--warn-ink); }
-  .pf { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 12px 0 8px; }
-  .pl { font-size: 14px; color: var(--mute); }
-  .stp { display: flex; align-items: center; gap: 4px; background: var(--paper-2); border-radius: 999px; padding: 4px; }
-  .stp button { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--sheet); font-size: 18px; font-weight: 700; cursor: pointer; color: var(--ink); }
-  .stp button:disabled { opacity: 0.55; cursor: not-allowed; }
-  .stp output { font-family: var(--fm); font-weight: 700; font-size: 17px; min-width: 3.2ch; text-align: center; }
-  .mk { font-size: 14px; color: var(--ink-2); }
-  .mk code { font-size: 15px; }
-  .leg { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13.5px; color: var(--ink-2); }
-  .leg li { display: flex; align-items: center; gap: 8px; }
-  .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid var(--l3); background: var(--ok-t); }
-  .sw.h { border-color: var(--l4); background: var(--acc-t); }
-  /* los cuatro octetos en fila; si no caben, de dos en dos o uno debajo de otro, nunca 3 + 1 */
-  .octs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  @container (max-width: 46rem) { .octs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @container (max-width: 26rem) { .octs { grid-template-columns: minmax(0, 1fr); } }
-  .oct { background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; padding: 8px; display: grid; gap: 4px; }
-  .oct.one { max-width: 26rem; }
-  .ov { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--mute); }
-  .ov input { width: 5.2em; font: inherit; font-family: var(--fm); font-size: 16px; font-weight: 700; padding: 4px 8px; border-radius: 8px; border: 1.5px solid var(--field); background: var(--sheet); color: var(--ink); }
-  .g { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; }
-  .pv span { font-family: var(--fm); font-size: 11px; color: var(--mute); text-align: center; }
-  .b { height: 32px; border-radius: 6px; border: 1.5px solid var(--l4); background: var(--acc-t); font-family: var(--fm); font-weight: 700; font-size: 15px; color: var(--ink-2); display: grid; place-items: center; padding: 0; }
-  .b.n { border-color: var(--l3); background: var(--ok-t); }
-  button.b { cursor: pointer; }
-  button.b:disabled { cursor: not-allowed; }
-  .b.one { color: var(--paper); background: var(--l4); }
-  .b.n.one { background: var(--ok-ink); border-color: var(--ok-ink); }
-  .b.m { background: var(--sheet-2); }
-  .b.m.n { background: var(--ok-t); }
-  .b.r { background: var(--sheet-2); border-style: dashed; color: var(--ink); }
-  .b.r.on { border-style: solid; }
-  .b.cut { box-shadow: -4px 0 0 -1px var(--ink); }
-  .b.cur { outline: 3px solid var(--coach); outline-offset: 1px; }
-  .b.big { height: 44px; font-size: 18px; border-color: var(--line-2); background: var(--sheet-2); }
-  .b.big.one { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-  .res-o { margin: 0; font-size: 13px; color: var(--mute); text-align: right; }
-  .res-o b { font-family: var(--fm); font-size: 16px; color: var(--ink); }
-  .rs { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 12px; }
-  .seg { display: flex; gap: 2px; background: var(--paper-2); padding: 4px; border-radius: 999px; }
-  .seg button { border: 0; background: none; padding: 4px 12px; border-radius: 999px; font-family: var(--fd); font-weight: 700; font-size: 15px; cursor: pointer; color: var(--ink-2); white-space: nowrap; }
-  .seg button.on { background: var(--ink); color: var(--paper); }
-  .rs .mut { margin: 0; }
-  .out { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 8px; margin: 12px 0 0; }
-  .out div { background: var(--sheet-2); border-radius: 8px; padding: 8px 12px; }
-  .out dt { font-size: 13px; color: var(--mute); }
-  .out dd { margin: 0; font-family: var(--fm); font-weight: 700; font-size: 16px; }
-  .out small { font-weight: 400; font-size: 13px; color: var(--mute); }
-  .why { font-size: 14.5px; color: var(--ink-2); margin: 12px 0 0; }
-  .drill { border-top: 1.5px dashed var(--line-2); padding-top: 16px; }
-  .bits > .drill:first-child { border-top: 0; padding-top: 0; }
-  .tg { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .tg li { font-family: var(--fm); font-weight: 700; font-size: 15px; padding: 4px 12px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); }
-  .tg li.now { background: var(--ink); color: var(--paper); }
-  .tg li.ok { background: var(--ok-t); color: var(--ok-ink); text-decoration: line-through; }
-  .goal { font-size: 16px; margin: 0 0 8px; }
-  .goal b { font-family: var(--fm); font-size: 22px; }
-  .sum { margin: 4px 0 0; font-family: var(--fm); font-size: 15px; color: var(--ink-2); }
-  .sum.ok { color: var(--ok-ink); font-weight: 700; }
-  .tbl { display: grid; gap: 2px; margin-top: 12px; overflow-x: auto; }
-  .tr { display: grid; grid-template-columns: minmax(9rem, 1.6fr) repeat(5, minmax(3.4rem, 1fr)); gap: 4px; align-items: center; padding: 4px 8px; border-radius: 8px; }
-  .tr:nth-child(even) { background: var(--sheet-2); }
-  .tr.right { background: var(--ok-t); }
-  .tr.wrong { background: var(--bad-t); }
-  .th { font-size: 12.5px; color: var(--mute); text-align: center; }
-  .th span:first-child { text-align: left; }
-  .it { display: grid; }
-  .it code { font-size: 14.5px; background: none; padding: 0; }
-  .it small { font-size: 12.5px; color: var(--bad-ink); }
-  [role='cell'] { display: grid; place-items: center; }
-  .lb { width: 36px; height: 32px; border-radius: 8px; border: 1.5px solid var(--field); background: var(--sheet); cursor: pointer; display: grid; place-items: center; }
-  .lb i { width: 12px; height: 12px; border-radius: 50%; }
-  .lb.on { background: var(--ink); border-color: var(--ink); }
-  .lb.on i { background: var(--paper); }
-  .ct { display: none; }
-  .pairs { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; }
-  .pairs li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px; border-radius: 8px; background: var(--sheet-2); }
-  .pairs li.right { background: var(--ok-t); }
-  .pairs li.wrong { background: var(--bad-t); }
-  .pp code { font-size: 14.5px; }
-  .yn { display: flex; gap: 4px; }
-  .yn .on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
-  .res { font-size: 14.5px; color: var(--bad-ink); }
-  .res.ok { color: var(--ok-ink); font-weight: 700; }
-  @media (pointer: coarse) {
-    .b { height: 40px; }
-    .lb { width: 44px; height: 40px; }
-  }
-  @media (max-width: 40rem) {
-    .bits { padding: 12px; }
-    .b { font-size: 16px; }
-    /* en el teléfono cada dirección es una tarjeta con botones rotulados */
-    .tbl { overflow: visible; gap: 8px; }
-    .tr { grid-template-columns: 1fr; padding: 8px; background: var(--sheet-2); }
-    .tr.th { display: none; }
-    .tr { display: flex; flex-wrap: wrap; gap: 4px; }
-    .it { flex: 1 0 100%; }
-    [role='cell'] { display: block; }
-    .lb { width: auto; height: 40px; padding: 0 12px; gap: 8px; display: flex; align-items: center; }
-    .lb i { border: 1.5px solid var(--field); }
-    .lb.on i { border-color: var(--paper); }
-    .ct { display: inline; font-size: 14px; color: var(--ink-2); white-space: nowrap; }
-    .lb.on .ct { color: var(--paper); }
-  }
-</style>
