@@ -5,6 +5,7 @@
   import BadgeIcon from './BadgeIcon.svelte';
   import GitHubMark from './GitHubMark.svelte';
   import { sync } from '../progress/sync.svelte';
+  import CardStudio from '../card/CardStudio.svelte';
 
   let { totals }: { totals: Record<string, { concepts: number; lessons: number; challenges: number }> } = $props();
   const LOGIN_MSG: Record<string, string> = {
