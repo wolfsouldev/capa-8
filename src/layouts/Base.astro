@@ -14,24 +14,46 @@ const nav = [
   { href: '/ubicacion/', label: '¿Por dónde empiezo?', id: 'ubicacion' },
   { href: '/perfil/', label: 'Mi progreso', id: 'perfil' },
 ];
+// en móvil «Mi progreso» se oculta: sigue a mano en el marcador de XP de la cabecera
 ---
 <!doctype html>
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // pinta la última cuenta conocida antes de que cargue nada (ver sync.svelte.ts)
+      (function () {
+        try {
+          var c = JSON.parse(localStorage.getItem('capa8-cuenta-ui') || 'null'), d = document.documentElement;
+          if (c && (c.s === 'in' || c.s === 'anon')) d.dataset.acct = c.s;
+          var a = c && c.s === 'in' && (c.avd || c.av);
+          if (a && /^(data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+|https:\/\/avatars\.githubusercontent\.com\/[\w\/.?=&%-]+)$/.test(a)) d.style.setProperty('--acct-av', 'url("' + a + '")');
+        } catch (e) {}
+      })();
+    </script>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>{full}</title>
     <meta name="description" content={desc} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#f6f1e6" />
+    <slot name="head" />
   </head>
   <body class={bare ? 'bare' : ''}>
-    <header class="top">
-      <div class="wrap row">
-        <a href="/" class="home" aria-label="Capa 8, inicio"><Logo /></a>
-        <nav aria-label="Principal">
-          {nav.map((n) => <a href={n.href} class={active === n.id ? 'on' : ''}>{n.label}</a>)}
+    <header class="top sticky top-0 z-20 bg-paper-glass backdrop-blur-[8px] border-b border-line max-[60rem]:relative">
+      <div class="wrap flex items-center gap-6 h-16 max-[60rem]:h-auto max-[60rem]:flex-wrap max-[60rem]:gap-x-3 max-[60rem]:gap-y-2 max-[60rem]:py-2">
+        <a href="/" class="no-underline" aria-label="Capa 8, inicio"><Logo /></a>
+        <nav aria-label="Principal" class="flex gap-1 mr-auto max-[60rem]:order-3 max-[60rem]:w-full max-[60rem]:overflow-x-auto max-[60rem]:mr-0 max-[60rem]:[scrollbar-width:none]">
+          {nav.map((n) => (
+            <a
+              href={n.href}
+              class:list={[
+                'font-display font-bold text-[15.5px] no-underline py-2 px-3 rounded-full whitespace-nowrap max-[60rem]:flex-none max-sm:text-[14.5px] max-sm:px-2',
+                active === n.id ? 'on text-ink bg-sheet shadow-[inset_0_0_0_1.5px_var(--ink)]' : 'text-ink-2 hover:bg-paper-2 hover:text-ink',
+                n.id === 'perfil' && 'max-sm:hidden',
+              ]}
+            >{n.label}</a>
+          ))}
         </nav>
         <HudXp client:load />
         <Account client:load />
