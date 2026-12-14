@@ -37,13 +37,3 @@
     {/if}
   {/snippet}
 </Quiz>
-
-<style>
-  .prev { font-size: 16px; margin-bottom: 16px; }
-  .rec { margin: 8px 0 16px; padding: 16px 16px; border-radius: 10px; background: var(--sheet); border: 1.5px solid var(--ink); }
-  h4 { font-size: 22px; margin: 4px 0 8px; }
-  .per { list-style: none; padding: 0; display: grid; gap: 8px; margin: 0 0 8px; }
-  .per li { display: grid; grid-template-columns: 100px 1fr 40px; gap: 8px; align-items: center; font-family: var(--fm); font-size: 13px; }
-  .per b { font-family: var(--fd); font-size: 15px; }
-  .bt { display: flex; flex-wrap: wrap; gap: 8px; }
-</style>
