@@ -6,8 +6,12 @@
 //   otros dispositivos, que se junta aquí. Al salir de la página se sube lo pendiente.
 // - Al cerrar sesión se borra el progreso de este navegador (pensado para ordenadores compartidos):
 //   queda en la cuenta.
+// - La última cuenta conocida (con el avatar en miniatura) se recuerda en `capa8-cuenta-ui` para
+//   pintarla al instante en cada página mientras se comprueba la sesión (sin parpadeo). Hasta
+//   que esa comprobación termina no se sube nada.
 import { store } from './store.svelte';
 import { merge, same, sanitize } from './merge';
+import { avatarAt } from '../card/data';
 
 export interface Account {
   id: number;
