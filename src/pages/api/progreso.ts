@@ -22,11 +22,9 @@ const parse = (s: unknown) => {
 export const GET: APIRoute = async (ctx) => {
   if (!enabled()) return json({ enabled: false, user: null });
   try {
-    const user = await currentUser(ctx);
-    if (!user) return json({ enabled: true, user: null });
-    const r = await (await db()).execute({ sql: 'SELECT data, updated_at FROM progress WHERE user_id = ?', args: [user.id] });
-    const row = r.rows[0];
-    return json({ enabled: true, user, data: row ? parse(row.data) : empty(), updatedAt: row ? String(row.updated_at) : null });
+    const s = await currentUserWithProgress(ctx);
+    if (!s) return json({ enabled: true, user: null });
+    return json({ enabled: true, user: s.user, data: s.data ? parse(s.data) : empty(), updatedAt: s.updatedAt });
   } catch (e) {
     console.error('GET progreso', e);
     return json({ enabled: true, user: null, error: 'db' }, 503);
