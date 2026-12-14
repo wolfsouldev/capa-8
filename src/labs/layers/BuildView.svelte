@@ -42,35 +42,42 @@
   const done = $derived(LY.S.items.filter((i) => LY.S.cls[i] != null).length);
 </script>
 
-<div class="build">
-  <section class="pz" aria-labelledby="pz-h">
-    <div class="hd">
-      <h2 id="pz-h">Arma la trama</h2>
+<div class="grid min-h-0 flex-1 content-start gap-6 overflow-auto px-5 py-4">
+  <section aria-labelledby="pz-h">
+    <div class={hd}>
+      <h2 class="m-0 text-[20px]" id="pz-h">Arma la trama</h2>
       {#if UI.mode === 'libre'}
         <label>Mensaje
-          <select value={pz.msg} onchange={(e) => setMsg((e.currentTarget as HTMLSelectElement).value as Msg)} id="pzmsg">
+          <select class="appearance-auto" value={pz.msg} onchange={(e) => setMsg((e.currentTarget as HTMLSelectElement).value as Msg)} id="pzmsg">
             <option value="web">{MSG_NAME.web}</option><option value="dns">{MSG_NAME.dns}</option><option value="ping">{MSG_NAME.ping}</option>
           </select>
         </label>
-      {:else}<span class="msg">{MSG_NAME[pz.msg]}</span>{/if}
+      {:else}<span class={msgc}>{MSG_NAME[pz.msg]}</span>{/if}
     </div>
-    <p class="mut">Coloca las piezas en el orden en que salen por el cable, de izquierda a derecha.{pz.decoys ? ' Ojo: sobran piezas.' : ''}</p>
-    <div class="slots" aria-label="Trama" style:grid-template-columns={`repeat(${pz.slots.length}, minmax(0, 1fr))`}>
+    <p class="mx-0 mt-1 mb-3 text-[14.5px] text-mute">Coloca las piezas en el orden en que salen por el cable, de izquierda a derecha.{pz.decoys ? ' Ojo: sobran piezas.' : ''}</p>
+    <div class="grid gap-1" aria-label="Trama" style:grid-template-columns={`repeat(${pz.slots.length}, minmax(0, 1fr))`}>
       {#each pz.slots as s, i}
-        <button class="slot {s ? layerCls(PIECES[s].layer) : ''}" class:empty={!s} class:right={LY.pzRes?.[i] === true} class:wrong={LY.pzRes?.[i] === false} disabled={!s} onclick={() => removePiece(i)} data-slot={i} title={s ? 'Pulsa para quitarla' : 'Hueco vacío'}>
+        <button
+          class={[
+            'min-h-14 min-w-0 rounded-lg border-2 px-2 py-1 text-[14px] font-bold wrap-anywhere',
+            s ? `cursor-pointer ${PIECE[PIECES[s].layer]}` : 'cursor-default border-dashed border-line-2 bg-sheet-2 font-mono text-mute',
+            LY.pzRes?.[i] === true && 'outline-3 outline-offset-2 outline-ok',
+            LY.pzRes?.[i] === false && 'outline-3 outline-offset-2 outline-bad',
+          ]}
+          disabled={!s} onclick={() => removePiece(i)} data-slot={i} title={s ? 'Pulsa para quitarla' : 'Hueco vacío'}>
           {s ? PIECES[s].name : i + 1}
         </button>
       {/each}
     </div>
-    <div class="tray">
+    <div class="mt-3 flex flex-wrap gap-2">
       {#each pz.tray as p}
-        <button class="pc {layerCls(PIECES[p].layer)}" disabled={pz.slots.includes(p) || !pz.slots.includes(null)} onclick={() => placePiece(p)} data-piece={p}>{PIECES[p].name}</button>
+        <button class="cursor-pointer rounded-full border-0 px-4 py-2 text-[14px] font-bold disabled:cursor-not-allowed disabled:bg-paper-2 disabled:text-mute disabled:line-through {PIECE[PIECES[p].layer]}" disabled={pz.slots.includes(p) || !pz.slots.includes(null)} onclick={() => placePiece(p)} data-piece={p}>{PIECES[p].name}</button>
       {/each}
     </div>
-    <div class="acts">
+    <div class={acts}>
       <button class="btn pri sm" onclick={checkPz} disabled={pz.slots.includes(null)} data-check-pz>Comprobar la trama</button>
       {#if LY.pzRes}
-        <span class="res" class:ok={LY.pzRes.every(Boolean)} data-pz-result={LY.pzRes.every(Boolean) ? 'ok' : 'bad'}>
+        <span class={['text-[14.5px]', LY.pzRes.every(Boolean) ? 'font-bold text-ok-ink' : 'text-bad-ink']} data-pz-result={LY.pzRes.every(Boolean) ? 'ok' : 'bad'}>
           {LY.pzRes.every(Boolean) ? '¡Correcto! Así sale por el cable.' : `${LY.pzRes.filter((x) => !x).length} pieza(s) fuera de su sitio. La de fuera es la de la capa más baja.`}
         </span>
         {#if LY.pzRes.every(Boolean)}
