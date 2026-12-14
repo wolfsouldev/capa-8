@@ -286,14 +286,4 @@
   :global(#pk-net .burst.bad) { stroke: var(--bad); }
   :global(#pk-net .xm) { stroke: var(--bad); stroke-width: 4; stroke-linecap: round; }
   @keyframes bst { to { r: 34; opacity: 0; } }
-  .cap { display: flex; gap: 12px; align-items: flex-start; padding: 8px 16px; border-top: 1px solid var(--line); background: var(--sheet-2); min-height: 62px; }
-  .cap .n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-family: var(--fd); font-weight: 800; font-size: 14px; }
-  .cap p { margin: 0; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); }
-  .pan { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  @media (max-width: 40rem) {
-    .pan { flex: none; overflow-x: auto; overscroll-behavior-x: contain; }
-    .pan > svg.net { flex: none; min-width: 760px; height: auto; aspect-ratio: 1000 / 560; }
-    .pan > svg.net { touch-action: pan-x pan-y; }
-    .net .dv { touch-action: none; }
-  }
 </style>
