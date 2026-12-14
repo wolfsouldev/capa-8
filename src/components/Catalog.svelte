@@ -32,18 +32,21 @@
   const LBL: Record<ModState, string> = { disponible: 'Disponible', 'en-curso': 'En curso', completado: 'Completado', convalidado: 'Convalidado', bloqueado: 'Bloqueado', pronto: 'Próximamente' };
   const lvDone = (l: LevelId) => MODULES.filter((m) => m.level === l && isDone(store.p, m.id)).length;
   // siguiente recomendado: el primero listo y no completado cuyos prerrequisitos estén hechos
+  const SEL = 'rounded-lg border-[1.5px] border-field bg-sheet p-2 font-[inherit] text-[15px] leading-[inherit]';
+  const TAG: Record<ModState, string> = { disponible: 'bg-ink text-paper', 'en-curso': 'bg-acc-t text-acc-d', completado: 'bg-ok-t text-ok-ink', convalidado: 'bg-ok-t text-ok-ink', bloqueado: 'bg-bad-t text-bad-ink', pronto: 'bg-paper-2' };
+  const seg = (on: boolean) => ['cursor-pointer rounded-full border-0 px-3 py-2 font-display text-[14px] font-bold', on ? 'bg-ink text-paper' : 'bg-transparent text-ink-2'];
   const rec = $derived(MODULES.find((m) => m.ready && !isDone(store.p, m.id) && st(m.id) !== 'bloqueado')?.id);
 </script>
 
-<div class="filters sheet">
-  <input type="search" placeholder="Busca un tema: VLAN, DNS, máscara, cable…" bind:value={q} aria-label="Buscar un módulo" data-search />
-  <div class="row">
-    <select bind:value={lv} aria-label="Nivel"><option value="">Todos los niveles</option>{#each LEVELS as l}<option value={l.id}>{l.name}</option>{/each}</select>
-    <select bind:value={bl} aria-label="Bloque"><option value="">Todos los bloques</option>{#each BLOCKS as b}<option value={b.id}>{b.name}</option>{/each}</select>
-    <div class="seg" role="group" aria-label="Estado">
-      <button class:on={only === ''} onclick={() => (only = '')}>Todos</button>
-      <button class:on={only === 'listos'} onclick={() => (only = 'listos')} data-only="listos">Con laboratorio</button>
-      <button class:on={only === 'pendientes'} onclick={() => (only = 'pendientes')}>Por hacer</button>
+<div class="sheet sticky top-[72px] z-5 mb-6 grid gap-2 px-4 py-3 max-[760px]:static max-[760px]:top-0">
+  <input class="rounded-full border-[1.5px] border-ink bg-surface-bright px-4 py-2 font-[inherit] text-[17px] leading-[inherit]" type="search" placeholder="Busca un tema: VLAN, DNS, máscara, cable…" bind:value={q} aria-label="Buscar un módulo" data-search />
+  <div class="flex flex-wrap items-center gap-2">
+    <select class={SEL} bind:value={lv} aria-label="Nivel"><option value="">Todos los niveles</option>{#each LEVELS as l}<option value={l.id}>{l.name}</option>{/each}</select>
+    <select class={SEL} bind:value={bl} aria-label="Bloque"><option value="">Todos los bloques</option>{#each BLOCKS as b}<option value={b.id}>{b.name}</option>{/each}</select>
+    <div class="flex rounded-full bg-paper-2 p-1" role="group" aria-label="Estado">
+      <button class={seg(only === '')} onclick={() => (only = '')}>Todos</button>
+      <button class={seg(only === 'listos')} onclick={() => (only = 'listos')} data-only="listos">Con laboratorio</button>
+      <button class={seg(only === 'pendientes')} onclick={() => (only = 'pendientes')}>Por hacer</button>
     </div>
   </div>
 </div>
