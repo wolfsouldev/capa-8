@@ -27,6 +27,7 @@ pnpm build        # genera .vercel/output (páginas estáticas + una función pa
 - `src/progress/store.svelte.ts`: XP, rangos, insignias, prerrequisitos, ubicación y exámenes.
 - `src/progress/merge.ts` y `sync.svelte.ts`: fusión de progresos y sincronización con la cuenta.
 - `src/pages/api/` y `src/server/`: login con GitHub, sesiones y progreso en Turso.
+- `src/card/`: la credencial 3D de Mi progreso (`IdCard.svelte`, opciones en `CardStudio.svelte`, datos en `data.ts`, PNG en `capture.ts`) y su página pública `src/pages/tarjeta/[login].astro`.
 
 ## Cuenta con GitHub
 
