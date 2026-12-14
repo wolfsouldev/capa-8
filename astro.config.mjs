@@ -2,6 +2,7 @@
 import { defineConfig, envField } from 'astro/config';
 import svelte from '@astrojs/svelte';
 import vercel from '@astrojs/vercel';
+import tailwindcss from '@tailwindcss/vite';
 
 const secret = () => envField.string({ context: 'server', access: 'secret', optional: true });
 
