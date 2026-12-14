@@ -17,8 +17,4 @@
   };
 </script>
 
-<svg class="bi" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">{@html P[id] ?? P['modulo-1']}</svg>
-
-<style>
-  .bi { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-</style>
+<svg class="flex-none fill-none stroke-current stroke-[1.7] [stroke-linecap:round] [stroke-linejoin:round]" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">{@html P[id] ?? P['modulo-1']}</svg>
