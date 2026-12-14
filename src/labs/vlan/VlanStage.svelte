@@ -121,11 +121,11 @@
 </svg>
 </div>
 
-<div class="pill" id="hlbar">
-  <span class="pl">VLAN</span>
-  <button class="chip" class:on={VS.hl == null} data-hl="" onclick={() => setHl(null)}>Ninguna</button>
+<div class="pill flex items-center gap-2 px-2 py-1 rounded-xl border border-line bg-sheet overflow-x-auto" id="hlbar">
+  <span class="flex-none px-2 font-display font-bold text-[12px] tracking-[0.03em]">VLAN</span>
+  <button class={[chip, VS.hl == null && chipOn]} data-hl="" onclick={() => setHl(null)}>Ninguna</button>
   {#each ids() as v}
-    <button class="chip" class:on={VS.hl === v} data-hl={v} title={S.vlans[v].name} onclick={() => setHl(v)}><i style="background:{color(v)}"></i>{v}</button>
+    <button class={[chip, VS.hl === v && chipOn]} data-hl={v} title={S.vlans[v].name} onclick={() => setHl(v)}><i style="background:{color(v)}"></i>{v}</button>
   {/each}
 </div>
 
