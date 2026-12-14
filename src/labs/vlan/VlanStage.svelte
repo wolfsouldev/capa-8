@@ -173,12 +173,11 @@
   .dn.sm { font-size: 11.5px; }
   .dsub { font: 400 11.5px var(--fb); fill: var(--ink-2); }
   .dmono { font: 500 10px var(--fm); fill: var(--mute); }
+  /* paquetes animados: los crea state.svelte.ts */
   :global(#pk-vlan .pkt .body) { stroke: var(--on-color); stroke-width: 1.6; }
   :global(#pk-vlan .pkt .flap) { fill: none; stroke: var(--on-color-soft); stroke-width: 1.3; }
   :global(#pk-vlan .pkt .tagp) { transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.3s; transform-box: fill-box; transform-origin: 100% 50%; }
-  :global {
-    .js #pk-vlan .pkt .tagp.off { transform: scale(0); opacity: 0; }
-  }
+  :global(.js #pk-vlan .pkt .tagp.off) { transform: scale(0); opacity: 0; }
   :global(#pk-vlan .pkt .tg) { stroke: var(--on-color); stroke-width: 1.3; }
   :global(#pk-vlan .pkt .tgt) { fill: var(--on-color); font: 700 8.5px var(--fm); }
   :global(#pk-vlan .pkt .lbg) { fill: var(--ink); }
