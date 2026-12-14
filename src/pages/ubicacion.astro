@@ -4,15 +4,10 @@ import Placement from '../components/Placement.svelte';
 ---
 <Base title="¿Por dónde empiezo?" active="ubicacion" desc="Prueba de ubicación: 15 preguntas para saber en qué nivel empezar.">
   <div class="wrap">
-    <section class="sheet tape box">
-      <h1>¿Por dónde empiezo?</h1>
-      <p class="lead">15 preguntas que van de lo más básico a lo avanzado. No cuenta para la nota ni da XP: solo te dice en qué nivel empezar y convalida lo que ya dominas. Si no sabes una, contesta lo que creas: es mejor que adivinar a ciegas.</p>
+    <section class="sheet tape mt-6 p-[clamp(24px,4vw,48px)]">
+      <h1 class="text-[clamp(32px,4.4vw,48px)] my-2">¿Por dónde empiezo?</h1>
+      <p class="text-[18px] text-ink-2 max-w-[44em] mb-6">15 preguntas que van de lo más básico a lo avanzado. No cuenta para la nota ni da XP: solo te dice en qué nivel empezar y convalida lo que ya dominas. Si no sabes una, contesta lo que creas: es mejor que adivinar a ciegas.</p>
       <Placement client:load />
     </section>
   </div>
 </Base>
-<style>
-  .box { margin-top: 24px; padding: clamp(24px, 4vw, 48px); }
-  h1 { font-size: clamp(32px, 4.4vw, 48px); margin: 8px 0 8px; }
-  .lead { font-size: 18px; color: var(--ink-2); max-width: 44em; margin-bottom: 24px; }
-</style>
