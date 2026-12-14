@@ -99,96 +99,31 @@
         onclick={() => pick(h.id)}
         onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && pick(h.id)}
       >
-        <rect x={h.x - CW / 2} y={h.y - CH / 2} width={CW} height={CH} rx="11" class="bx" filter="url(#ish)" />
-        <rect x={h.x - CW / 2} y={h.y - CH / 2} width="9" height={CH} rx="4" class="nb" />
-        <rect x={h.x - CW / 2 + 18} y={h.y - 18} width="36" height="36" rx="8" class="tile" />
+        <rect x={h.x - CW / 2} y={h.y - CH / 2} width={CW} height={CH} rx="11" class={['[transition:stroke_0.2s,fill_0.2s]', box(mk, IP.sel === h.id)]} filter="url(#ish)" />
+        <rect x={h.x - CW / 2} y={h.y - CH / 2} width="9" height={CH} rx="4" class={NETFILL[cols[k]] ?? 'fill-cable-2'} />
+        <rect x={h.x - CW / 2 + 18} y={h.y - 18} width="36" height="36" rx="8" class="fill-paper-2" />
         <g class="gl">{@html glyph(h.kind === 'pc' ? 'pc' : h.kind === 'printer' ? 'printer' : h.kind === 'router' ? 'router' : 'server', h.x - CW / 2 + 36, h.y)}</g>
-        <text x={h.x - CW / 2 + 64} y={h.y - 13} class="dn">{h.name}</text>
-        <text x={h.x - CW / 2 + 64} y={h.y + 6} class="di" class:no={!isIp(h.ip)}>{h.ip ? `${h.ip}/${h.prefix}` : 'sin IP'}</text>
-        <text x={h.x - CW / 2 + 64} y={h.y + 23} class="dg">{h.kind === 'router' ? 'gateway del aula' : h.gw ? `gateway ${h.gw}` : 'sin gateway'}</text>
+        <text x={h.x - CW / 2 + 64} y={h.y - 13} class="font-display font-bold text-[15px] fill-ink">{h.name}</text>
+        <text x={h.x - CW / 2 + 64} y={h.y + 6} class={['font-mono text-[13px] font-semibold', isIp(h.ip) ? 'fill-ink' : 'fill-bad-ink']}>{h.ip ? `${h.ip}/${h.prefix}` : 'sin IP'}</text>
+        <text x={h.x - CW / 2 + 64} y={h.y + 23} class="font-mono text-[11px] fill-mute">{h.kind === 'router' ? 'gateway del aula' : h.gw ? `gateway ${h.gw}` : 'sin gateway'}</text>
       </g>
     {/each}
     <g id="pk-ip"></g>
   </svg>
 </div>
 
-<div class="cap" aria-live="polite">
-  <span class="n">{IP.capN}</span>
-  <p>{@html IP.cap || 'Usa <b>Pruébalo tú</b> para hacer un ping. Pulsa un equipo para ver su configuración.'}</p>
+<div class="flex gap-3 items-start py-2 px-4 border-t border-line bg-sheet-2 min-h-[62px]" aria-live="polite">
+  <span class="flex-none w-7 h-7 rounded-full bg-ink text-paper grid place-items-center font-display font-extrabold text-[14px]">{IP.capN}</span>
+  <p class="m-0 text-[15.5px] leading-[1.45] text-ink-2">{@html IP.cap || 'Usa <b>Pruébalo tú</b> para hacer un ping. Pulsa un equipo para ver su configuración.'}</p>
 </div>
 
 <style>
-  .top { padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--sheet-2); min-height: 56px; }
-  .nets { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; margin: 0; font-size: 14px; color: var(--ink-2); }
-  .nl { font-size: 13px; color: var(--mute); }
-  .ng { display: inline-flex; gap: 8px; align-items: center; }
-  .ng i { width: 12px; height: 12px; border-radius: 3px; background: var(--mute); }
-  .ng code { font-size: 13px; }
-  .ng.l3 i { background: var(--l3); }
-  .ng.l4 i { background: var(--l4); }
-  .ng.l7 i { background: var(--l7); }
-  .ng.l1 i { background: var(--l1); }
-  .ng.l8 i { background: var(--l8); }
-  .look { border-left: 4px solid var(--bad); padding-left: 12px; }
-  .look.same { border-color: var(--ok); }
-  .lt { margin: 0 0 4px; font-size: 14.5px; }
-  .rows { display: grid; grid-template-columns: auto auto 1fr; gap: 2px 12px; align-items: baseline; font-size: 14px; }
-  .rl { color: var(--mute); font-size: 13px; }
-  .ipx { font-size: 15px; background: none; padding: 0; }
-  .ipx .n { background: var(--ok-t); color: var(--ok-ink); font-weight: 700; border-radius: 4px; padding: 0 2px; }
-  .ipx .np { color: var(--ok-ink); font-weight: 700; text-decoration: underline dashed; text-underline-offset: 3px; }
-  .rn { color: var(--ink-2); }
-  .vd { margin: 4px 0 0; font-weight: 700; font-size: 14.5px; color: var(--bad-ink); }
-  .look.same .vd { color: var(--ok-ink); }
-  svg.ipmap { flex: 1; min-height: 0; width: 100%; display: block; user-select: none; }
-  .cb { stroke: var(--signal); stroke-width: 3.5; stroke-linecap: round; fill: none; }
-  .cb.wan { stroke: var(--cable-2); stroke-dasharray: 8 6; }
-  .cl { fill: var(--sheet); stroke: var(--line-2); stroke-width: 1.5; }
-  .inet.in .cl { stroke: var(--acc); stroke-width: 3; }
-  .inet.ok .cl { stroke: var(--ok); stroke-width: 3; fill: var(--ok-t); }
-  .inet.bad .cl { stroke: var(--bad); stroke-width: 3; fill: var(--bad-t); }
-  .cn { font-family: var(--fd); font-weight: 700; font-size: 16px; fill: var(--ink); text-anchor: middle; }
-  .cs { font-family: var(--fm); font-size: 11.5px; fill: var(--ink-2); text-anchor: middle; }
-  .swb { fill: var(--hw-body); }
-  .led { fill: var(--hw-port); stroke: var(--hw-dim); }
-  .led.on { fill: var(--led); }
-  .swn { font-family: var(--fm); font-size: 10px; font-weight: 600; fill: var(--code-ink); letter-spacing: 0.03em; }
-  .dv { cursor: pointer; }
-  .dv:focus-visible { outline: none; }
-  .dv:focus-visible .bx { stroke: var(--acc); stroke-width: 3; }
-  .bx { fill: var(--sheet); stroke: var(--line-2); stroke-width: 1.4; transition: stroke 0.2s, fill 0.2s; }
-  .nb { fill: var(--cable-2); }
-  .dv.l3 .nb { fill: var(--l3); }
-  .dv.l4 .nb { fill: var(--l4); }
-  .dv.l7 .nb { fill: var(--l7); }
-  .dv.l1 .nb { fill: var(--l1); }
-  .dv.l8 .nb { fill: var(--l8); }
-  .tile { fill: var(--paper-2); }
+  /* el dibujo del equipo llega con {@html}; los paquetes los crea run.svelte.ts */
   .gl :global(*) { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .dn { font-family: var(--fd); font-weight: 700; font-size: 15px; fill: var(--ink); }
-  .di { font-family: var(--fm); font-size: 13px; font-weight: 600; fill: var(--ink); }
-  .di.no { fill: var(--bad-ink); }
-  .dg { font-family: var(--fm); font-size: 11px; fill: var(--mute); }
-  .dv:hover .bx { stroke: var(--ink-2); }
-  .dv.sel .bx { stroke: var(--acc); stroke-width: 3; }
-  .dv.in .bx { stroke: var(--acc); stroke-width: 3; fill: var(--acc-t); }
-  .dv.ok .bx { stroke: var(--ok); stroke-width: 3; fill: var(--ok-t); }
-  .dv.warn .bx { stroke: var(--warn); stroke-width: 3; fill: var(--warn-t); }
-  .dv.bad .bx { stroke: var(--bad); stroke-width: 3; fill: var(--bad-t); }
   :global(#pk-ip .pkt rect:first-child) { fill: var(--ink); }
   :global(#pk-ip .pkt path) { stroke: var(--paper); }
   :global(#pk-ip .pkt.rep rect:first-child) { fill: var(--ok); }
   :global(#pk-ip .pkt .lb rect) { fill: var(--ink); }
   :global(#pk-ip .pkt.rep .lb rect) { fill: var(--ok-ink); }
   :global(#pk-ip .pkt text) { font-family: var(--fm); font-size: 11px; fill: var(--paper); }
-  .cap { display: flex; gap: 12px; align-items: flex-start; padding: 8px 16px; border-top: 1px solid var(--line); background: var(--sheet-2); min-height: 62px; }
-  .cap .n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-family: var(--fd); font-weight: 800; font-size: 14px; }
-  .cap p { margin: 0; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); }
-  .pan { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  @media (max-width: 40rem) {
-    .pan { flex: none; overflow-x: auto; overscroll-behavior-x: contain; }
-    .pan > svg.ipmap { flex: none; min-width: 760px; height: auto; aspect-ratio: 1000 / 560; }
-    .rows { grid-template-columns: auto 1fr; }
-    .rn { grid-column: 2; }
-  }
 </style>
