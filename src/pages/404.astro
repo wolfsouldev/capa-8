@@ -3,72 +3,49 @@ import Base from '../layouts/Base.astro';
 ---
 
 <Base title="Ruta no encontrada">
-  <section class="wrap missing">
-    <div class="copy">
-      <p class="kicker">ERROR 404 · PAQUETE PERDIDO</p>
-      <h1>Esta ruta todavía no está en la tabla de enrutamiento.</h1>
-      <p class="lead">
+  <section class="wrap min-h-[min(680px,calc(100vh_-_180px))] grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-12 items-center py-16 max-[760px]:grid-cols-[1fr] max-[760px]:gap-7 max-[760px]:py-10">
+    <div>
+      <p class="kicker font-mono text-[13px] text-acc-d tracking-[0.08em]">ERROR 404 · PAQUETE PERDIDO</p>
+      <h1 class="text-[clamp(40px,5.2vw,68px)] leading-none mt-3 mb-5">Esta ruta todavía no está en la tabla de enrutamiento.</h1>
+      <p class="max-w-[30em] text-ink-2 text-[20px]">
         No encontramos la página que buscas. Revisa la dirección o vuelve al inicio para
         continuar explorando el curso.
       </p>
-      <div class="cta">
+      <div class="flex flex-wrap gap-2 mt-6">
         <a class="btn pri" href="/">Volver al inicio</a>
         <a class="btn" href="/catalogo/">Explorar el catálogo</a>
       </div>
     </div>
 
-    <figure class="network" aria-label="Diagrama de una red buscando una ruta">
-      <svg viewBox="0 0 520 360" role="img">
-        <path class="cable" d="M92 246 C160 246 154 112 238 112 S330 246 428 246" />
-        <path class="cable faint" d="M92 246 C180 246 178 292 260 292 S340 246 428 246" />
-        <circle class="node n1" cx="92" cy="246" r="28" />
-        <circle class="node n2" cx="238" cy="112" r="28" />
-        <circle class="node n3" cx="428" cy="246" r="28" />
-        <rect class="router" x="202" y="214" width="116" height="62" rx="10" />
-        <path class="router-line" d="M220 235h80M220 252h48" />
-        <circle class="led" cx="286" cy="251" r="4" />
-        <g class="packet">
+    <figure class="m-0 p-[18px] bg-sheet border border-line rounded-xl shadow-sheet-lg max-[760px]:-order-1" aria-label="Diagrama de una red buscando una ruta">
+      <svg viewBox="0 0 520 360" role="img" class="block w-full h-auto overflow-visible">
+        <path class="fill-none stroke-acc stroke-5 [stroke-linecap:round]" d="M92 246 C160 246 154 112 238 112 S330 246 428 246" />
+        <path class="fill-none stroke-line-2 stroke-5 [stroke-linecap:round] [stroke-dasharray:8_9]" d="M92 246 C180 246 178 292 260 292 S340 246 428 246" />
+        <circle class="fill-l1 stroke-ink stroke-3" cx="92" cy="246" r="28" />
+        <circle class="fill-warn stroke-ink stroke-3" cx="238" cy="112" r="28" />
+        <circle class="fill-l3 stroke-ink stroke-3" cx="428" cy="246" r="28" />
+        <rect class="fill-ink stroke-ink stroke-3" x="202" y="214" width="116" height="62" rx="10" />
+        <path class="fill-none stroke-paper stroke-4 [stroke-linecap:round]" d="M220 235h80M220 252h48" />
+        <circle class="fill-ok" cx="286" cy="251" r="4" />
+        <g class="packet fill-l8 stroke-sheet stroke-2 [filter:drop-shadow(0_3px_3px_var(--shade))]">
           <rect x="-16" y="-11" width="32" height="22" rx="4" />
-          <path d="M-12 -7L0 2 12 -7" />
+          <path d="M-12 -7L0 2 12 -7" class="fill-none stroke-[1.5]" />
         </g>
-        <text x="92" y="309" text-anchor="middle">origen</text>
-        <text class="label-soon" x="238" y="64" text-anchor="middle">próximamente</text>
-        <text x="428" y="309" text-anchor="middle">destino</text>
+        <text x="92" y="309" text-anchor="middle" class="font-mono text-[13px] fill-ink-2">origen</text>
+        <text class="font-hand text-[24px] fill-l8" x="238" y="64" text-anchor="middle">próximamente</text>
+        <text x="428" y="309" text-anchor="middle" class="font-mono text-[13px] fill-ink-2">destino</text>
       </svg>
     </figure>
   </section>
 </Base>
 
 <style>
-  .missing { min-height: min(680px, calc(100vh - 180px)); display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 48px; align-items: center; padding-block: 64px; }
-  .kicker { font-family: var(--fm); font-size: 13px; color: var(--acc-d); letter-spacing: 0.08em; }
-  h1 { font-size: clamp(40px, 5.2vw, 68px); line-height: 1; margin: 12px 0 20px; }
-  .lead { max-width: 30em; color: var(--ink-2); font-size: 20px; }
-  .cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
-  .network { margin: 0; padding: 18px; background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg); }
-  .network svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .cable { fill: none; stroke: var(--acc); stroke-width: 5; stroke-linecap: round; }
-  .cable.faint { stroke: var(--line-2); stroke-dasharray: 8 9; }
-  .node { fill: var(--paper); stroke: var(--ink); stroke-width: 3; }
-  .n1 { fill: var(--l1); }
-  .n2 { fill: var(--warn); }
-  .n3 { fill: var(--l3); }
-  .router { fill: var(--ink); stroke: var(--ink); stroke-width: 3; }
-  .router-line { fill: none; stroke: var(--paper); stroke-width: 4; stroke-linecap: round; }
-  .led { fill: var(--ok); }
-  .packet { fill: var(--l8); stroke: var(--sheet); stroke-width: 2; filter: drop-shadow(0 3px 3px var(--shade)); }
-  .packet path { fill: none; stroke: var(--sheet); stroke-width: 1.5; }
-  text { font-family: var(--fm); font-size: 13px; fill: var(--ink-2); }
-  .label-soon { font-family: var(--fh); font-size: 24px; fill: var(--l8); }
+  /* el paquete viaja de origen a destino pasando por el nodo de arriba */
   .packet { animation: travel 4s ease-in-out infinite; }
   @keyframes travel {
     0% { transform: translate(92px, 246px); }
     45%, 55% { transform: translate(238px, 112px); }
     100% { transform: translate(428px, 246px); }
-  }
-  @media (max-width: 760px) {
-    .missing { grid-template-columns: 1fr; gap: 28px; padding-block: 40px; }
-    .network { order: -1; }
   }
   @media (prefers-reduced-motion: reduce) {
     .packet { animation: none; transform: translate(238px, 112px); }
