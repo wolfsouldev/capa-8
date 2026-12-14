@@ -13,25 +13,18 @@
 </script>
 
 {#if store.loaded && lm && last}
-  <div class="cont sheet" data-continue-home>
+  <div class="sheet mt-8 flex flex-wrap items-center justify-between gap-4 border-2 border-ink px-6 py-4 shadow-[0_4px_0_var(--ink)]" data-continue-home>
     <div>
-      <h3>Sigue con «{lm.title}»</h3>
-      <ul class="meta">
+      <h3 class="mt-1 mb-0.5 text-[24px]">Sigue con «{lm.title}»</h3>
+      <ul class="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0 text-[15px] text-ink-2">
         <li>Módulo {lm.n}, modo {modeName(last.mode).toLowerCase()}</li>
         <li>{xp} XP, rango {rank.name}</li>
         <li>{done} {done === 1 ? 'módulo completado' : 'módulos completados'}</li>
       </ul>
     </div>
-    <div class="bt">
+    <div class="flex flex-wrap gap-2">
       <a class="btn pri" href={`/m/${lm.id}/${last.mode}/`}>Continuar</a>
       {#if next && next.id !== lm.id}<a class="btn" href={`/m/${next.id}/`}>Siguiente: {next.title}</a>{/if}
     </div>
   </div>
 {/if}
-
-<style>
-  .cont { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding: 16px 24px; border: 2px solid var(--ink); box-shadow: 0 4px 0 var(--ink); margin-top: 32px; }
-  h3 { font-size: 24px; margin: 4px 0 2px; }
-  .meta { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; color: var(--ink-2); font-size: 15px; }
-  .bt { display: flex; flex-wrap: wrap; gap: 8px; }
-</style>
