@@ -8,14 +8,13 @@ export function getStaticPaths() {
 const { l } = Astro.props as { l: Level };
 ---
 <Base title={`Certificado · ${l.name}`} bare>
-  <div class="wrap page"><Certificate client:load level={l.id} /></div>
+  <div class="wrap mt-6 print:m-0 print:w-full"><Certificate client:load level={l.id} /></div>
 </Base>
 <style is:global>
-  .page { margin-top: 24px; }
+  /* al imprimir: hoja A4 apaisada sin la cabecera del sitio (Base.astro) ni los botones del certificado */
   @media print {
     @page { size: A4 landscape; margin: 10mm; }
     header.top, .no-print { display: none !important; }
     body { background: var(--surface-bright) !important; }
-    .page { margin: 0; width: 100%; }
   }
 </style>
