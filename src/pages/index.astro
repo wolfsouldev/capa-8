@@ -63,105 +63,57 @@ const fig = 'sheet p-4 m-0 [&_svg]:w-full [&_svg]:h-auto [&_svg]:block';
 
   <div class="wrap"><HomeContinue client:load /></div>
 
-  <section class="wrap how">
-    <h2>Cada tema, cinco formas de aprenderlo</h2>
-    <ol class="modes">
+  <section class="wrap mt-18">
+    <h2 class={h2}>Cada tema, cinco formas de aprenderlo</h2>
+    <ol class="list-none p-0 grid grid-cols-5 gap-3 max-[960px]:grid-cols-2">
       {MODES.map((m, i) => (
-        <li><span class="n">{i + 1}</span><b>{m.name}</b><p>{m.blurb}</p></li>
+        <li class="bg-sheet border-[1.5px] border-line rounded-xl p-4 relative"><span class="font-hand text-[40px] leading-[0.8] text-acc">{i + 1}</span><b class="block font-display text-[20px] mt-2 mb-1">{m.name}</b><p class="m-0 text-[15px] text-ink-2">{m.blurb}</p></li>
       ))}
     </ol>
   </section>
 
-  <section class="wrap lvls">
-    <h2>Tres niveles, un camino</h2>
-    <div class="lg">
+  <section class="wrap mt-18">
+    <h2 class={h2}>Tres niveles, un camino</h2>
+    <div class="grid grid-cols-3 gap-4 max-[960px]:grid-cols-[1fr]">
       {LEVELS.map((l) => {
         const ms = modulesOfLevel(l.id);
         return (
-          <a class={`lv sheet lv-${l.id}`} href={`/catalogo/#${l.id}`}>
-            <span class="ln">{l.n}</span>
-            <h3>{l.name}</h3>
-            <p>{l.blurb} <span class="rg">Del {l.range} del curso.</span></p>
-            <ul>{ms.slice(0, 5).map((m) => <li class={m.ready ? 'ok' : ''}>{m.title}</li>)}{ms.length > 5 && <li class="more">y {ms.length - 5} más…</li>}</ul>
-            <span class="go">Ver el nivel</span>
+          <a class={`sheet lv-${l.id} flex flex-col p-6 no-underline text-ink border-t-[6px] border-t-lv [transition:transform_.15s] hover:[transform:translateY(-3px)]`} href={`/catalogo/#${l.id}`}>
+            <span class="font-display font-extrabold text-[54px] leading-[0.9] text-lv">{l.n}</span>
+            <h3 class="text-[26px] my-2">{l.name}</h3>
+            <p class="text-ink-2 text-[15.5px]">{l.blurb} <span class="font-mono text-[13px] text-lv-ink">Del {l.range} del curso.</span></p>
+            <ul class="pl-[1.1em] mt-1 mb-4 text-[15px] text-mute flex-1">{ms.slice(0, 5).map((m) => <li class:list={[m.ready && "text-ink font-bold after:content-['_·_listo'] after:font-hand after:text-ok after:text-[18px] after:font-semibold"]}>{m.title}</li>)}{ms.length > 5 && <li>y {ms.length - 5} más…</li>}</ul>
+            <span class="font-display font-bold text-lv-ink">Ver el nivel</span>
           </a>
         );
       })}
     </div>
   </section>
 
-  <section class="wrap peek">
-    <div class="txt">
-      <h2>Primero lo entiendes…</h2>
-      <p>Cada concepto es una ficha corta con un dibujo, lo que tienes que recordar, cómo se ve en una red real y el error típico que comete todo el mundo.</p>
+  <section class={peek}>
+    <div>
+      <h2 class={h2}>Primero lo entiendes…</h2>
+      <p class="text-[18px] text-ink-2">Cada concepto es una ficha corta con un dibujo, lo que tienes que recordar, cómo se ve en una red real y el error típico que comete todo el mundo.</p>
       <a class="btn" href="/m/que-es-una-red/conceptos/">Leer las primeras fichas</a>
     </div>
-    <figure class="sheet fig"><Fragment set:html={figA.dg()} /><figcaption class="hand">{figA.cap}</figcaption></figure>
+    <figure class={fig}><Fragment set:html={figA.dg()} /><figcaption class="hand text-[22px] mt-2">{figA.cap}</figcaption></figure>
   </section>
-  <section class="wrap peek rev">
-    <div class="txt">
-      <h2>…y luego lo rompes en el laboratorio.</h2>
-      <p>Conectas equipos, mandas tramas y ves cada paso animado: qué aprende el switch, por dónde sale el broadcast o por qué una VLAN no llega. Con casos reales: el switch, el firewall y el servidor Proxmox de un campus.</p>
+  <section class={peek}>
+    <div class="order-2 max-[960px]:order-none">
+      <h2 class={h2}>…y luego lo rompes en el laboratorio.</h2>
+      <p class="text-[18px] text-ink-2">Conectas equipos, mandas tramas y ves cada paso animado: qué aprende el switch, por dónde sale el broadcast o por qué una VLAN no llega. Con casos reales: el switch, el firewall y el servidor Proxmox de un campus.</p>
       <a class="btn acc" href="/m/vlan-8021q/aprender/">Probar el laboratorio de VLAN</a>
     </div>
-    <figure class="sheet fig"><Fragment set:html={figB.dg()} /><figcaption class="hand">{figB.cap}</figcaption></figure>
+    <figure class={fig}><Fragment set:html={figB.dg()} /><figcaption class="hand text-[22px] mt-2">{figB.cap}</figcaption></figure>
   </section>
 
-  <section class="wrap final sheet tape">
-    <h2>¿Por dónde empiezo?</h2>
-    <p>Si nunca has tocado una red, empieza por el módulo 1. Si ya sabes algo, haz la <b>prueba de ubicación</b> (15 preguntas, unos 8 minutos): te dice tu nivel y convalida lo que ya dominas.</p>
-    <div class="cta">
+  <section class="wrap sheet tape mt-20 p-8 text-center">
+    <h2 class={h2}>¿Por dónde empiezo?</h2>
+    <p class="max-w-[40em] mx-auto my-0 text-[18px] text-ink-2">Si nunca has tocado una red, empieza por el módulo 1. Si ya sabes algo, haz la <b>prueba de ubicación</b> (15 preguntas, unos 8 minutos): te dice tu nivel y convalida lo que ya dominas.</p>
+    <div class={`${cta} justify-center`}>
       <a class="btn pri" href="/m/que-es-una-red/">Módulo 1: ¿Qué es una red?</a>
       <a class="btn" href="/ubicacion/">Hacer la prueba de ubicación</a>
       <a class="btn ghost" href="/catalogo/">Ver todo el catálogo</a>
     </div>
   </section>
 </Base>
-
-<style>
-  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 32px; align-items: center; padding-top: clamp(32px, 6vw, 72px); }
-  h1 { font-size: clamp(40px, 6.2vw, 76px); line-height: 1; margin: 8px 0 16px; letter-spacing: -0.02em; }
-  .lead { font-size: 20px; color: var(--ink-2); max-width: 34em; }
-  .cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
-  .big { font-size: 18px; padding: 12px 24px; }
-  .note { margin-top: 16px; font-size: 26px; }
-  .art svg { width: 100%; height: auto; }
-  .pkt { filter: drop-shadow(0 3px 3px var(--shade)); }
-  h2 { font-size: clamp(28px, 3.6vw, 40px); margin: 0 0 16px; }
-  .how { margin-top: 72px; }
-  .modes { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; counter-reset: x; }
-  .modes li { background: var(--sheet); border: 1.5px solid var(--line); border-radius: 12px; padding: 16px; position: relative; }
-  .modes .n { font-family: var(--fh); font-size: 40px; line-height: 0.8; color: var(--acc); }
-  .modes b { display: block; font-family: var(--fd); font-size: 20px; margin: 8px 0 4px; }
-  .modes p { margin: 0; font-size: 15px; color: var(--ink-2); }
-  .lvls { margin-top: 72px; }
-  .lg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .lv { display: flex; flex-direction: column; padding: 24px; text-decoration: none; color: var(--ink); border-top: 6px solid var(--lv); transition: transform 0.15s; }
-  .lv:hover { transform: translateY(-3px); }
-  .ln { font-family: var(--fd); font-weight: 800; font-size: 54px; line-height: 0.9; color: var(--lv); }
-  .lv h3 { font-size: 26px; margin: 8px 0; }
-  .lv .rg { font-family: var(--fm); font-size: 13px; color: var(--lv-ink); }
-  .lv h3 small { font-family: var(--fm); font-size: 13px; color: var(--lv-ink); font-weight: 500; }
-  .lv p { color: var(--ink-2); font-size: 15.5px; }
-  .lv ul { padding-left: 1.1em; margin: 4px 0 16px; font-size: 15px; color: var(--mute); flex: 1; }
-  .lv li.ok { color: var(--ink); font-weight: 700; }
-  .lv li.ok::after { content: ' · listo'; font-family: var(--fh); color: var(--ok); font-size: 18px; font-weight: 600; }
-  .go { font-family: var(--fd); font-weight: 700; color: var(--lv-ink); }
-  .peek { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 32px; align-items: center; margin-top: 80px; }
-  .peek.rev .txt { order: 2; }
-  .peek p { font-size: 18px; color: var(--ink-2); }
-  .fig { padding: 16px; margin: 0; }
-  .fig :global(svg) { width: 100%; height: auto; display: block; }
-  .fig figcaption { font-size: 22px; margin-top: 8px; }
-  .final { margin-top: 80px; padding: 32px; text-align: center; }
-  .final p { max-width: 40em; margin: 0 auto; font-size: 18px; color: var(--ink-2); }
-  .final .cta { justify-content: center; }
-  @media (max-width: 960px) {
-    .hero, .peek { grid-template-columns: 1fr; }
-    .peek.rev .txt { order: 0; }
-    .modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .lg { grid-template-columns: 1fr; }
-    .art { max-width: 460px; }
-  }
-  @media (prefers-reduced-motion: reduce) { .pkt { display: none; } }
-</style>
