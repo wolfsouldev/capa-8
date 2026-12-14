@@ -354,70 +354,74 @@
     </div>
   </section>
 
-  <aside class="side">
-    <div class="sp">
-      <div class="stabs" role="tablist">
-        <button role="tab" aria-selected={UI.side === 'guia'} class:on={UI.side === 'guia'} data-side="guia" onclick={() => { UI.side = 'guia'; lab.note('side-guia'); }}>{sideLabel}</button>
-        <button role="tab" aria-selected={UI.side === 'ficha'} class:on={UI.side === 'ficha'} data-side="ficha" onclick={() => { UI.side = 'ficha'; lab.note('side-ficha'); }}>{lab.fichaLabel}</button>
-        <button class="ib" onclick={reset} title="Reiniciar el escenario" aria-label="Reiniciar el escenario">
-          <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
+  <aside class={['[grid-area:side] grid gap-2 min-h-0 max-[60rem]:contents', UI.big ? 'grid-rows-[minmax(0,0.42fr)_minmax(0,1.58fr)]' : 'grid-rows-[minmax(0,1fr)_minmax(0,1.05fr)]']}>
+    <div class="sp {card} max-[60rem]:[grid-area:guide]">
+      <div class="flex items-center gap-1 px-2 pt-2 border-b border-line" role="tablist">
+        <button class={stab} role="tab" aria-selected={UI.side === 'guia'} data-side="guia" onclick={() => { UI.side = 'guia'; lab.note('side-guia'); }}>{sideLabel}</button>
+        <button class={stab} role="tab" aria-selected={UI.side === 'ficha'} data-side="ficha" onclick={() => { UI.side = 'ficha'; lab.note('side-ficha'); }}>{lab.fichaLabel}</button>
+        <button class={ib} onclick={reset} title="Reiniciar el escenario" aria-label="Reiniciar el escenario">
+          <svg class="w-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
         </button>
       </div>
-      <div class="side-body">
+      <div class="side-body overflow-auto px-4 pt-4 pb-6 text-[16px] leading-[1.55] max-[60rem]:overflow-visible max-[60rem]:pb-5">
         {#if !ready}
           <p class="mut">Cargando el laboratorio…</p>
         {:else if UI.side === 'ficha'}
           <lab.Ficha />
         {:else if mode === 'aprender'}
           {@const done = !!doneMap?.lessons[L.id]}
-          <h2 class="ttl">{L.title}</h2>
+          <h2 class={ttl}>{L.title}</h2>
           {@render pager('Lección', li, lessons.length, done ? ', completada' : '')}
           {#if done && !lessonDone}
-            <div class="again" data-again>
-              <span>Ya completaste esta lección. Puedes repetirla para practicar{li < lessons.length - 1 ? ' o seguir con la siguiente' : ''}.</span>
+            <div class="flex items-center gap-2 mb-3 px-3 py-2 rounded-[10px] bg-ok-t text-[14.5px] text-ok-ink" data-again>
+              <span class="flex-1">Ya completaste esta lección. Puedes repetirla para practicar{li < lessons.length - 1 ? ' o seguir con la siguiente' : ''}.</span>
               {#if li < lessons.length - 1}<button class="btn sm" onclick={() => go(li + 1)}>Siguiente lección</button>{/if}
             </div>
           {/if}
           <div class="intro prose">{@html L.intro}</div>
-          <ul class="pts">
-            {#each L.points as [, t]}<li>{@html t}</li>{/each}
+          <ul class="grid gap-2 list-none p-0 mt-2 mb-1">
+            {#each L.points as [, t]}<li class="px-3 py-2 rounded-r-lg border-l-[3px] border-l-l2 bg-sheet-2 text-[15px] text-ink-2">{@html t}</li>{/each}
           </ul>
-          <h3 class="sh">Paso a paso <span>{steps.filter(Boolean).length}/{L.steps.length}</span></h3>
-          <ol class="stps">
+          <h3 class={sh}>Paso a paso <span class={shn}>{steps.filter(Boolean).length}/{L.steps.length}</span></h3>
+          <ol class="grid gap-2 list-none p-0 m-0">
             {#each L.steps as s, k}
-              <li class="stp" class:done={steps[k]} class:cur={k === cur} class:lock={cur >= 0 && k > cur}>
-                <span class="ck">{steps[k] ? '✓' : k + 1}</span>
+              <li class={['stp flex gap-2 p-2 rounded-[10px] border', k === cur ? 'cur bg-key-t border-l2' : 'border-transparent', cur >= 0 && k > cur && 'opacity-50']}>
+                <span class={['grid flex-none size-6.5 place-items-center rounded-full font-display font-extrabold text-[13px]', steps[k] ? 'bg-ok text-on-color' : k === cur ? 'bg-ink text-paper' : 'bg-paper-2 text-ink-2']}>{steps[k] ? '✓' : k + 1}</span>
                 <div>
-                  <p>{@html s.t}</p>
+                  <p class={['m-0 text-[15.5px]', steps[k] && 'text-mute']}>{@html s.t}</p>
                   {#if k === cur && s.where && s.where !== UI.view}
-                    <button class="gob" onclick={() => setView(s.where!)}>Abrir {viewLabel(s.where)}</button>
+                    <button class="mt-2 px-3 py-1 rounded-full border-0 bg-acc text-on-color font-display font-bold text-[13.5px] cursor-pointer" onclick={() => setView(s.where!)}>Abrir {viewLabel(s.where)}</button>
                   {/if}
                 </div>
               </li>
             {/each}
           </ol>
-          <h3 class="sh">Comprueba que lo entendiste <span>{L.quiz.filter((x, k) => qa[k] === x.a).length}/{L.quiz.length}</span></h3>
+          <h3 class={sh}>Comprueba que lo entendiste <span class={shn}>{L.quiz.filter((x, k) => qa[k] === x.a).length}/{L.quiz.length}</span></h3>
           {#if cur >= 0}
-            <p class="lockq">Se desbloquea al terminar los pasos.</p>
+            <p class="text-[14.5px] text-mute italic">Se desbloquea al terminar los pasos.</p>
           {:else}
             {#each L.quiz as x, k}
-              <div class="qq">
-                <p class="qt">{@html x.q}</p>
-                <div class="qo">
+              <div class="qq mb-4">
+                <p class="mb-2 font-bold">{@html x.q}</p>
+                <div class="grid gap-2">
                   {#each x.opts as o, j}
-                    <button class:right={qa[k] === j && j === x.a} class:wrong={qa[k] === j && j !== x.a} disabled={qa[k] === x.a} onclick={() => answer(k, j)}>{o}</button>
+                    <button
+                      class={['px-3 py-2 rounded-lg border-[1.5px] text-left text-[15px] cursor-pointer enabled:hover:border-ink disabled:cursor-default', qa[k] !== j ? 'border-line-2 bg-sheet' : j === x.a ? 'border-ok bg-ok-t' : 'border-bad bg-bad-t']}
+                      disabled={qa[k] === x.a}
+                      onclick={() => answer(k, j)}>{o}</button
+                    >
                   {/each}
                 </div>
                 {#if qa[k] != null}
-                  <p class="why" class:g={qa[k] === x.a}>{qa[k] === x.a ? 'Correcto. ' : 'No exactamente. '}{x.why}</p>
+                  <p class={['mt-2 mb-0 p-2 rounded-lg text-[14.5px]', qa[k] === x.a ? 'bg-ok-t' : 'bg-bad-t']}>{qa[k] === x.a ? 'Correcto. ' : 'No exactamente. '}{x.why}</p>
                 {/if}
               </div>
             {/each}
           {/if}
           {#if lessonDone}
-            <div class="win">
-              <h4>¡Lección completada!</h4>
-              <p>{L.outro}</p>
+            <div class={win}>
+              <h4 class={winh}>¡Lección completada!</h4>
+              <p class="text-[15px]">{L.outro}</p>
               {#if li < lessons.length - 1}
                 <button class="btn pri sm" onclick={() => go(li + 1)}>Siguiente lección</button>
               {:else}
