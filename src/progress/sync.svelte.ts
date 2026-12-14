@@ -128,18 +128,52 @@ class Sync {
       const local = owner && owner !== String(j.user.id) ? remote : merge(sanitize($state.snapshot(store.p)), remote);
       localStorage.setItem(OWNER, String(j.user.id));
       if (!same(local, sanitize($state.snapshot(store.p)))) store.replace(local);
+      const prev = readUi();
+      const avd = prev?.s === 'in' && prev.id === j.user.id && prev.av === j.user.avatar ? (prev.avd ?? null) : null;
+      writeUi({ s: 'in', id: j.user.id, login: j.user.login, name: j.user.name, av: j.user.avatar, avd });
       this.user = j.user;
+      this.avatarData = avd;
       this.at = j.updatedAt;
       this.status = 'in';
-      if (!same(local, remote)) this.push();
+      if (!avd) this.#cacheAvatar(j.user);
+      if (!same(local, remote) || this.#dirty) this.push();
     } catch {
-      this.status = 'off';
+      this.#offline();
     }
+  }
+
+  /** sin conexión o servidor caído: si ya había una cuenta en pantalla se mantiene y se reintenta */
+  #offline() {
+    if (this.status === 'in' || this.status === 'anon') {
+      setTimeout(() => this.pull(), RETRY);
+      return;
+    }
+    this.status = 'off';
+  }
+
+  /** guarda el avatar pequeño como data: URL para pintarlo al instante en la siguiente página */
+  async #cacheAvatar(u: Account) {
+    const src = avatarAt(u.avatar, 72);
+    if (!src) return;
+    try {
+      const b = await (await fetch(src)).blob();
+      if (b.size > 40_000 || !/^image\/(png|jpeg|webp|gif)$/.test(b.type)) return;
+      const d = await new Promise<string>((ok, ko) => {
+        const fr = new FileReader();
+        fr.onload = () => ok(String(fr.result));
+        fr.onerror = ko;
+        fr.readAsDataURL(b);
+      });
+      const c = readUi();
+      if (c?.s === 'in' && c.id === u.id) writeUi({ ...c, avd: d });
+      if (this.user?.id === u.id) this.avatarData = d;
+    } catch {}
   }
 
   schedule(ms = DELAY) {
     if (this.status !== 'in') return;
     this.#dirty = true;
+    if (!this.#verified) return; // se sube en cuanto pull() confirme la sesión
     clearTimeout(this.#timer);
     this.#timer = setTimeout(() => this.push(), ms);
   }
