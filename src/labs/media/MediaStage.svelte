@@ -134,16 +134,8 @@
   :global(#pk-media .sg-ph.on) { fill: var(--on-color); filter: drop-shadow(0 0 4px var(--fiber-glow)); }
   :global(#pk-media .sg-wave) { fill: none; stroke: var(--radio); stroke-width: 2.4; stroke-linecap: round; }
   :global(#pk-media .sg-rd) { fill: var(--radio); }
-  :global(#pk-media .ring) { fill: none; stroke: var(--radio); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ring 1.05s ease-out infinite; opacity: 0; }
+  :global(#pk-media .radio-ring) { fill: none; stroke: var(--radio); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ring 1.05s ease-out infinite; opacity: 0; }
   :global(#pk-media .xm) { stroke: var(--bad); stroke-width: 4; stroke-linecap: round; }
   @keyframes ring { from { transform: scale(1); opacity: 0.8; } to { transform: scale(4); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { :global(#pk-media .ring) { animation: none; opacity: 0.5; } }
-  .cap { display: flex; gap: 12px; align-items: flex-start; padding: 8px 16px; border-top: 1px solid var(--line); background: var(--sheet-2); min-height: 62px; }
-  .cap .n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-family: var(--fd); font-weight: 800; font-size: 14px; }
-  .cap p { margin: 0; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); }
-  .pan { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  @media (max-width: 40rem) {
-    .pan { flex: none; overflow-x: auto; overscroll-behavior-x: contain; }
-    .pan > svg.map { flex: none; min-width: 760px; height: auto; aspect-ratio: 1000 / 560; }
-  }
+  @media (prefers-reduced-motion: reduce) { :global(#pk-media .radio-ring) { animation: none; opacity: 0.5; } }
 </style>
