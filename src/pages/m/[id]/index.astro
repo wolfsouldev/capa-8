@@ -92,58 +92,14 @@ const pnLink = 'flex flex-col gap-0.5 py-3 px-4 rounded-[10px] border-[1.5px] bo
       </script>
     )}
 
-    <nav class="pn" aria-label="Otros módulos">
-      {prev ? <a href={`/m/${prev.id}/`} data-prev-mod><small>Módulo anterior</small><b>{prev.n}. {prev.title}</b></a> : <span />}
-      {next && <a class="nx" href={`/m/${next.id}/`} data-next-mod><small>Módulo siguiente</small><b>{next.n}. {next.title}</b>{!next.ready && <span class="mut">próximamente</span>}</a>}
+    <nav class="grid grid-cols-2 gap-3 mt-9 border-t border-line pt-5 max-sm:grid-cols-1" aria-label="Otros módulos">
+      {prev ? <a href={`/m/${prev.id}/`} class={pnLink} data-prev-mod><small class="text-[13px] text-mute">Módulo anterior</small><b class="font-display text-[17px]">{prev.n}. {prev.title}</b></a> : <span />}
+      {next && <a class={`${pnLink} text-right max-sm:-order-1 max-sm:text-left`} href={`/m/${next.id}/`} data-next-mod><small class="text-[13px] text-mute">Módulo siguiente</small><b class="font-display text-[17px]">{next.n}. {next.title}</b>{!next.ready && <span class="mut text-[13px]">próximamente</span>}</a>}
     </nav>
   </div>
 </Base>
 <style>
-  .crumb { margin: 24px 0 8px; font-size: 14px; color: var(--mute); }
-  .crumb a { color: var(--ink-2); }
-  .hd { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: start; margin: 8px 0 24px; }
-  .num { font-family: var(--fd); font-weight: 800; font-size: clamp(64px, 9vw, 112px); line-height: 0.85; color: var(--lv); -webkit-text-stroke: 0; letter-spacing: -0.04em; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  h1 { font-size: clamp(34px, 5vw, 56px); margin: 8px 0 8px; }
-  .lead { font-size: 20px; color: var(--ink-2); max-width: 40em; }
-  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
-  .goals { padding: 24px 32px; }
-  .goals h2 { font-size: 34px; margin: 0 0 8px; }
-  .goals ul { font-size: 17px; padding-left: 1.2em; }
-  .goals li { margin: 8px 0; }
-  .pre h3 { font-size: 15px; margin: 16px 0 4px; color: var(--mute); }
-  .soon { padding: 20px; }
+  /* ModuleStatus.svelte: en la columna estrecha, los modos en dos columnas y el último a lo ancho */
   aside :global(.modes) { grid-template-columns: 1fr 1fr; }
   aside :global(.modes .md:last-child) { grid-column: 1 / -1; }
-  .grid > aside { display: grid; }
-  .cont { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
-  .cont h3 { font-size: 18px; margin: 0; }
-  .ls summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 12px; border-bottom: 1.5px dashed var(--line-2); padding: 16px 0 8px; }
-  .ls summary .n { margin-left: auto; font-family: var(--fm); font-size: 14px; color: var(--mute); }
-  .ls summary::-webkit-details-marker { display: none; }
-  .ls summary:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 4px; }
-  .cont ol { padding-left: 1.4em; margin: 8px 0; }
-  .cont li { margin: 4px 0; }
-  .cont a { color: var(--ink); }
-  .cx { columns: 1; }
-  .pn { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 36px; border-top: 1px solid var(--line); padding-top: 20px; }
-  .pn a { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--sheet); color: var(--ink); text-decoration: none; min-width: 0; }
-  .pn a:hover { border-color: var(--ink); }
-  .pn a.nx { text-align: right; }
-  .pn small { font-size: 13px; color: var(--mute); }
-  .pn b { font-family: var(--fd); font-size: 17px; }
-  .pn .mut { font-size: 13px; }
-  @media (max-width: 60rem) {
-    .grid { grid-template-columns: minmax(0, 1fr); }
-    .grid > aside { order: -1; }
-    .cont { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    .ls summary::after { content: '+'; font-family: var(--fm); font-size: 18px; color: var(--ink-2); }
-    .ls[open] summary::after { content: '−'; }
-  }
-  @media (max-width: 40rem) {
-    .pn { grid-template-columns: minmax(0, 1fr); }
-    .pn a.nx { order: -1; text-align: left; }
-    .goals { padding: 20px 20px; }
-  }
-  @media (max-width: 560px) { .hd { grid-template-columns: 1fr; } }
 </style>
