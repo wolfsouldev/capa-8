@@ -5,7 +5,9 @@
 
   const ORDER: Wire[] = ['bn', 'n', 'bv', 'v', 'ba', 'a', 'bm', 'm'];
   const COL: Record<number, string> = { 1: 'azul', 2: 'naranja', 3: 'verde', 4: 'marron' };
-  const cls = (w: Wire) => `w ${COL[WIRES[w].pair]}${WIRES[w].solid ? '' : ' str'}`;
+  // color del hilo por variable --wc: liso o rayado con blanco
+  const wc = (w: Wire) => `var(--w-${COL[WIRES[w].pair]})`;
+  const wbg = (w: Wire) => (WIRES[w].solid ? 'bg-(--wc)' : 'bg-[repeating-linear-gradient(160deg,var(--w-blanco)_0_8px,var(--wc)_8px_12px)]');
   const cur = $derived(endOf(MS.end));
   const KIND: Record<string, string> = { directo: 'Cable directo', cruzado: 'Cable cruzado', 'par-partido': 'Pares partidos', 'mal-cableado': 'Mal cableado', abierto: 'Hilos sin continuidad', vacio: 'Cable vacío' };
 
