@@ -5,6 +5,9 @@
 
   const hdrs = $derived(LY.stage?.n === 1 ? frame(LY.S.msg, LY.stage.dev === 'pc' || LY.stage.dev === 'sw' ? 'lan' : 'srv') : (LY.stage?.hdrs ?? frame(LY.S.msg, 'lan')));
   const lan = $derived(frame(LY.S.msg, 'lan'));
+  const HD: Record<number, string> = { 7: 'border-l7', 4: 'border-l4', 3: 'border-l3', 2: 'border-l2' };
+  const ORDER: Record<number, string> = { 7: 'bg-l7 text-on-color', 4: 'bg-l4 text-on-color', 3: 'bg-l3 text-on-color', 2: 'bg-l2 text-ink' };
+  const cell = 'border-b border-line px-2 py-1 text-left align-top';
   const changed = (h: Hdr, k: string) => {
     const o = lan.find((x) => x.id === h.id)?.fields.find((f) => f[0] === k)?.[1];
     const v = h.fields.find((f) => f[0] === k)?.[1];
