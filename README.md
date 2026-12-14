@@ -37,7 +37,14 @@ Es opcional: sin cuenta todo funciona igual, solo en el navegador. Con cuenta, e
 - La sesión es una cookie `httpOnly` de 30 días; en la base de datos solo queda su hash SHA-256.
 - El servidor nunca sobrescribe: fusiona lo que llega con lo guardado (`merge.ts`: unión de lo hecho, mejor nota, más estrellas), así dos dispositivos a la vez no se pisan.
 - Al cerrar sesión se borra el progreso de ese navegador (pensado para ordenadores compartidos); sigue en la cuenta.
-- Las tablas (`users`, `sessions`, `progress`) se crean solas la primera vez.
+- Las tablas (`users`, `sessions`, `progress`, `cards`) se crean solas la primera vez.
+- En la cabecera, la cuenta y un avatar pequeño quedan en `localStorage` (`capa8-cuenta-ui`) y un script inline los pinta antes de cargar nada; luego se comprueba la sesión con la API. Así el avatar no parpadea al cambiar de página.
+
+### Credencial
+
+En Mi progreso hay una tarjeta de identificación 3D: se inclina con el ratón, se gira para ver el reverso con un QR, tiene pestañas Nivel y Módulos (sin insignias) y se personaliza con color, acabado (mate, brillo u holográfico), fondo, nombre y frase. «Descargar PNG» guarda cada cara a 1020×1617 con `modern-screenshot`.
+
+Con cuenta, las opciones se guardan en `cards` y se puede activar un enlace público, `/tarjeta/<usuario>/`, que se renderiza en el servidor con vista previa para redes (`og:image` = avatar). Es privada por defecto y la página lleva `noindex`. Lo único que enseña es el nombre, el avatar de GitHub, el rango, el XP y los módulos.
 
 Variables (en Vercel, *Settings → Environment Variables*; en local, en `.env`, ver `.env.example`): `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN`. Sin las de GitHub no aparece el botón «Entrar». En `pnpm dev`, si falta `TURSO_DATABASE_URL`, se usa un archivo `local.db`.
 
