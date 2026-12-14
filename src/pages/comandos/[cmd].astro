@@ -109,24 +109,4 @@ const pnLink = 'grid gap-0.5 no-underline text-ink';
   .out :global(.c-warn) { color: var(--term-warn); }
   .out :global(.c-mute) { color: var(--term-mute); }
   .out :global(.c-prompt) { color: var(--term-prompt); }
-  .notes { margin: 0; padding: 0; list-style: none; counter-reset: n; display: grid; gap: 8px; }
-  .notes li { counter-increment: n; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 8px; }
-  .notes li::before { content: counter(n); grid-row: span 2; width: 24px; height: 24px; border-radius: 50%; background: var(--l2); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
-  .notes code { font-size: 13.5px; justify-self: start; }
-  .notes span { color: var(--ink-2); }
-  .mut { color: var(--mute); }
-  .flags { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 8px 20px; margin: 0; }
-  .flags dt code { white-space: nowrap; }
-  .flags dd { margin: 0; color: var(--ink-2); }
-  .mods { padding-left: 20px; }
-  .soon { margin-left: 8px; font-size: 13px; color: var(--mute); }
-  .pn { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 20px; margin-top: 48px; }
-  .pn a { display: grid; gap: 2px; text-decoration: none; color: var(--ink); }
-  .pn a.nx { text-align: right; }
-  .pn small { color: var(--mute); }
-  @media (max-width: 900px) {
-    .g { grid-template-columns: minmax(0, 1fr); }
-    .toc { position: static; display: none; }
-    .flags { grid-template-columns: minmax(0, 1fr); }
-  }
 </style>
