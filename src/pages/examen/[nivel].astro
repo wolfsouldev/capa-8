@@ -12,15 +12,10 @@ const pool = modulesOfLevel(l.id).flatMap((m) => (CONTENT[m.id]?.quiz ?? []).map
 ---
 <Base title={`Examen · ${l.name}`} active="catalogo">
   <div class={`wrap lv-${l.id}`}>
-    <section class="sheet tape box">
-      <h1>Examen del nivel {l.name}</h1>
-      <p class="lead">15 preguntas al azar de todos los módulos del nivel. Con un <b>75 %</b> lo apruebas, ganas 200 XP y un certificado imprimible.</p>
+    <section class="sheet tape mt-6 p-[clamp(24px,4vw,48px)] border-t-[6px] border-t-lv">
+      <h1 class="text-[clamp(32px,4.4vw,48px)] my-2 text-lv">Examen del nivel {l.name}</h1>
+      <p class="text-[18px] text-ink-2 max-w-[44em] mb-6">15 preguntas al azar de todos los módulos del nivel. Con un <b>75 %</b> lo apruebas, ganas 200 XP y un certificado imprimible.</p>
       <Exam client:load level={l.id} pool={pool} />
     </section>
   </div>
 </Base>
-<style>
-  .box { margin-top: 24px; padding: clamp(24px, 4vw, 48px); border-top: 6px solid var(--lv); }
-  h1 { font-size: clamp(32px, 4.4vw, 48px); margin: 8px 0 8px; color: var(--lv); }
-  .lead { font-size: 18px; color: var(--ink-2); max-width: 44em; margin-bottom: 24px; }
-</style>
