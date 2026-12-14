@@ -217,12 +217,7 @@
     {@const h = cardH(d)}
     {@const mk = MARK.dev[d.id]}
     <g
-      class="dv {d.kind}"
-      class:sel={NL.sel?.id === d.id}
-      class:pick={NL.pick === d.id}
-      class:ok={mk === 'ok'}
-      class:ign={mk === 'ign'}
-      class:bad={mk === 'bad'}
+      class="cursor-grab in-[.cabling]:cursor-pointer in-[.deleting]:cursor-pointer max-sm:touch-none"
       data-dev={d.name}
       role="button"
       tabindex="0"
