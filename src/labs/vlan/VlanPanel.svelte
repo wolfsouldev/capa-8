@@ -226,20 +226,19 @@
                     <td><input type="checkbox" bind:checked={vchk[v]} disabled={v === 1} aria-label="Seleccionar VLAN {v}" /></td>
                     <td>{v}</td>
                     <td>{x.name}</td>
-                    <td class="mem">{fmt(x.u.concat(x.t)) || '—'}<small>{x.u.length ? 'U: ' + fmt(x.u) : ''}{x.u.length && x.t.length ? ' · ' : ''}{x.t.length ? 'T: ' + fmt(x.t) : ''}</small></td>
+                    <td>{fmt(x.u.concat(x.t)) || '—'}<small class="block text-[11px] text-tp-mute">{x.u.length ? 'U: ' + fmt(x.u) : ''}{x.u.length && x.t.length ? ' · ' : ''}{x.t.length ? 'T: ' + fmt(x.t) : ''}</small></td>
                     <td>
-                      <button class="ic" data-ed={v} title="Editar" aria-label="Editar VLAN {v}" onclick={() => openV(v)}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M14 6l4 4" /></svg></button>
-                      <button class="ic" title="Borrar" aria-label="Borrar VLAN {v}" disabled={v === 1} onclick={() => delV([v])}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg></button>
+                      <button class={ic} data-ed={v} title="Editar" aria-label="Editar VLAN {v}" onclick={() => openV(v)}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M14 6l4 4" /></svg></button>
+                      <button class={ic} title="Borrar" aria-label="Borrar VLAN {v}" disabled={v === 1} onclick={() => delV([v])}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg></button>
                     </td>
                   </tr>
                 {/each}
               </tbody>
             </table>
           </div>
-          <div class="tf"><span>Total: {list.length}</span></div>
+          <div class={tf}><span>Total: {list.length}</span></div>
         {:else}
-          <h2 class="h2">Port Config</h2>
-          <div class="tb">
+          <div class={tb}>
             <table class="t">
               <thead>
                 <tr><th style="width:44px"><input type="checkbox" onchange={allP} aria-label="Seleccionar todos" /></th><th>Port</th><th>PVID</th><th>Ingress Checking</th><th>Acceptable Frame Types</th><th>LAG</th><th>Details</th></tr>
