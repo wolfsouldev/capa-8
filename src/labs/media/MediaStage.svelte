@@ -126,45 +126,7 @@
 </div>
 
 <style>
-  svg.map { flex: 1; min-height: 0; width: 100%; display: block; user-select: none; }
-  .zone rect { fill: var(--sheet-2); stroke: var(--line-2); stroke-dasharray: 6 5; }
-  .zone.nave rect:first-child { fill: var(--warn-t); stroke: var(--warn-line); }
-  .zone.exterior rect:first-child { fill: var(--ok-t); stroke: var(--ok); stroke-opacity: 0.35; }
-  .hatch { stroke: var(--warn-line); stroke-width: 2; }
-  .hz { stroke: none; opacity: 0.5; }
-  .zl { font-family: var(--fd); font-weight: 700; font-size: 15px; fill: var(--ink-2); }
-  .lk { cursor: pointer; }
-  .lk:focus-visible { outline: none; }
-  .lk:focus-visible .pill { stroke: var(--acc); stroke-width: 3; }
-  .hit { stroke: transparent; stroke-width: 22; }
-  .cb { stroke: var(--cable); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 8 7; }
-  .copper .cb { stroke: var(--copper); stroke-dasharray: none; }
-  .fiber .cb { stroke: var(--fiber); stroke-width: 6; stroke-dasharray: none; }
-  .fiber .core { stroke: var(--on-color); stroke-width: 1.5; stroke-dasharray: 3 6; }
-  .radio .cb { stroke: var(--radio); stroke-width: 3; stroke-dasharray: 2 7; }
-  .lk:hover .cb { stroke-width: 7; }
-  .lk.sel .cb { filter: drop-shadow(0 0 4px var(--acc)); }
-  .pill { fill: var(--sheet); stroke: var(--line-2); stroke-width: 1.4; }
-  .lk.sel .pill { stroke: var(--acc); stroke-width: 2.5; }
-  .pd { font-family: var(--fm); font-size: 13px; font-weight: 700; fill: var(--ink); text-anchor: middle; }
-  .pm { font-family: var(--fb); font-size: 12px; fill: var(--mute); text-anchor: middle; }
-  .none .pm { fill: var(--bad); }
-  .st { stroke: var(--sheet); stroke-width: 2; }
-  .st.ok { fill: var(--ok); }
-  .st.warn { fill: var(--warn); }
-  .st.bad { fill: var(--bad); }
-  .rxb { fill: var(--ok-t); stroke: var(--ok); }
-  .rxb.bad { fill: var(--bad-t); stroke: var(--bad); }
-  .bit { font-family: var(--fm); font-size: 13px; font-weight: 700; fill: var(--ok-ink); }
-  .bit.fl { fill: var(--bad); text-decoration: underline; }
-  .bit.nos { fill: var(--bad-ink); text-anchor: middle; font-family: var(--fb); font-weight: 700; }
-  .card { fill: var(--sheet); stroke: var(--line-2); stroke-width: 1.4; filter: drop-shadow(0 4px 6px var(--shade-soft)); }
-  .tile { fill: var(--paper-2); }
-  .rack .tile { fill: var(--hw-body); }
-  .ic :global(*) { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .rack .ic :global(*) { stroke: var(--hw-text); }
-  .sn { font-family: var(--fd); font-weight: 700; font-size: 14px; fill: var(--ink); }
-  .sk { font-family: var(--fb); font-size: 11.5px; fill: var(--mute); }
+  /* señales que dibuja run.svelte.ts dentro de #pk-media */
   :global(#pk-media .sg-bg) { fill: var(--sheet); stroke: var(--copper); stroke-width: 1.5; }
   :global(#pk-media .sg-bg.dark) { fill: var(--hw-body); stroke: var(--fiber); }
   :global(#pk-media .sg-cu) { fill: none; stroke: var(--copper); stroke-width: 2.6; stroke-linejoin: round; }
