@@ -25,15 +25,15 @@
 </script>
 
 {#if best}
-  <p class="prev" data-best>Tu mejor nota: <b>{Math.round(best.best * 100)} %</b> {best.passed ? '· aprobado ✓' : '· aún sin aprobar'}</p>
+  <p class="mb-4 text-[16px] text-ink-2" data-best>Tu mejor nota: <b>{Math.round(best.best * 100)} %</b> {best.passed ? '· aprobado ✓' : '· aún sin aprobar'}</p>
 {/if}
 <Quiz {questions} onfinish={finish} ondisqualify={disqualify} title="Test">
   {#snippet children(score)}
     {#if score >= 0.7}
       {#if unlocked.length}
-        <p class="unl">Has desbloqueado: {#each unlocked as m, i}{i ? ', ' : ''}<a href={`/m/${m.id}/`}>{m.title}</a>{#if !m.ready} (próximamente){/if}{/each}.</p>
+        <p class="text-[16px]">Has desbloqueado: {#each unlocked as m, i}{i ? ', ' : ''}<a href={`/m/${m.id}/`}>{m.title}</a>{#if !m.ready} (próximamente){/if}{/each}.</p>
       {:else if next.length}
-        <p class="unl">Sigue con: {#each next as m, i}{i ? ', ' : ''}<a href={`/m/${m.id}/`}>{m.title}</a>{/each}.</p>
+        <p class="text-[16px]">Sigue con: {#each next as m, i}{i ? ', ' : ''}<a href={`/m/${m.id}/`}>{m.title}</a>{/each}.</p>
       {/if}
       <a class="btn pri" href="/catalogo/">Volver al catálogo</a>
     {:else}
