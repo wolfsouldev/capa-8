@@ -13,10 +13,9 @@ const { title } = Astro.props;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#f6f1e6" />
   </head>
-  <body class="labpage"><slot /></body>
+  <body class="labpage overflow-clip max-[60rem]:overflow-visible max-[60rem]:overflow-x-clip"><slot /></body>
 </html>
 <style is:global>
-  body.labpage { overflow: clip; }
-  @media (max-width: 60rem) { body.labpage { overflow: visible; overflow-x: clip; } }
+  /* el aviso de carga lo pinta pages/m/[id]/[mode].astro dentro de cada laboratorio */
   .lab-loading { height: 100vh; display: grid; place-items: center; font-family: var(--fd); color: var(--mute); }
 </style>
