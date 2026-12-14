@@ -62,10 +62,19 @@ class Sync {
   error = $state('');
   /** última vez que la cuenta guardó cambios */
   at = $state<string | null>(null);
+  /** avatar en miniatura guardado en el navegador (data: URL) */
+  avatarData = $state<string | null>(null);
 
   #started = false;
+  /** la sesión ya se comprobó con el servidor (antes no se sube nada) */
+  #verified = false;
   #dirty = false;
   #timer: ReturnType<typeof setTimeout> | undefined;
+
+  /** avatar para la cabecera: el guardado en el navegador o el de GitHub */
+  get avatarSmall() {
+    return this.avatarData ?? avatarAt(this.user?.avatar, 72);
+  }
 
   start() {
     if (this.#started || typeof window === 'undefined') return;
