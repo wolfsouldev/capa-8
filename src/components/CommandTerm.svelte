@@ -15,12 +15,16 @@
   }
 </script>
 
-<div class="ct">
+<div class="grid min-w-0 gap-2">
   {#if scenarios.length > 1}
-    <div class="sc" role="radiogroup" aria-label="Escenario">
-      <span>Escenario:</span>
+    <div class="flex flex-wrap items-center gap-1 text-[14px] text-ink-2" role="radiogroup" aria-label="Escenario">
+      <span class="mr-1">Escenario:</span>
       {#each scenarios as [label], i}
-        <button role="radio" aria-checked={sc === i} class:on={sc === i} onclick={() => pick(i)} data-scenario={i}>{label}</button>
+        <button
+          role="radio"
+          aria-checked={sc === i}
+          class={['cursor-pointer rounded-full border-[1.5px] px-3 py-1 text-[14px]', sc === i ? 'border-ink bg-ink text-paper' : 'border-line-2 bg-sheet text-ink hover:border-ink-2']}
+          onclick={() => pick(i)} data-scenario={i}>{label}</button>
       {/each}
     </div>
   {/if}
