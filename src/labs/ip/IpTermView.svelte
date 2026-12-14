@@ -19,17 +19,18 @@
   }
 </script>
 
-<div class="tv">
-  <div class="who">
+<!-- el select lleva una clase (inocua) para no recibir el estilo global de select:not([class]), como antes -->
+<div class="flex-1 min-h-0 overflow-auto py-3 px-4 grid gap-2 content-start">
+  <div class="flex flex-wrap gap-x-4 gap-y-2 items-center text-[15px]">
     {#if UI.mode === 'libre'}
-      <label>Terminal de
-        <select value={IP.S.term} onchange={(e) => pickTerm((e.currentTarget as HTMLSelectElement).value)} data-term-pick>
+      <label class="flex gap-2 items-center text-mute text-[14px]">Terminal de
+        <select class="appearance-auto" value={IP.S.term} onchange={(e) => pickTerm((e.currentTarget as HTMLSelectElement).value)} data-term-pick>
           {#each endHosts() as x (x.id)}<option value={x.id}>{x.name}</option>{/each}
         </select>
       </label>
     {:else}<b>Terminal de {h?.name ?? 'pc'}</b>{/if}
-    <span class="cfg" data-term-cfg>
-      <code>{h?.ip ? `${h.ip}/${h.prefix}` : 'sin IP'}</code>
+    <span class="flex flex-wrap gap-x-3 gap-y-1 items-baseline text-[14px] text-ink-2" data-term-cfg>
+      <code class="text-[14.5px] font-bold">{h?.ip ? `${h.ip}/${h.prefix}` : 'sin IP'}</code>
       <span>{h?.gw ? `gateway ${h.gw}` : 'sin gateway'}</span>
     </span>
   </div>
