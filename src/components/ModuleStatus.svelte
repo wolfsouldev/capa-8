@@ -31,56 +31,41 @@
     libre: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
     test: '<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
   };
+  const TONE: Record<string, string> = { 'en-curso': 'bg-acc-t text-acc-d', completado: 'bg-ok-t text-ok-ink', convalidado: 'bg-ok-t text-ok-ink', bloqueado: 'bg-bad-t text-bad-ink' };
 </script>
 
-<div class="st">
-  <div class="top">
-    <span class="badge s-{st}" data-state={st}>{LBL[st]}</span>
-    <span class="pc">{Math.round(pct * 100)} %</span>
+<div class="rounded-xl border-[1.5px] border-ink bg-sheet p-4 shadow-[0_3px_0_var(--ink)]">
+  <div class="mb-2 flex items-center justify-between">
+    <span class={['rounded-full px-2 py-1 font-body text-[12px]', TONE[st] ?? 'bg-paper-2']} data-state={st}>{LBL[st]}</span>
+    <span class="font-display text-[22px] font-extrabold">{Math.round(pct * 100)} %</span>
   </div>
   <div class="bar"><i style="width:{pct * 100}%"></i></div>
   {#if st === 'bloqueado'}
-    <div class="lock">
-      <p>Te falta: {#each miss as m, i}{i ? ', ' : ''}<a href={`/m/${m.id}/`}>{m.title}</a>{/each}. Apruébalo para desbloquear este módulo.</p>
+    <div>
+      <p class="mt-3 mb-2 text-[15px]">Te falta: {#each miss as m, i}{i ? ', ' : ''}<a href={`/m/${m.id}/`}>{m.title}</a>{/each}. Apruébalo para desbloquear este módulo.</p>
       <button class="btn sm" data-override onclick={() => store.setOverride(id)}>Entrar igualmente</button>
     </div>
   {:else}
-    <a class="btn pri go" href={`/m/${id}/${nextMode}/`} data-continue>{st === 'disponible' ? 'Empezar' : 'Continuar'} con {MODES.find((m) => m.id === nextMode)?.name.toLowerCase()}</a>
+    <a class="btn pri mt-4 w-full justify-center" href={`/m/${id}/${nextMode}/`} data-continue>{st === 'disponible' ? 'Empezar' : 'Continuar'} con {MODES.find((m) => m.id === nextMode)?.name.toLowerCase()}</a>
   {/if}
 </div>
 
-<div class="modes">
+<div class="modes mt-6 grid grid-cols-5 gap-3 max-[980px]:grid-cols-2 max-[520px]:grid-cols-[1fr]">
   {#each MODES as m, i}
-    <a class="md" class:ok={done(m.id)} href={`/m/${id}/${m.id}/`} data-mode={m.id}>
-      <span class="n">{i + 1}</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true">{@html ICON[m.id]}</svg>
-      <b>{m.name}</b>
-      <span class="bl">{m.blurb}</span>
-      <small>{sub(m.id)}</small>
+    {@const ok = done(m.id)}
+    <a
+      class={[
+        'md relative flex flex-col gap-1 rounded-xl border-[1.5px] p-4 text-ink no-underline transition-[translate,border-color] duration-150 hover:-translate-y-0.5',
+        ok ? 'border-ok bg-[linear-gradient(var(--ok-t),var(--sheet)_60%)]' : 'border-line bg-sheet hover:border-ink',
+      ]}
+      href={`/m/${id}/${m.id}/`}
+      data-mode={m.id}
+    >
+      <span class="absolute top-2.5 right-3 font-hand text-[26px] leading-none text-mute">{i + 1}</span>
+      <svg class="size-7.5 fill-none stroke-lv stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true">{@html ICON[m.id]}</svg>
+      <b class="font-display text-[19px]">{m.name}</b>
+      <span class="flex-1 text-[14px] leading-[1.35] text-ink-2">{m.blurb}</span>
+      <small class={['mt-2 font-mono text-[11.5px]', ok ? 'text-ok-ink' : 'text-mute']}>{sub(m.id)}</small>
     </a>
   {/each}
 </div>
-
-<style>
-  .st { background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 12px; padding: 16px 16px; box-shadow: 0 3px 0 var(--ink); }
-  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .badge { font-family: var(--fb); font-size: 12px; padding: 4px 8px; border-radius: 999px; background: var(--paper-2); }
-  .s-en-curso { background: var(--acc-t); color: var(--acc-d); }
-  .s-completado, .s-convalidado { background: var(--ok-t); color: var(--ok-ink); }
-  .s-bloqueado { background: var(--bad-t); color: var(--bad-ink); }
-  .pc { font-family: var(--fd); font-weight: 800; font-size: 22px; }
-  .lock p { font-size: 15px; margin: 12px 0 8px; }
-  .go { margin-top: 16px; width: 100%; justify-content: center; }
-  .modes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
-  .md { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 16px 16px 16px; border-radius: 12px; background: var(--sheet); border: 1.5px solid var(--line); text-decoration: none; color: var(--ink); transition: transform 0.15s, border-color 0.15s; }
-  .md:hover { transform: translateY(-2px); border-color: var(--ink); }
-  .md .n { position: absolute; top: 10px; right: 12px; font-family: var(--fh); font-size: 26px; color: var(--mute); line-height: 1; }
-  .md svg { width: 30px; height: 30px; fill: none; stroke: var(--lv); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
-  .md b { font-family: var(--fd); font-size: 19px; }
-  .md .bl { font-size: 14px; color: var(--ink-2); line-height: 1.35; flex: 1; }
-  .md small { font-family: var(--fm); font-size: 11.5px; color: var(--mute); margin-top: 8px; }
-  .md.ok { border-color: var(--ok); background: linear-gradient(var(--ok-t), var(--sheet) 60%); }
-  .md.ok small { color: var(--ok-ink); }
-  @media (max-width: 980px) { .modes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 520px) { .modes { grid-template-columns: 1fr; } }
-</style>
