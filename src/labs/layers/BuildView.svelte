@@ -4,7 +4,20 @@
   import { PIECES, puzzleOk, want, CLASSIFY, CLASS_LAYERS, LAYER_NAME, MSG_NAME, type Msg } from '../../engine/layers';
 
   const pz = $derived(LY.S.pz);
-  const layerCls = (n: number) => 'l' + n;
+  // pieza o hueco ocupado, con el color de su capa
+  const PIECE: Record<number, string> = { 7: 'border-l7 bg-l7 text-on-color', 4: 'border-l4 bg-l4 text-on-color', 3: 'border-l3 bg-l3 text-on-color', 2: 'border-l2 bg-l2 text-ink' };
+  // botón de capa elegido en la tabla
+  const PICKED: Record<number, string> = {
+    7: 'aria-pressed:border-l7 aria-pressed:bg-l7 aria-pressed:text-on-color',
+    4: 'aria-pressed:border-l4 aria-pressed:bg-l4 aria-pressed:text-on-color',
+    3: 'aria-pressed:border-l3 aria-pressed:bg-l3 aria-pressed:text-on-color',
+    2: 'aria-pressed:border-l2 aria-pressed:bg-l2 aria-pressed:text-ink',
+    1: 'aria-pressed:border-l1 aria-pressed:bg-l1 aria-pressed:text-on-color',
+  };
+  const hd = 'flex flex-wrap items-baseline justify-between gap-3';
+  const msgc = 'font-mono text-[13px] text-mute';
+  const acts = 'mt-3 flex flex-wrap items-center gap-3';
+  const row = 'grid grid-cols-[minmax(0,1.6fr)_repeat(5,minmax(0,1fr))] items-center gap-1 rounded-lg px-2 py-1';
   function checkPz() {
     const w = want(pz.msg);
     LY.pzRes = pz.slots.map((s, i) => s === w[i]);
