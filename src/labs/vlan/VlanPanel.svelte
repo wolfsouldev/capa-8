@@ -285,159 +285,85 @@
 </div>
 
 {#if VS.modal}
-  <div class="ov" role="presentation" onclick={(e) => e.target === e.currentTarget && close()}>
+  <div class="fixed inset-0 z-60 grid place-items-center p-5 bg-scrim" role="presentation" onclick={(e) => e.target === e.currentTarget && close()}>
     {#if VS.modal.k === 'vlan' && M}
-      <div class="box tp lab-modal" role="dialog" aria-modal="true" aria-label="VLAN Config">
-        <div class="mh">VLAN Config</div>
-        <div class="mb">
-          <div class="fr"><label for="mid"><abbr title="Identificador de VLAN">VLAN ID</abbr>:</label>{#if M.edit}<span>{M.vid}</span>{:else}<input id="mid" bind:value={M.id} inputmode="numeric" />{/if}<span class="hint">{M.edit ? '' : '(2-4094)'}</span></div>
-          <div class="fr"><label for="mname">VLAN Name:</label><input id="mname" bind:value={M.name} maxlength="16" /><span class="hint">(1-16 characters)</span></div>
-          {#each [['u', 'Untagged Ports', 'Sin etiqueta: para equipos normales (PC, impresora, AP). Un puerto solo debería ser Untagged en una VLAN, y su PVID debe ser esa misma VLAN.'], ['t', 'Tagged Ports', 'Con etiqueta 802.1Q: para cables que llevan varias VLAN a la vez (firewall, otro switch, servidor con VLAN aware).']] as [k, title, help]}
+      <div class={tpBox} role="dialog" aria-modal="true" aria-label="VLAN Config">
+        <div class={mh}>VLAN Config</div>
+        <div class={mb}>
+          <div class={fr}><label for="mid"><abbr title="Identificador de VLAN">VLAN ID</abbr>:</label>{#if M.edit}<span>{M.vid}</span>{:else}<input class={frIn} id="mid" bind:value={M.id} inputmode="numeric" />{/if}<span class={hint}>{M.edit ? '' : '(2-4094)'}</span></div>
+          <div class={fr}><label for="mname">VLAN Name:</label><input class={frIn} id="mname" bind:value={M.name} maxlength="16" /><span class={hint}>(1-16 characters)</span></div>
+          {#each [['u', 'Untagged Ports', 'Sin etiqueta: para equipos normales (PC, impresora, AP). Un puerto solo debería ser Untagged en una VLAN, y su PVID debe ser esa misma VLAN.'], ['t', 'Tagged Ports', 'Con etiqueta 802.1Q: para cables que llevan varias VLAN a la vez (firewall, otro switch, servidor con VLAN aware).']] as [k, title, help_]}
             {@const key = k as 'u' | 't'}
-            <h4>{title}</h4>
-            <p class="help">{help}</p>
-            <div class="fr">
+            <h4 class="mt-5 mb-1 pb-2 border-b border-tp-rule [font:16px_Arial,sans-serif]">{title}</h4>
+            <p class={help}>{help_}</p>
+            <div class={fr}>
               <label for="f{k}">Port:</label>
-              {#if key === 'u'}<input id="fu" bind:value={M.fu} onchange={() => typed('u')} />{:else}<input id="ft" bind:value={M.ft} onchange={() => typed('t')} />{/if}
-              <span class="hint">(Format: 1/0/1, input or choose below)</span>
+              {#if key === 'u'}<input class={frIn} id="fu" bind:value={M.fu} onchange={() => typed('u')} />{:else}<input class={frIn} id="ft" bind:value={M.ft} onchange={() => typed('t')} />{/if}
+              <span class={hint}>(Format: 1/0/1, input or choose below)</span>
             </div>
-            <div class="pgrid" id="g{k}">
+            <div class="pt-2 px-1 pb-2 overflow-x-auto" id="g{k}">
               {#each [odd.concat([25, 27]), even.concat([26, 28])] as row}
-                <div class="prow">
+                <div class="flex gap-2 my-2 w-max">
                   {#each row as p}
-                    {#if p === 25 || p === 26}<span class="gap"></span>{/if}
+                    {#if p === 25 || p === 26}<span class="w-7.5"></span>{/if}
                     <button type="button" class="pt" class:on={M[key].includes(p)} title="{pn(p)}{S.dev[p] ? ' · ' + S.dev[p].name : ''}" onclick={() => toggle(key, p)}><i class:lk={!!S.dev[p]}></i>{p}</button>
                   {/each}
                 </div>
               {/each}
             </div>
           {/each}
-          <p class="err">{M.err}</p>
+          <p class="mt-2 mb-0 min-h-5 text-[13px] text-bad-ink">{M.err}</p>
         </div>
-        <div class="mf"><button class="bo" onclick={close}>Cancel</button><button class="bp" id="mok" onclick={saveV}>{M.edit ? 'Save' : 'Create'}</button></div>
+        <div class={mf}><button class={bo} onclick={close}>Cancel</button><button class={bp} id="mok" onclick={saveV}>{M.edit ? 'Save' : 'Create'}</button></div>
       </div>
     {:else if VS.modal.k === 'details'}
       {@const p = VS.modal.port}
       {@const rows = ids().filter((v) => isM(v, p))}
-      <div class="box tp lab-modal" role="dialog" aria-modal="true" aria-label="VLAN del puerto">
-        <div class="mh">VLAN of port {pn(p)}</div>
-        <div class="mb">
+      <div class={tpBox} role="dialog" aria-modal="true" aria-label="VLAN del puerto">
+        <div class={mh}>VLAN of port {pn(p)}</div>
+        <div class={mb}>
           <table class="t" style="border:1px solid var(--tp-line)">
             <thead><tr><th>VLAN ID</th><th>VLAN Name</th><th>Modo</th><th>Operation</th></tr></thead>
             <tbody>
               {#each rows as v}
-                <tr><td>{v}</td><td>{S.vlans[v].name}</td><td>{isU(v, p) ? 'Untagged' : 'Tagged'}</td><td><button class="ic" title="Quitar el puerto de esta VLAN" aria-label="Quitar {pn(p)} de la VLAN {v}" onclick={() => rmPort(v, p)}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg></button></td></tr>
+                <tr><td>{v}</td><td>{S.vlans[v].name}</td><td>{isU(v, p) ? 'Untagged' : 'Tagged'}</td><td><button class={ic} title="Quitar el puerto de esta VLAN" aria-label="Quitar {pn(p)} de la VLAN {v}" onclick={() => rmPort(v, p)}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg></button></td></tr>
               {:else}
                 <tr><td colspan="4">El puerto no es miembro de ninguna VLAN.</td></tr>
               {/each}
             </tbody>
           </table>
-          <p class="help">La papelera quita el puerto de esa VLAN, no borra la VLAN.</p>
+          <p class={help}>La papelera quita el puerto de esa VLAN, no borra la VLAN.</p>
         </div>
-        <div class="mf"><button class="bp" onclick={close}>Close</button></div>
+        <div class={mf}><button class={bp} onclick={close}>Close</button></div>
       </div>
     {:else if VS.modal.k === 'ask'}
       {@const a = VS.modal}
-      <div class="box lt lab-modal" role="dialog" aria-modal="true" aria-label={a.title}>
-        <div class="mh lt">{a.title}</div>
-        <div class="mb"><p>{a.text}</p></div>
-        <div class="mf"><button class="btn sm" onclick={close}>Cancelar</button><button class="btn pri sm" onclick={() => { close(); a.ok(); }}>Seguir</button></div>
+      <div class="{box} w-[min(440px,100%)] bg-sheet" role="dialog" aria-modal="true" aria-label={a.title}>
+        <div class="px-7 py-4 bg-ink text-on-color font-display font-bold text-[19px] leading-[normal]">{a.title}</div>
+        <div class="px-7 py-2 font-body text-[16px] leading-normal text-tp-ink"><p>{a.text}</p></div>
+        <div class={mf}><button class="btn sm" onclick={close}>Cancelar</button><button class="btn pri sm" onclick={() => { close(); a.ok(); }}>Seguir</button></div>
       </div>
     {/if}
   </div>
 {/if}
 
 <style>
-  .browser { flex: 1; min-height: 0; margin: 12px; display: flex; flex-direction: column; background: var(--tp-white); border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; box-shadow: 0 18px 40px -28px var(--shade-warm); }
-  .bbar { flex: none; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--paper-2); border-bottom: 1px solid var(--line); }
-  .bbar i { width: 11px; height: 11px; border-radius: 50%; background: var(--line-2); }
-  .bbar i:first-child { background: var(--l8); }
-  .url { margin-left: 12px; flex: 1; max-width: 420px; background: var(--sheet-2); border: 1px solid var(--line); border-radius: 7px; padding: 2px 8px; font: 500 11.5px var(--fm); color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .swui { flex: 1; overflow: auto; font: 13px/1.5 Arial, Helvetica, sans-serif; color: var(--tp-ink); background: var(--tp-bg); container-type: inline-size; }
-  .tp-top { display: flex; align-items: center; height: 46px; background: var(--tp-nav); color: var(--tp-nav-ink); padding: 0 8px; gap: 4px; }
-  .tp-brand { color: var(--on-color); font: 700 15px Arial, sans-serif; display: flex; gap: 8px; align-items: center; margin-right: 8px; white-space: nowrap; }
-  .tp-nav { display: flex; height: 100%; overflow-x: auto; scrollbar-width: none; }
-  .tp-nav button { background: none; border: 0; border-bottom: 3px solid transparent; color: var(--tp-nav-mute); padding: 0 12px; font: 700 11.5px Arial, sans-serif; letter-spacing: 0.03em; white-space: nowrap; cursor: pointer; }
-  .tp-nav button:hover { color: var(--on-color); }
-  .tp-nav button.on { color: var(--on-color); background: var(--tp-nav-d); border-bottom-color: var(--tp-teal); }
-  .tp-r { margin-left: auto; display: flex; gap: 2px; }
-  .tp-r button { background: none; border: 0; color: var(--tp-nav-ink); display: flex; align-items: center; gap: 8px; padding: 8px 8px; border-radius: 6px; position: relative; font: 12.5px Arial, sans-serif; cursor: pointer; }
-  .tp-r button:hover { background: var(--tp-nav-d); color: var(--on-color); }
-  .tp-r button svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; }
-  .tp-save i { position: absolute; top: 4px; left: 20px; width: 8px; height: 8px; border-radius: 50%; background: var(--tp-dot); display: none; }
-  .tp-save.dirty i { display: block; animation: blink 1.2s infinite; }
-  @keyframes blink { 50% { opacity: 0.2; } }
-  .adm { display: grid; grid-template-columns: 186px minmax(0, 1fr); min-height: calc(100% - 46px); }
-  .sb { background: var(--tp-side); border-right: 1px solid var(--tp-side-line); padding-top: 8px; }
-  .sb .g { padding: 8px 16px; color: var(--tp-ink-2); }
-  .sb .g.open { background: var(--tp-teal-d); color: var(--on-color); }
-  .sb .sub { background: var(--tp-teal-l); }
-  .sb .sub div { padding: 8px 16px 8px 24px; color: var(--tp-ink-2); }
-  .sb .sub div.on { background: var(--tp-teal); color: var(--on-color); }
-  .sb .sub div.off { color: var(--tp-mute); }
-  .mn { padding: 16px clamp(12px, 2.4vw, 28px) 24px; background: var(--tp-white); margin: 0 0 0 8px; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-  .tabs button { background: var(--tp-white); border: 1px solid var(--tp-line-2); color: var(--tp-ink-2); border-radius: 6px; padding: 8px 16px; font: 13px Arial, sans-serif; cursor: pointer; }
-  .tabs button.on { border-color: var(--tp-teal-d); color: var(--tp-teal-d); box-shadow: inset 0 0 0 1px var(--tp-teal-d); }
-  .h2 { font: 17px Arial, sans-serif; margin: 0 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--tp-rule); color: var(--tp-ink); letter-spacing: 0; }
-  .bar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-  .bar input { border: 1px solid var(--tp-line-2); border-radius: 4px; padding: 8px 8px; width: 210px; font: 13px Arial, sans-serif; }
-  .bar .sp { flex: 1; }
-  .lnk { background: none; border: 0; color: var(--tp-ink-2); display: flex; align-items: center; gap: 8px; padding: 8px; font: 13px Arial, sans-serif; cursor: pointer; }
-  .lnk .pl { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--tp-teal); color: var(--on-color); font-weight: 700; }
-  .lnk .mi { background: var(--tp-line-2); }
-  .tb { border: 1px solid var(--tp-line); overflow: auto; max-height: 440px; }
+  /* tabla del switch: muchas celdas con el mismo estilo por etiqueta */
   table.t { width: 100%; border-collapse: collapse; font-size: 13px; text-align: center; }
   .t th { background: var(--tp-head); font-weight: 400; color: var(--tp-ink); padding: 8px 8px; border-bottom: 1px solid var(--tp-line); position: sticky; top: 0; z-index: 1; }
   .t td { padding: 8px 8px; border-bottom: 1px solid var(--tp-row); }
   .t tr:hover td { background: var(--tp-hover); }
   .t tr.sel td { background: var(--tp-sel); }
-  .t .mem small { display: block; color: var(--tp-mute); font-size: 11px; }
   .t .edit th { background: var(--tp-edit); padding: 4px 8px; top: 38px; }
   .t .edit input, .t .edit select { width: 100%; border: 1px solid var(--tp-line-2); border-radius: 3px; padding: 4px 8px; background: var(--tp-white); font: 13px Arial, sans-serif; }
-  .ic { background: none; border: 0; color: var(--tp-teal-2); padding: 4px 8px; border-radius: 4px; cursor: pointer; }
-  .ic:hover { background: var(--tp-hover); }
-  .ic[disabled] { opacity: 0.35; cursor: not-allowed; color: var(--tp-mute); background: none; }
-  .tf { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--tp-line); border-top: 0; background: var(--tp-head); font-size: 12px; padding-left: 8px; min-height: 34px; }
-  .tf .bs { display: flex; }
-  .tf .bs button { border: 0; padding: 8px 24px; font: 15px Arial, sans-serif; cursor: pointer; }
-  .tf .cn { background: var(--tp-white); color: var(--tp-ink); border-left: 1px solid var(--tp-line) !important; }
-  .tf .ap { background: var(--tp-teal); color: var(--on-color); }
-  .bp { background: var(--tp-teal); color: var(--on-color); border: 0; border-radius: 5px; padding: 8px 24px; font: 16px Arial, sans-serif; cursor: pointer; }
-  .bp:hover { background: var(--tp-teal-2); }
-  .bo { background: var(--tp-white); color: var(--tp-teal); border: 1px solid var(--tp-teal); border-radius: 5px; padding: 8px 24px; font: 16px Arial, sans-serif; cursor: pointer; }
-  .link { background: none; border: 0; color: var(--tp-teal-2); padding: 0; font: 13px Arial, sans-serif; cursor: pointer; text-decoration: underline; }
-  .diag { margin-top: 16px; border: 1px solid var(--warn-line); border-left: 4px solid var(--l2); padding: 8px 16px; background: var(--key-t); font-family: var(--fb); font-size: 14px; }
-  .diag h4 { margin: 0 0 8px; font: 700 14px var(--fd); color: var(--ink); }
-  .diag ul { margin: 0; padding-left: 16px; }
-  .diag li { margin: 4px 0; }
-  .diag .w { color: var(--warn-ink); }
-  .diag .g { color: var(--ok-ink); }
-  .notes { color: var(--tp-mute); font-size: 12px; margin-top: 16px; }
-  .notes b { color: var(--tp-ink-2); font-weight: 400; }
-  @container (max-width: 680px) { .adm { grid-template-columns: 1fr; } .sb { display: none; } .mn { margin: 0; } }
-
-  .ov { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; z-index: 60; padding: 20px; }
-  .box { background: var(--tp-white); border-radius: 8px; width: min(760px, 100%); max-height: 90vh; overflow: auto; box-shadow: 0 30px 60px -20px var(--shade-strong); }
-  .box.lt { width: min(440px, 100%); background: var(--sheet); }
-  .mh { background: var(--tp-teal); color: var(--on-color); font: 19px Arial, sans-serif; padding: 16px 28px; }
-  .mh.lt { background: var(--ink); font-family: var(--fd); font-weight: 700; }
-  .mb { padding: 8px 28px; font: 13px/1.5 Arial, Helvetica, sans-serif; color: var(--tp-ink); }
-  .box.lt .mb { font-family: var(--fb); font-size: 16px; }
-  .mf { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 28px 20px; position: sticky; bottom: 0; background: inherit; }
-  .box.tp h4 { font: 16px Arial, sans-serif; margin: 20px 0 4px; padding-bottom: 8px; border-bottom: 1px solid var(--tp-rule); }
-  .box.tp .help { color: var(--tp-mute); font-size: 12.5px; margin: 8px 0 0; }
-  .fr { display: grid; grid-template-columns: 120px minmax(0, 220px) auto; align-items: center; gap: 8px; margin: 8px 0; }
-  .fr input { border: 1px solid var(--tp-line); border-radius: 4px; padding: 8px 8px; font: 13px Arial, sans-serif; }
-  .fr .hint { color: var(--tp-mute); font-size: 12px; }
-  .pgrid { padding: 8px 4px 8px; overflow-x: auto; }
-  .prow { display: flex; gap: 8px; margin: 8px 0; width: max-content; }
-  .prow .gap { width: 30px; }
+  /* aviso de cambios sin guardar: parpadea */
+  .tp-save.dirty i { display: block; animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: 0.2; } }
+  /* puertos del selector: la pestaña de arriba es un ::before que cambia con el estado */
   .pt { position: relative; width: 32px; height: 30px; border: 1px solid var(--tp-port-line); background: var(--tp-white); border-radius: 2px; font-size: 12px; color: var(--tp-ink); padding: 8px 0 0; cursor: pointer; }
   .pt::before { content: ''; position: absolute; left: 9px; top: -1px; width: 12px; height: 6px; border: 1px solid var(--tp-port-line); border-top: 0; background: var(--tp-white); }
   .pt.on { background: var(--tp-port-on); border-color: var(--tp-port-on-line); }
   .pt.on::before { background: var(--tp-port-on); border-color: var(--tp-port-on-line); }
   .pt i { position: absolute; right: 2px; top: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--tp-line-2); }
   .pt i.lk { background: var(--tp-teal); }
-  .err { color: var(--bad-ink); min-height: 20px; margin: 8px 0 0; font-size: 13px; }
 </style>
