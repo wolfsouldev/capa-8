@@ -431,27 +431,27 @@
           {/if}
         {:else if mode === 'retos'}
           {@const st = doneMap?.challenges[C.id]?.stars ?? 0}
-          <h2 class="ttl">{C.title}</h2>
+          <h2 class={ttl}>{C.title}</h2>
           {@render pager('Reto', ri, challenges.length, `, nivel ${C.lvl.toLowerCase()}`, st)}
           <div class="intro prose">{@html C.brief}</div>
-          <h3 class="sh">Pistas <span>{hints[C.id] || 0}/{C.hints.length}</span></h3>
-          <p class="mut small">Cada pista que abras quita una estrella (mínimo una).</p>
-          <ol class="hints">
-            {#each C.hints.slice(0, hints[C.id] || 0) as h}<li>{h}</li>{/each}
+          <h3 class={sh}>Pistas <span class={shn}>{hints[C.id] || 0}/{C.hints.length}</span></h3>
+          <p class="mut text-[14px]">Cada pista que abras quita una estrella (mínimo una).</p>
+          <ol class="pl-[1.2em] mt-0 mb-2 text-[15px]">
+            {#each C.hints.slice(0, hints[C.id] || 0) as h}<li class="my-1">{h}</li>{/each}
           </ol>
           {#if (hints[C.id] || 0) < C.hints.length}
             <button class="btn sm" onclick={hint}>Ver una pista</button>
           {/if}
-          <h3 class="sh">Comprobación</h3>
+          <h3 class={sh}>Comprobación</h3>
           {#if res}
-            <ul class="chk">
-              {#each C.checks as [t], k}<li class:ok={res[k]}><span>{res[k] ? '✓' : '✕'}</span>{t}</li>{/each}
+            <ul class="grid gap-1 list-none p-0 mt-0 mb-3 text-[14.5px]">
+              {#each C.checks as [t], k}<li class={['flex gap-2 px-2 py-1 rounded-md', res[k] ? 'bg-ok-t' : 'bg-bad-t']}><span class="w-3.5 font-extrabold">{res[k] ? '✓' : '✕'}</span>{t}</li>{/each}
             </ul>
           {/if}
           <button class="btn acc" data-check onclick={check}>Comprobar mi solución</button>
           {#if res && res.every(Boolean)}
-            <div class="win">
-              <h4>¡Reto superado!</h4>
+            <div class={win}>
+              <h4 class={winh}>¡Reto superado!</h4>
               {#if ri < challenges.length - 1}
                 <button class="btn pri sm" onclick={() => go(ri + 1)}>Siguiente reto</button>
               {:else}
