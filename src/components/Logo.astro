@@ -2,17 +2,12 @@
 interface Props { size?: number; word?: boolean }
 const { size = 34, word = true } = Astro.props;
 ---
-<span class="logo" style={`--s:${size}px`}>
+<span class="logo inline-flex items-center gap-2 no-underline text-ink" style={`--s:${size}px`}>
   <svg viewBox="0 0 40 44" width={size} height={size * 1.1} aria-hidden="true">
     {[0, 1, 2, 3, 4, 5, 6].map((i) => (
       <rect x={4 + (i % 2) * 1.5} y={38 - i * 4.6} width="32" height="3.2" rx="1.6" fill="#1d2330" opacity={0.35 + i * 0.1} />
     ))}
     <path d="M3.5 6.2c5-1.6 10.5.9 16.4-.4 5.4-1.2 10.6-1 16.6.3" fill="none" stroke="#d6336c" stroke-width="3.4" stroke-linecap="round" />
   </svg>
-  {word && <span class="w">Capa<b>8</b></span>}
+  {word && <span class="font-display font-extrabold text-[length:calc(var(--s)*0.74)] tracking-[-0.03em] leading-none">Capa<b class="text-l8 ml-[0.12em] font-hand text-[1.35em] font-semibold">8</b></span>}
 </span>
-<style>
-  .logo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); }
-  .w { font-family: var(--fd); font-weight: 800; font-size: calc(var(--s) * 0.74); letter-spacing: -0.03em; line-height: 1; }
-  .w b { color: var(--l8); margin-left: 0.12em; font-family: var(--fh); font-size: 1.35em; font-weight: 600; }
-</style>
