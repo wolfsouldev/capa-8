@@ -148,130 +148,103 @@
   }
 </script>
 
-<div class="quiz">
+<div class="max-w-[760px]">
   {#if disqualified}
-    <div class="res" data-result="fail">
+    <div class="flex items-center gap-6 rounded-xl border-[1.5px] border-bad-line bg-bad-t p-6" data-result="fail">
       <div>
-        <h3>Prueba descalificada</h3>
+        <h3 class="m-0 text-[26px]">Prueba descalificada</h3>
         <p>Saliste del modo de pantalla completa antes de terminar. La nota registrada es 0 %.</p>
         <button class="btn pri" onclick={retry}>Volver a intentar</button>
       </div>
     </div>
   {:else if secure && !ready}
-    <div class="intro">
+    <div>
       <h3>Antes de empezar</h3>
-      <p>Comprueba que solo haya <b>un monitor conectado</b>. La prueba se abrirá en modo de pantalla completa.</p>
-      <p class="mut">Si sales de la pantalla completa antes de terminar, quedarás descalificado.</p>
-      {#if warning}<p class="warning" role="alert">{warning}</p>{/if}
+      <p class="text-[18px]">Comprueba que solo haya <b>un monitor conectado</b>. La prueba se abrirá en modo de pantalla completa.</p>
+      <p class="mut text-[18px]">Si sales de la pantalla completa antes de terminar, quedarás descalificado.</p>
+      {#if warning}<p class="rounded-[10px] border-[1.5px] border-bad-line bg-bad-t px-4 py-3.5 text-[18px]" role="alert">{warning}</p>{/if}
       <button class="btn pri" onclick={begin}>Comenzar {title.toLowerCase()}</button>
     </div>
   {:else if !started}
-    <div class="intro">
+    <div>
       {#if pass > 0}
-        <p>{questions.length} preguntas. Para aprobar necesitas un <b>{Math.round(pass * 100)} %</b>. Puedes repetirlo las veces que quieras: se guarda tu mejor nota.</p>
+        <p class="text-[18px]">{questions.length} preguntas. Para aprobar necesitas un <b>{Math.round(pass * 100)} %</b>. Puedes repetirlo las veces que quieras: se guarda tu mejor nota.</p>
       {:else}
-        <p>{questions.length} preguntas. Ve a tu ritmo: al final verás la explicación de cada una.</p>
+        <p class="text-[18px]">{questions.length} preguntas. Ve a tu ritmo: al final verás la explicación de cada una.</p>
       {/if}
       <button class="btn pri" data-start onclick={start}>Empezar el {title.toLowerCase()}</button>
     </div>
   {:else if !finished && q}
-    <div class="top">
-      <span class="prog" aria-live="polite">Pregunta {i + 1} de {qs.length}{q.tag ? `, ${q.tag}` : ''}</span>
-      <div class="dots">{#each qs as _, k}<i class:on={k === i} class:ok={st.done[k] && right[k]} class:ko={st.done[k] && !right[k]}></i>{/each}</div>
+    <div class="mb-2 flex flex-wrap items-center justify-between gap-4">
+      <span class="text-[15px] text-mute" aria-live="polite">Pregunta {i + 1} de {qs.length}{q.tag ? `, ${q.tag}` : ''}</span>
+      <div class="flex flex-wrap gap-1">{#each qs as _, k}<i class={['size-3 rounded-full', k === i && 'outline-2 outline-offset-1 outline-ink', !st.done[k] ? 'bg-paper-3' : right[k] ? 'bg-ok' : 'bg-bad']}></i>{/each}</div>
     </div>
-    <h3 class="qt">{@html q.q}</h3>
-    {#if q.fig}<div class="fig">{@html q.fig}</div>{/if}
-    {#if q.kind === 'many'}<p class="hint">Marca todas las correctas y pulsa Comprobar.</p>{/if}
+    <h3 class="mt-2 mb-4 text-[25px] leading-[1.3]">{@html q.q}</h3>
+    {#if q.fig}<div class="mb-4">{@html q.fig}</div>{/if}
+    {#if q.kind === 'many'}<p class="-mt-2 text-[15px] text-mute">Marca todas las correctas y pulsa Comprobar.</p>{/if}
     {#if q.kind === 'order'}
-      <p class="hint">Usa las flechas para ordenar y pulsa Comprobar.</p>
-      <ol class="ord">
+      <p class="-mt-2 text-[15px] text-mute">Usa las flechas para ordenar y pulsa Comprobar.</p>
+      <ol class="ord m-0 mb-4 grid list-none gap-2 p-0">
         {#each (st.ans[i] as number[]) as o, pos (o)}
-          <li class:ok={st.done[i] && o === pos} class:ko={st.done[i] && o !== pos}>
-            <span>{q.opts[o]}</span>
+          <li class={['flex items-center gap-2 rounded-[10px] border-[1.5px] px-3 py-2 text-[17px]', !st.done[i] ? 'border-line-2 bg-sheet' : o === pos ? 'border-ok bg-ok-t' : 'border-bad bg-bad-t']}>
+            <span class="flex-1">{q.opts[o]}</span>
             {#if !st.done[i]}
-              <button aria-label="Subir" onclick={() => moveOpt(pos, -1)} disabled={pos === 0}>↑</button>
-              <button aria-label="Bajar" onclick={() => moveOpt(pos, 1)} disabled={pos === q.opts.length - 1}>↓</button>
+              <button class="size-8 cursor-pointer rounded-lg border border-line-2 bg-sheet" aria-label="Subir" onclick={() => moveOpt(pos, -1)} disabled={pos === 0}>↑</button>
+              <button class="size-8 cursor-pointer rounded-lg border border-line-2 bg-sheet" aria-label="Bajar" onclick={() => moveOpt(pos, 1)} disabled={pos === q.opts.length - 1}>↓</button>
             {/if}
           </li>
         {/each}
       </ol>
     {:else}
-      <div class="opts">
+      <div class="mb-4 grid gap-2">
         {#each q.opts as o, j}
           {@const sel = q.kind === 'many' ? ((st.ans[i] as number[]) || []).includes(j) : st.ans[i] === j}
           {@const good = q.kind === 'many' ? (q.a as number[]).includes(j) : q.a === j}
-          <button class="op" class:sel class:right={st.done[i] && good} class:wrong={st.done[i] && sel && !good} disabled={st.done[i]} onclick={() => choose(j)} data-opt={j}>
-            <span class="l" class:box={q.kind === 'many'}>{#if q.kind === 'many'}{#if sel}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" /></svg>{/if}{:else}{String.fromCharCode(65 + j)}{/if}</span>{o}
+          {@const ok = st.done[i] && good}
+          {@const bad = st.done[i] && sel && !good}
+          <button
+            class={[
+              'flex cursor-pointer items-center gap-3 rounded-[10px] border-[1.5px] px-4 py-3 text-left text-[17px] hover:not-disabled:border-ink disabled:cursor-default disabled:text-ink',
+              bad ? 'border-bad bg-bad-t' : ok ? 'border-ok bg-ok-t' : sel ? 'border-ink bg-sheet' : 'border-line-2 bg-sheet',
+              sel && 'shadow-[0_2px_0_var(--ink)]',
+            ]}
+            disabled={st.done[i]}
+            onclick={() => choose(j)}
+            data-opt={j}
+          >
+            <span class={['grid size-7 flex-none place-items-center font-display text-[14px] font-extrabold', q.kind === 'many' ? 'rounded-md border-[1.5px] border-ink-2 bg-sheet' : 'rounded-full bg-paper-2']}>{#if q.kind === 'many'}{#if sel}<svg class="size-4.5 fill-none stroke-ink stroke-3 [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" /></svg>{/if}{:else}{String.fromCharCode(65 + j)}{/if}</span>{o}
           </button>
         {/each}
       </div>
     {/if}
     {#if st.done[i]}
-      <p class="why" class:g={right[i]}><b>{right[i] ? 'Correcto.' : 'No es así.'}</b> {q.why}</p>
+      <p class={['rounded-[10px] px-4 py-3 text-[16px]', right[i] ? 'bg-ok-t' : 'bg-bad-t']}><b>{right[i] ? 'Correcto.' : 'No es así.'}</b> {q.why}</p>
       <button class="btn pri" data-next onclick={next}>{i < qs.length - 1 ? 'Siguiente pregunta' : 'Ver resultado'}</button>
     {:else if q.kind === 'many' || q.kind === 'order'}
       <button class="btn pri" data-confirm onclick={confirm}>Comprobar</button>
     {/if}
   {:else}
-    <div class="res" class:pass={score >= pass} data-result={pass > 0 ? (score >= pass ? 'pass' : 'fail') : 'done'}>
-      <div class="big">{Math.round(score * 100)}<small>%</small></div>
+    <div class={['flex items-center gap-6 rounded-xl border-[1.5px] p-6', score >= pass ? 'border-ok bg-ok-t' : 'border-bad-line bg-bad-t']} data-result={pass > 0 ? (score >= pass ? 'pass' : 'fail') : 'done'}>
+      <div class="font-display text-[72px] leading-none font-extrabold">{Math.round(score * 100)}<small class="text-[30px]">%</small></div>
       <div>
-        <h3>{pass === 0 ? 'Prueba terminada' : score >= pass ? '¡Aprobado!' : 'Aún no'}</h3>
+        <h3 class="m-0 text-[26px]">{pass === 0 ? 'Prueba terminada' : score >= pass ? '¡Aprobado!' : 'Aún no'}</h3>
         <p>{right.filter(Boolean).length} de {qs.length} correctas. {score >= pass || pass === 0 ? '' : `Necesitas un ${Math.round(pass * 100)} %. Repasa los conceptos y vuelve a intentarlo.`}</p>
         {@render children?.(score)}
         <button class="btn" onclick={secure ? retry : start}>Repetir</button>
       </div>
     </div>
-    <h4 class="rv">Repaso</h4>
-    <ol class="review">
+    <h4 class="mt-6">Repaso</h4>
+    <ol class="grid list-none gap-2 pl-0">
       {#each qs as x, k}
-        <li class:ok={right[k]}><b>{right[k] ? '✓' : '✕'}</b> {x.q}<small>{x.why}</small></li>
+        <li class={['rounded-lg px-3 py-2 text-[15px]', right[k] ? 'bg-ok-t' : 'bg-bad-t']}><b>{right[k] ? '✓' : '✕'}</b> {x.q}<small class="mt-0.5 block text-[14px] text-ink-2">{x.why}</small></li>
       {/each}
     </ol>
   {/if}
 </div>
 
 <style>
-  .quiz { max-width: 760px; }
-  .intro p { font-size: 18px; }
-  .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
-  .prog { font-size: 15px; color: var(--mute); }
-  .dots { display: flex; gap: 4px; flex-wrap: wrap; }
-  .dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--paper-3); }
-  .dots i.on { outline: 2px solid var(--ink); outline-offset: 1px; }
-  .dots i.ok { background: var(--ok); }
-  .dots i.ko { background: var(--bad); }
-  .qt { font-size: 25px; margin: 8px 0 16px; line-height: 1.3; }
-  .fig { margin: 0 0 16px; }
-  .hint { color: var(--mute); font-size: 15px; margin-top: -8px; }
-  .opts { display: grid; gap: 8px; margin-bottom: 16px; }
-  .op { display: flex; gap: 12px; align-items: center; text-align: left; padding: 12px 16px; border-radius: 10px; border: 1.5px solid var(--line-2); background: var(--sheet); cursor: pointer; font-size: 17px; }
-  .op:hover:not(:disabled) { border-color: var(--ink); }
-  .op .l { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--paper-2); font-family: var(--fd); font-weight: 800; font-size: 14px; }
-  .op .l.box { border-radius: 6px; background: var(--sheet); border: 1.5px solid var(--ink-2); }
-  .op .l.box svg { width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-  .op.sel { border-color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
-  .op.right { border-color: var(--ok); background: var(--ok-t); }
-  .op.wrong { border-color: var(--bad); background: var(--bad-t); }
-  .op:disabled { cursor: default; color: var(--ink); }
-  .ord { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 8px; counter-reset: o; }
-  .ord li { counter-increment: o; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--line-2); background: var(--sheet); font-size: 17px; }
+  /* número de cada opción al ordenar (contador CSS) */
+  .ord { counter-reset: o; }
+  .ord li { counter-increment: o; }
   .ord li::before { content: counter(o); width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--paper-2); display: grid; place-items: center; font-family: var(--fd); font-weight: 800; font-size: 13px; }
-  .ord li span { flex: 1; }
-  .ord li.ok { border-color: var(--ok); background: var(--ok-t); }
-  .ord li.ko { border-color: var(--bad); background: var(--bad-t); }
-  .ord button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--sheet); cursor: pointer; }
-  .why { padding: 12px 16px; border-radius: 10px; background: var(--bad-t); font-size: 16px; }
-  .why.g { background: var(--ok-t); }
-  .res { display: flex; gap: 24px; align-items: center; padding: 24px; border-radius: 12px; background: var(--bad-t); border: 1.5px solid var(--bad-line); }
-  .res.pass { background: var(--ok-t); border-color: var(--ok); }
-  .big { font-family: var(--fd); font-weight: 800; font-size: 72px; line-height: 1; }
-  .big small { font-size: 30px; }
-  .res h3 { font-size: 26px; margin: 0; }
-  .rv { margin-top: 24px; }
-  .review { padding-left: 0; list-style: none; display: grid; gap: 8px; }
-  .review li { padding: 8px 12px; border-radius: 8px; background: var(--bad-t); font-size: 15px; }
-  .review li.ok { background: var(--ok-t); }
-  .review small { display: block; color: var(--ink-2); font-size: 14px; margin-top: 2px; }
-  .warning { padding: 14px 16px; border-radius: 10px; background: var(--bad-t); border: 1.5px solid var(--bad-line); }
 </style>
