@@ -16,113 +16,89 @@ const out = annotated(c.demo, c.demoFault, c.notes);
 const notes = c.notes.filter((_, k) => out.found[k]);
 const mods = c.mods.map((id) => MODULES.find((m) => m.id === id)).filter(Boolean);
 const LN: Record<number, string> = { 1: 'capa 1, física', 2: 'capa 2, enlace', 3: 'capa 3, red', 4: 'capa 4, transporte', 7: 'capa 7, aplicación' };
+const h2 = 'text-[24px] mb-3';
+const cell = 'py-2 pr-3 pl-0 border-b border-line align-top text-left';
+const pnLink = 'grid gap-0.5 no-underline text-ink';
 ---
 <Base title={`${c.name}: guía`} active="comandos" desc={c.summary}>
-  <div class="wrap g">
-    <aside class="toc" aria-label="Todos los comandos">
-      <a href="/comandos/" class="all">Todos los comandos</a>
+  <div class="wrap grid grid-cols-[220px_minmax(0,1fr)] gap-10 mt-8 mb-16 items-start max-[900px]:grid-cols-1">
+    <aside class="sticky top-[88px] grid gap-4 text-[14.5px] max-[900px]:hidden" aria-label="Todos los comandos">
+      <a href="/comandos/" class="font-bold text-ink no-underline hover:text-acc-d">Todos los comandos</a>
       {CMD_GROUPS.map((g) => (
-        <div class="tg">
-          <span class={`tt l${g.layer}`}>{g.title}</span>
-          <ul>{CMDS.filter((x) => groupOf(x) === g.layer).map((x) => <li><a href={`/comandos/${x.id}/`} class={x.id === c.id ? 'on' : ''} aria-current={x.id === c.id ? 'page' : undefined}><code>{x.name}</code></a></li>)}</ul>
+        <div>
+          <span class={`layer-${g.layer} block font-display font-bold text-ink-2 border-l-4 border-lc pl-2 mb-1`}>{g.title}</span>
+          <ul class="list-none m-0 pl-3 grid gap-0.5">{CMDS.filter((x) => groupOf(x) === g.layer).map((x) => <li><a href={`/comandos/${x.id}/`} class:list={['no-underline', x.id === c.id ? 'text-acc-d font-bold' : 'text-ink-2 hover:text-acc-d']} aria-current={x.id === c.id ? 'page' : undefined}><code class="bg-transparent p-0 text-[13.5px]">{x.name}</code></a></li>)}</ul>
         </div>
       ))}
     </aside>
-    <article class="art">
-      <h1><code>{c.name}</code></h1>
-      <p class="lead">{c.summary}</p>
-      <p class="chips"><span class={`chip lay l${c.layer}`}>{LN[c.layer]}</span></p>
+    <article class="max-w-[760px] min-w-0">
+      <h1 class="text-[clamp(34px,5vw,50px)] mb-2"><code class="font-mono bg-transparent p-0 [font-size:inherit]">{c.name}</code></h1>
+      <p class="text-[19px] text-ink-2 mb-2">{c.summary}</p>
+      <p class="mb-6"><span class={`chip layer-${c.layer} border-l-[6px] border-lc`}>{LN[c.layer]}</span></p>
 
-      <section>
-        <h2>Para qué sirve</h2>
+      <section class="my-8">
+        <h2 class={h2}>Para qué sirve</h2>
         <div class="prose" set:html={c.what} />
       </section>
 
-      <section>
-        <h2>Cómo se escribe</h2>
-        <table class="syn">
-          <tbody>{c.syntax.map(([s, d]) => <tr><td><code>{s}</code></td><td>{d}</td></tr>)}</tbody>
+      <section class="my-8">
+        <h2 class={h2}>Cómo se escribe</h2>
+        <table class="w-full border-collapse text-[15.5px]">
+          <tbody>{c.syntax.map(([s, d]) => <tr><td class={`${cell} w-[45%]`}><code>{s}</code></td><td class={cell}>{d}</td></tr>)}</tbody>
         </table>
       </section>
 
-      <section>
-        <h2>Cómo se lee la salida</h2>
-        <pre class="out" aria-label={`Salida de ${c.demo}`}><code set:html={out.html} /></pre>
-        <ol class="notes">
-          {notes.map(([m, d]) => <li><code>{m}</code><span>{d}</span></li>)}
+      <section class="my-8">
+        <h2 class={h2}>Cómo se lee la salida</h2>
+        <pre class="out bg-term-bg text-term-ink rounded-xl py-4 px-5 font-mono text-[13px] leading-[1.6] overflow-x-auto mt-0 mb-4" aria-label={`Salida de ${c.demo}`}><code class="[font-size:inherit] whitespace-pre" set:html={out.html} /></pre>
+        <ol class="m-0 p-0 list-none [counter-reset:n] grid gap-2">
+          {notes.map(([m, d]) => <li class="[counter-increment:n] grid grid-cols-[28px_minmax(0,1fr)] gap-x-2 before:content-[counter(n)] before:row-span-2 before:w-6 before:h-6 before:rounded-full before:bg-l2 before:grid before:place-items-center before:font-bold before:text-[13px]"><code class="text-[13.5px] justify-self-start">{m}</code><span class="text-ink-2">{d}</span></li>)}
         </ol>
       </section>
 
-      <section>
-        <h2>Pruébalo</h2>
+      <section class="my-8">
+        <h2 class={h2}>Pruébalo</h2>
         <p class="mut">Un PC de aula en <code>192.168.10.0/24</code>, con su gateway en <code>.1</code> y una intranet en <code>.10</code>.{c.scenarios.length > 1 ? ' Cambia de escenario para ver cómo se ve cada avería.' : ''}</p>
         <CommandTerm client:visible suggest={c.tryCmds} scenarios={c.scenarios} />
       </section>
 
-      <section>
-        <h2>Opciones útiles</h2>
-        <dl class="flags">{c.flags.map(([f, d]) => <><dt><code>{f}</code></dt><dd>{d}</dd></>)}</dl>
+      <section class="my-8">
+        <h2 class={h2}>Opciones útiles</h2>
+        <dl class="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-5 gap-y-2 m-0 max-[900px]:grid-cols-1">{c.flags.map(([f, d]) => <><dt><code class="whitespace-nowrap">{f}</code></dt><dd class="m-0 text-ink-2">{d}</dd></>)}</dl>
       </section>
 
-      <section>
-        <h2>Errores típicos</h2>
-        <table class="err">
-          <thead><tr><th>Ves esto</th><th>Quiere decir</th></tr></thead>
-          <tbody>{c.errors.map(([e, d]) => <tr><td><code>{e}</code></td><td>{d}</td></tr>)}</tbody>
+      <section class="my-8">
+        <h2 class={h2}>Errores típicos</h2>
+        <table class="w-full border-collapse text-[15.5px]">
+          <thead><tr><th class={`${cell} font-normal text-mute text-[14px]`}>Ves esto</th><th class={`${cell} font-normal text-mute text-[14px]`}>Quiere decir</th></tr></thead>
+          <tbody>{c.errors.map(([e, d]) => <tr><td class={`${cell} w-[45%]`}><code>{e}</code></td><td class={cell}>{d}</td></tr>)}</tbody>
         </table>
       </section>
 
-      <section>
-        <h2>En Windows</h2>
+      <section class="my-8">
+        <h2 class={h2}>En Windows</h2>
         <p set:html={c.win} />
       </section>
 
       {mods.length > 0 && (
-        <section>
-          <h2>Dónde lo usas en el curso</h2>
-          <ul class="mods">
-            {mods.map((m) => <li><a href={`/m/${m!.id}/`}>Módulo {m!.n}, {m!.title}</a>{!m!.ready && <span class="soon">próximamente</span>}</li>)}
+        <section class="my-8">
+          <h2 class={h2}>Dónde lo usas en el curso</h2>
+          <ul class="pl-5">
+            {mods.map((m) => <li><a href={`/m/${m!.id}/`}>Módulo {m!.n}, {m!.title}</a>{!m!.ready && <span class="ml-2 text-[13px] text-mute">próximamente</span>}</li>)}
           </ul>
         </section>
       )}
 
-      <nav class="pn" aria-label="Otros comandos">
-        {prev ? <a href={`/comandos/${prev.id}/`} data-prev><small>Anterior</small><code>{prev.name}</code></a> : <span />}
-        {next ? <a href={`/comandos/${next.id}/`} data-next class="nx"><small>Siguiente</small><code>{next.name}</code></a> : <span />}
+      <nav class="flex justify-between gap-3 border-t border-line pt-5 mt-12" aria-label="Otros comandos">
+        {prev ? <a href={`/comandos/${prev.id}/`} data-prev class={pnLink}><small class="text-mute">Anterior</small><code>{prev.name}</code></a> : <span />}
+        {next ? <a href={`/comandos/${next.id}/`} data-next class={`${pnLink} text-right`}><small class="text-mute">Siguiente</small><code>{next.name}</code></a> : <span />}
       </nav>
     </article>
   </div>
 </Base>
 
 <style>
-  .g { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; margin-top: 32px; margin-bottom: 64px; align-items: start; }
-  .toc { position: sticky; top: 88px; display: grid; gap: 16px; font-size: 14.5px; }
-  .toc .all { font-weight: 700; color: var(--ink); }
-  .tt { display: block; font-family: var(--fd); font-weight: 700; color: var(--ink-2); border-left: 4px solid; padding-left: 8px; margin-bottom: 4px; }
-  .toc ul { list-style: none; margin: 0; padding: 0 0 0 12px; display: grid; gap: 2px; }
-  .toc a { color: var(--ink-2); text-decoration: none; }
-  .toc a code { background: none; padding: 0; font-size: 13.5px; }
-  .toc a:hover { color: var(--acc-d); }
-  .toc a.on { color: var(--acc-d); font-weight: 700; }
-  .l1 { border-color: var(--l1); }
-  .l2 { border-color: var(--l2); }
-  .l3 { border-color: var(--l3); }
-  .l4 { border-color: var(--l4); }
-  .l7 { border-color: var(--l7); }
-  .art { max-width: 760px; min-width: 0; }
-  h1 { font-size: clamp(34px, 5vw, 50px); margin: 0 0 8px; text-wrap: balance; }
-  h1 code { font-family: var(--fm); background: none; padding: 0; font-size: inherit; }
-  .lead { font-size: 19px; color: var(--ink-2); margin: 0 0 8px; }
-  .chips { margin: 0 0 24px; }
-  .lay { border-left-width: 6px; }
-  section { margin: 32px 0; }
-  h2 { font-size: 24px; margin: 0 0 12px; text-wrap: balance; }
-  .syn, .err { width: 100%; border-collapse: collapse; font-size: 15.5px; }
-  .syn td, .err td, .err th { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
-  .err th { font-weight: 400; color: var(--mute); font-size: 14px; }
-  .syn td:first-child, .err td:first-child { width: 45%; }
-  .out { background: var(--term-bg); color: var(--term-ink); border-radius: 12px; padding: 16px 20px; font-family: var(--fm); font-size: 13px; line-height: 1.6; overflow-x: auto; margin: 0 0 16px; }
-  .out code { background: none; padding: 0; color: inherit; font-size: inherit; white-space: pre; }
+  /* la salida coloreada del ejemplo llega como HTML (kit/termhtml.ts) */
   .out :global(.ln) { display: block; min-height: 1.6em; }
   .out :global(.mk) { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 12px; border-radius: 50%; background: var(--l2); color: var(--ink); font-family: var(--fb); font-size: 12px; font-weight: 700; vertical-align: 1px; }
   .out :global(.c-key) { color: var(--term-key); }
