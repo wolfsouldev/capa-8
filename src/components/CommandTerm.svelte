@@ -32,12 +32,3 @@
     <Terminal net={() => net} {suggest} {rows} label="Terminal de pc-aula" hello={scenarios.length > 1 && sc > 0 ? `Escenario «${scenarios[sc][0]}»: prueba las mismas órdenes y compara la salida.` : 'Escribe una orden o pulsa una sugerencia. Escribe help para ver todas.'} />
   {/key}
 </div>
-
-<style>
-  .ct { display: grid; gap: 8px; min-width: 0; }
-  .sc { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 14px; color: var(--ink-2); }
-  .sc span { margin-right: 4px; }
-  .sc button { border: 1.5px solid var(--line-2); background: var(--sheet); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 14px; cursor: pointer; color: var(--ink); }
-  .sc button:hover { border-color: var(--ink-2); }
-  .sc button.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-</style>
