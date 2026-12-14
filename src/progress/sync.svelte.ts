@@ -103,10 +103,24 @@ class Sync {
     try {
       const r = await fetch(API, { credentials: 'same-origin', headers: { accept: 'application/json' } });
       // sitio servido sin API (p. ej. un dist/ estático): no se ofrece cuenta
-      if (!r.ok || !(r.headers.get('content-type') ?? '').includes('json')) return void (this.status = 'off');
+      if (r.status === 503) return this.#offline();
+      if (!r.ok || !(r.headers.get('content-type') ?? '').includes('json')) {
+        writeUi(null);
+        return void (this.status = 'off');
+      }
       const j = await r.json();
-      if (!j.enabled) return void (this.status = 'off');
-      if (!j.user) return void (this.status = 'anon');
+      if (!j.enabled) {
+        writeUi(null);
+        return void (this.status = 'off');
+      }
+      this.#verified = true;
+      if (!j.user) {
+        writeUi({ s: 'anon' });
+        this.user = null;
+        this.avatarData = null;
+        this.status = 'anon';
+        return;
+      }
 
       const remote = sanitize(j.data);
       const owner = localStorage.getItem(OWNER);
