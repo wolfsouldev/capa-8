@@ -33,18 +33,24 @@
   };
   const KIND: Record<Site['kind'], string> = { rack: 'switch', pc: 'PC', ap: 'punto de acceso', camera: 'cámara IP', building: 'edificio', server: 'servidor', machine: 'máquina' };
   const mid = (a: Site, b: Site) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  // zona: relleno y borde según el entorno
+  const ZONE: Record<string, string> = { nave: 'fill-warn-t stroke-warn-line', exterior: 'fill-ok-t stroke-ok' };
+  // cable del enlace según el medio (o sin medio)
+  const CB: Record<string, string> = { none: 'stroke-cable stroke-4', copper: 'stroke-copper stroke-4', fiber: 'stroke-fiber stroke-6', radio: 'stroke-radio stroke-3' };
+  const DASH: Record<string, string | undefined> = { none: '8 7', radio: '2 7' };
 </script>
 
-<div class="pan" use:pan={'#pk-media > *|.coach'}>
-<svg viewBox="0 0 {W} {H}" class="map" role="group" aria-label="Mapa del campus con sus enlaces">
+<div class="pan flex min-h-0 flex-1 flex-col max-sm:flex-none max-sm:overflow-x-auto max-sm:overscroll-x-contain" use:pan={'#pk-media > *|.coach'}>
+<svg viewBox="0 0 {W} {H}" class="block min-h-0 w-full flex-1 select-none max-sm:aspect-[1000/560] max-sm:h-auto max-sm:min-w-[760px] max-sm:flex-none" role="group" aria-label="Mapa del campus con sus enlaces">
   <defs>
-    <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v10" class="hatch" /></pattern>
+    <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v10" class="stroke-warn-line stroke-2" /></pattern>
   </defs>
   {#each S.zones as z}
-    <g class="zone {z.env}">
-      <rect x={z.x} y={z.y} width={z.w} height={z.h} rx="16" />
-      {#if z.env === 'nave'}<rect x={z.x} y={z.y} width={z.w} height={z.h} rx="16" fill="url(#hatch)" class="hz" />{/if}
-      <text x={z.x + 16} y={z.y + 26} class="zl">{z.label}</text>
+    <g>
+      <rect x={z.x} y={z.y} width={z.w} height={z.h} rx="16" class={ZONE[z.env] ?? 'fill-sheet-2 stroke-line-2'} stroke-dasharray="6 5" stroke-opacity={z.env === 'exterior' ? 0.35 : undefined} />
+      <!-- fill-sheet-2 tapa el relleno de la trama, igual que hacía el CSS anterior -->
+      {#if z.env === 'nave'}<rect x={z.x} y={z.y} width={z.w} height={z.h} rx="16" fill="url(#hatch)" class="fill-sheet-2 stroke-line-2 opacity-50" stroke-dasharray="6 5" />{/if}
+      <text x={z.x + 16} y={z.y + 26} class="fill-ink-2 font-display text-[15px] font-bold">{z.label}</text>
     </g>
   {/each}
 
