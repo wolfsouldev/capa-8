@@ -101,21 +101,22 @@
   {/each}
 
   {#each S.sites as s (s.id)}
-    <g class="site {s.kind}" transform="translate({s.x} {s.y})" data-site={s.id}>
-      <rect x="-70" y="-26" width="140" height="52" rx="10" class="card" />
-      <rect x="-62" y="-17" width="34" height="34" rx="8" class="tile" />
-      <g transform="translate(-45 0)" class="ic" aria-hidden="true">{@html ICON[s.kind]}</g>
-      <text x="-20" y="-3" class="sn">{s.name}</text>
-      <text x="-20" y="13" class="sk">{KIND[s.kind]}</text>
+    <g transform="translate({s.x} {s.y})" data-site={s.id}>
+      <rect x="-70" y="-26" width="140" height="52" rx="10" class="fill-sheet stroke-line-2 stroke-[1.4] drop-shadow-[0_4px_6px_var(--shade-soft)]" />
+      <rect x="-62" y="-17" width="34" height="34" rx="8" class={s.kind === 'rack' ? 'fill-hw-body' : 'fill-paper-2'} />
+      <!-- el icono hereda relleno y trazo de este grupo -->
+      <g transform="translate(-45 0)" class={['fill-none stroke-[1.7]', s.kind === 'rack' ? 'stroke-hw-text' : 'stroke-ink']} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{@html ICON[s.kind]}</g>
+      <text x="-20" y="-3" class="fill-ink font-display text-[14px] font-bold">{s.name}</text>
+      <text x="-20" y="13" class="fill-mute font-body text-[11.5px]">{KIND[s.kind]}</text>
     </g>
   {/each}
   <g id="pk-media"></g>
 </svg>
 </div>
 
-<div class="cap" aria-live="polite">
-  <span class="n" aria-hidden="true">i</span>
-  <p>
+<div class="flex min-h-15.5 items-start gap-3 border-t border-line bg-sheet-2 px-4 py-2" aria-live="polite">
+  <span class="grid size-7 flex-none place-items-center rounded-full bg-ink font-display text-[14px] font-extrabold text-paper" aria-hidden="true">i</span>
+  <p class="m-0 text-[15.5px] leading-[1.45] text-ink-2">
     {#if MS.cap}{@html MS.cap}
     {:else if MS.sel}
       {@const l = S.links.find((x) => x.id === MS.sel)}
