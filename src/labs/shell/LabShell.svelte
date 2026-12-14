@@ -500,54 +500,59 @@
 
   {#if ready && mode !== 'libre'}
     {@const s = mode === 'aprender' && cur >= 0 ? L.steps[cur] : null}
-    <div class="now" class:away={guideSeen && !lessonDone} data-now aria-live="polite">
+    <div
+      class="now hidden max-[60rem]:flex [grid-area:now] sticky bottom-0 z-30 items-center gap-2 -mx-2 -mb-2 px-3 pt-2 pb-[calc(8px+env(safe-area-inset-bottom))] bg-sheet border-t border-line shadow-sheet-lg"
+      class:away={guideSeen && !lessonDone}
+      data-now
+      aria-live="polite"
+    >
       {#if mode === 'aprender'}
         {#if lessonDone}
-          <p class="nt"><b>Lección completada.</b></p>
+          <p class={nt}><b>Lección completada.</b></p>
           {#if li < lessons.length - 1}
-            <button class="btn pri sm" onclick={() => go(li + 1)} data-now-next>Siguiente lección</button>
+            <button class="btn pri sm flex-none" onclick={() => go(li + 1)} data-now-next>Siguiente lección</button>
           {:else}
-            <a class="btn pri sm" href={`/m/${mod.id}/retos/`}>Pasar a los retos</a>
+            <a class="btn pri sm flex-none" href={`/m/${mod.id}/retos/`}>Pasar a los retos</a>
           {/if}
         {:else if s}
-          <div class="nt">
-            <small>Paso {cur + 1} de {L.steps.length}</small>
-            <p>{@html s.t}</p>
+          <div class={nt}>
+            <small class="block text-[13px] text-mute">Paso {cur + 1} de {L.steps.length}</small>
+            <p class={ntp}>{@html s.t}</p>
           </div>
           {#if s.where && s.where !== UI.view}
-            <button class="btn sm" onclick={() => setView(s.where!)}>Abrir {viewLabel(s.where)}</button>
+            <button class="btn sm flex-none" onclick={() => setView(s.where!)}>Abrir {viewLabel(s.where)}</button>
           {/if}
         {:else}
-          <p class="nt">Pasos hechos. Falta comprobar que lo entendiste.</p>
-          <button class="btn pri sm" onclick={() => toGuide('.qq')}>Responder</button>
+          <p class={nt}>Pasos hechos. Falta comprobar que lo entendiste.</p>
+          <button class="btn pri sm flex-none" onclick={() => toGuide('.qq')}>Responder</button>
         {/if}
       {:else}
-        <div class="nt">
-          <small>Reto {ri + 1} de {challenges.length}</small>
-          <p>{C.title}</p>
+        <div class={nt}>
+          <small class="block text-[13px] text-mute">Reto {ri + 1} de {challenges.length}</small>
+          <p class={ntp}>{C.title}</p>
         </div>
         {#if res && res.every(Boolean)}
           {#if ri < challenges.length - 1}
-            <button class="btn pri sm" onclick={() => go(ri + 1)}>Siguiente reto</button>
+            <button class="btn pri sm flex-none" onclick={() => go(ri + 1)}>Siguiente reto</button>
           {:else}
-            <a class="btn pri sm" href={`/m/${mod.id}/test/`}>Hacer el test</a>
+            <a class="btn pri sm flex-none" href={`/m/${mod.id}/test/`}>Hacer el test</a>
           {/if}
         {:else}
-          <button class="btn acc sm" onclick={check}>Comprobar</button>
+          <button class="btn acc sm flex-none" onclick={check}>Comprobar</button>
         {/if}
       {/if}
-      <button class="pg" onclick={() => toGuide(mode === 'aprender' && cur >= 0 ? '.stp.cur' : '.sp')} aria-label="Ver la guía">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z" /></svg>
+      <button class={pg} onclick={() => toGuide(mode === 'aprender' && cur >= 0 ? '.stp.cur' : '.sp')} aria-label="Ver la guía">
+        <svg class="w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z" /></svg>
       </button>
     </div>
   {/if}
 
   {#if confirmBox}
-    <div class="ov" role="presentation" onclick={(e) => e.target === e.currentTarget && (confirmBox = null)}>
-      <div class="dlg sheet" role="dialog" aria-modal="true" aria-label={confirmBox.title}>
+    <div class="fixed inset-0 z-60 grid place-items-center p-5 bg-scrim" role="presentation" onclick={(e) => e.target === e.currentTarget && (confirmBox = null)}>
+      <div class="sheet p-6 max-w-105" role="dialog" aria-modal="true" aria-label={confirmBox.title}>
         <h3>{confirmBox.title}</h3>
         <p>{confirmBox.text}</p>
-        <div class="row">
+        <div class="flex justify-end gap-2">
           <button class="btn sm" onclick={() => (confirmBox = null)}>Cancelar</button>
           <button class="btn pri sm" onclick={() => { const f = confirmBox!.ok; confirmBox = null; f(); }}>Seguir</button>
         </div>
