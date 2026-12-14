@@ -460,34 +460,38 @@
             </div>
           {/if}
         {:else}
-          <h2 class="ttl">{P.title}</h2>
+          <h2 class={ttl}>{P.title}</h2>
           <div class="intro prose"><p>{P.desc}</p></div>
-          <p class="mut small">Aquí no hay pasos ni comprobaciones: cambia lo que quieras y prueba. Puedes cargar otro escenario abajo.</p>
+          <p class="mut text-[14px]">Aquí no hay pasos ni comprobaciones: cambia lo que quieras y prueba. Puedes cargar otro escenario abajo.</p>
         {/if}
       </div>
     </div>
-    <div class="con">
-      <div class="con-h">
-        <b>Pruébalo tú</b>
-        <button class="ib" id="bigBtn" onclick={() => (UI.big = !UI.big)} title={UI.big ? 'Reducir' : 'Ampliar la consola'} aria-label="Ampliar la consola">
-          <svg viewBox="0 0 24 24">{#if UI.big}<path d="M9 4v5H4M15 20v-5h5" />{:else}<path d="M4 9V4h5M20 15v5h-5" />{/if}</svg>
+    <div class="con {card} max-[60rem]:[grid-area:con]">
+      <div class="flex items-center py-2 pr-2 pl-4 border-b border-line">
+        <b class="font-display text-[16px]">Pruébalo tú</b>
+        <button class="{ib} max-[60rem]:hidden" id="bigBtn" onclick={() => (UI.big = !UI.big)} title={UI.big ? 'Reducir' : 'Ampliar la consola'} aria-label="Ampliar la consola">
+          <svg class="w-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{#if UI.big}<path d="M9 4v5H4M15 20v-5h5" />{:else}<path d="M4 9V4h5M20 15v5h-5" />{/if}</svg>
         </button>
       </div>
       {#if ready}<lab.Console />{/if}
     </div>
   </aside>
 
-  <footer class="car" aria-label={mode === 'aprender' ? 'Lecciones' : mode === 'retos' ? 'Retos' : 'Escenarios'}>
-    <span class="car-l">{mode === 'aprender' ? 'Lecciones' : mode === 'retos' ? 'Retos' : 'Escenarios'}</span>
-    <div class="cards">
+  <footer class="[grid-area:car] flex items-center gap-3 min-w-0 max-[60rem]:flex-col max-[60rem]:items-stretch max-[60rem]:gap-1 max-[60rem]:pb-2" aria-label={mode === 'aprender' ? 'Lecciones' : mode === 'retos' ? 'Retos' : 'Escenarios'}>
+    <span class="font-body text-[12px] text-mute [writing-mode:vertical-rl] rotate-180 max-[60rem]:[writing-mode:horizontal-tb] max-[60rem]:rotate-none max-[60rem]:pl-1 max-[60rem]:text-[14px]">{mode === 'aprender' ? 'Lecciones' : mode === 'retos' ? 'Retos' : 'Escenarios'}</span>
+    <div class="flex flex-1 gap-2 overflow-x-auto px-0.5 pt-1 pb-2">
       {#each items as it, i}
         {@const on = mode === 'aprender' ? i === li : mode === 'retos' ? i === ri : it.id === preset}
         {@const ok = mode === 'aprender' ? !!doneMap?.lessons[it.id] : mode === 'retos' ? (doneMap?.challenges[it.id]?.stars ?? 0) : 0}
-        <button class="cd" class:on onclick={() => go(i)} data-item={i}>
+        <button
+          class={['cd flex flex-none items-center gap-2 w-57.5 py-2 pr-4 pl-2 rounded-[10px] border-[1.5px] bg-sheet text-left cursor-pointer', on ? 'border-ink shadow-[0_2px_0_var(--ink)]' : 'border-line hover:border-ink-2']}
+          onclick={() => go(i)}
+          data-item={i}
+        >
           {@html thumb(it.th)}
-          <span>
-            <small>{mode === 'libre' ? 'Escenario' : (mode === 'aprender' ? 'Lección ' : 'Reto ') + (i + 1)}{#if ok}<em>{mode === 'retos' ? ' ' + '★'.repeat(Number(ok)) : ' ✓'}</em>{/if}</small>
-            <b>{it.title}</b>
+          <span class="flex flex-col min-w-0 leading-[1.2]">
+            <small class="font-mono text-[12px] text-mute">{mode === 'libre' ? 'Escenario' : (mode === 'aprender' ? 'Lección ' : 'Reto ') + (i + 1)}{#if ok}<em class="not-italic text-ok">{mode === 'retos' ? ' ' + '★'.repeat(Number(ok)) : ' ✓'}</em>{/if}</small>
+            <b class="font-display text-[14.5px] truncate">{it.title}</b>
           </span>
         </button>
       {/each}
