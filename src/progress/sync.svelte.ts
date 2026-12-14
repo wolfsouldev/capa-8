@@ -229,9 +229,11 @@ class Sync {
     clearTimeout(this.#timer);
     this.#dirty = false;
     this.user = null;
+    this.avatarData = null;
     this.status = 'anon';
     this.error = '';
     localStorage.removeItem(OWNER);
+    writeUi({ s: 'anon' });
     store.wipe();
     return true;
   }
