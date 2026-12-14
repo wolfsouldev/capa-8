@@ -53,33 +53,35 @@
     VS.hl = v;
     if (v != null) ev.add('hl-' + v);
   }
+  const chip = 'chip flex-none cursor-pointer';
+  const chipOn = 'border-acc bg-acc-t shadow-[0_0_0_1px_var(--acc)]';
   const ports = Array.from({ length: N }, (_, i) => i + 1);
 </script>
 
-<div class="legend" aria-hidden="true">
-  <span><svg width="44" height="20" viewBox="-30 -10 44 20"><path d="M-14 -7 h-14 a3 3 0 0 0 -3 3 v8 a3 3 0 0 0 3 3 h14 z" fill="#2b59c3" /><rect x="-13" y="-8" width="24" height="16" rx="4" fill="#2b59c3" stroke="#fff" stroke-width="1.4" /></svg>Con etiqueta</span>
-  <span><svg width="28" height="20" viewBox="-14 -10 28 20"><rect x="-12" y="-8" width="24" height="16" rx="4" fill="#9aa1ab" /><path d="M-10 -6 L0 1 L10 -6" fill="none" stroke="#fff" stroke-width="1.2" /></svg>Sin etiqueta</span>
-  <span><svg width="22" height="18"><rect x="2" y="2" width="18" height="14" rx="3" fill="#2b59c3" /></svg>Puerto U</span>
-  <span><svg width="22" height="18"><rect x="2" y="2" width="18" height="14" rx="3" fill="#262c38" stroke="#2b59c3" stroke-width="2" stroke-dasharray="4 2" /></svg>Puerto T</span>
+<div class="absolute top-2.5 right-3 z-5 flex items-center gap-3 px-3 py-1 rounded-[10px] border border-line bg-sheet text-[12px] max-[1240px]:hidden" aria-hidden="true">
+  <span class="inline-flex items-center gap-2 whitespace-nowrap"><svg width="44" height="20" viewBox="-30 -10 44 20"><path d="M-14 -7 h-14 a3 3 0 0 0 -3 3 v8 a3 3 0 0 0 3 3 h14 z" fill="#2b59c3" /><rect x="-13" y="-8" width="24" height="16" rx="4" fill="#2b59c3" stroke="#fff" stroke-width="1.4" /></svg>Con etiqueta</span>
+  <span class="inline-flex items-center gap-2 whitespace-nowrap"><svg width="28" height="20" viewBox="-14 -10 28 20"><rect x="-12" y="-8" width="24" height="16" rx="4" fill="#9aa1ab" /><path d="M-10 -6 L0 1 L10 -6" fill="none" stroke="#fff" stroke-width="1.2" /></svg>Sin etiqueta</span>
+  <span class="inline-flex items-center gap-2 whitespace-nowrap"><svg width="22" height="18"><rect x="2" y="2" width="18" height="14" rx="3" fill="#2b59c3" /></svg>Puerto U</span>
+  <span class="inline-flex items-center gap-2 whitespace-nowrap"><svg width="22" height="18"><rect x="2" y="2" width="18" height="14" rx="3" fill="#262c38" stroke="#2b59c3" stroke-width="2" stroke-dasharray="4 2" /></svg>Puerto T</span>
 </div>
 
-<div class="cap" class:on={!!VS.cap.t}>
-  <span class="n">{VS.cap.n}</span>
-  <p>{@html VS.cap.t || (UI.mode === 'aprender' ? 'Sigue la <b>guía</b>. Pulsa <b>Enviar</b> en <b>Pruébalo tú</b> para mandar un broadcast y ver qué hace el switch.' : 'Pulsa un puerto o equipo para ver su ficha. Con <b>Enviar</b> mandas un broadcast desde el equipo elegido.')}</p>
-  {#if VS.wait}<button class="btn pri sm" onclick={nextBeat}>Siguiente ▸</button>{/if}
+<div class="cap flex items-start gap-2 px-3 py-2 rounded-[10px] border border-l-4 border-line border-l-l2 bg-sheet shadow-sheet">
+  <span class="grid flex-none size-6 place-items-center rounded-full bg-ink text-paper font-display font-extrabold text-[12.5px]">{VS.cap.n}</span>
+  <p class="flex-1 mt-px mb-0 text-[14.5px] leading-[1.4] text-ink-2">{@html VS.cap.t || (UI.mode === 'aprender' ? 'Sigue la <b>guía</b>. Pulsa <b>Enviar</b> en <b>Pruébalo tú</b> para mandar un broadcast y ver qué hace el switch.' : 'Pulsa un puerto o equipo para ver su ficha. Con <b>Enviar</b> mandas un broadcast desde el equipo elegido.')}</p>
+  {#if VS.wait}<button class="btn pri sm self-center" onclick={nextBeat}>Siguiente ▸</button>{/if}
 </div>
 
-<div class="pan" use:pan={'#pk-vlan > *|.coach'}>
-<svg id="topo" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Switch de 28 puertos con los equipos conectados">
+<div class="pan flex flex-1 flex-col min-h-0 max-sm:flex-none max-sm:overflow-x-auto max-sm:overscroll-x-contain" use:pan={'#pk-vlan > *|.coach'}>
+<svg id="topo" class="block flex-1 w-full min-h-0 mt-11 mb-13 max-sm:flex-none max-sm:min-w-[820px] max-sm:h-auto max-sm:aspect-[1000/500] max-sm:m-0" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Switch de 28 puertos con los equipos conectados">
   <defs><filter id="vsh" x="-20%" y="-20%" width="140%" height="170%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#3c2d14" flood-opacity=".14" /></filter></defs>
-  <polygon points="100,250 128,228 928,228 900,250" class="sw-top" />
-  <polygon points="900,250 928,228 928,334 900,356" class="sw-side" />
-  <rect x="100" y="250" width="800" height="106" rx="4" class="sw-front" />
-  <text x="176" y="243" class="swt">CAPA8 SG-28  802.1Q</text>
-  <text x="700" y="243" class="swl" text-anchor="end">COBRE 1 A 24</text>
-  <text x="815" y="243" class="swl" text-anchor="middle">SFP 25 A 28</text>
-  <circle cx="878" cy="266" r="3" class="pwr" />
-  <line x1="150" y1={BP} x2="840" y2={BP} class="bp" />
+  <polygon points="100,250 128,228 928,228 900,250" class="fill-hw-top" />
+  <polygon points="900,250 928,228 928,334 900,356" class="fill-hw-side" />
+  <rect x="100" y="250" width="800" height="106" rx="4" class="fill-hw-body" />
+  <text x="176" y="243" class="fill-hw-text font-mono font-semibold text-[11px] tracking-[0.03em]">CAPA8 SG-28  802.1Q</text>
+  <text x="700" y="243" class="fill-hw-text-2 font-mono font-medium text-[9.5px] tracking-[0.03em]" text-anchor="end">COBRE 1 A 24</text>
+  <text x="815" y="243" class="fill-hw-text-2 font-mono font-medium text-[9.5px] tracking-[0.03em]" text-anchor="middle">SFP 25 A 28</text>
+  <circle cx="878" cy="266" r="3" class="fill-led" />
+  <line x1="150" y1={BP} x2="840" y2={BP} class="stroke-hw-bus stroke-2 [stroke-dasharray:4_6]" />
   {#each ports as p}
     {@const u = VS.hl != null && isU(VS.hl, p)}
     {@const t = VS.hl != null && isT(VS.hl, p)}
