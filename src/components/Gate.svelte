@@ -11,35 +11,23 @@
 </script>
 
 {#if st === 'bloqueado'}
-  <div class="gate" role="dialog" aria-modal="true" aria-label="Módulo bloqueado">
-    <div class="card sheet tape">
-      <div class="lock" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+  <div class="gate fixed inset-0 z-90 grid place-items-center bg-paper-glass p-5 backdrop-blur-[4px]" role="dialog" aria-modal="true" aria-label="Módulo bloqueado">
+    <div class="sheet tape max-w-[520px] px-8 pt-8 pb-6">
+      <div class="mb-3 grid size-13.5 place-items-center rounded-full bg-ink" aria-hidden="true">
+        <svg class="w-6.5 fill-none stroke-paper stroke-2" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
       </div>
-      <h2>Antes de «{m.title}»</h2>
+      <h2 class="text-[28px]">Antes de «{m.title}»</h2>
       <p>Este módulo da por sabido lo que se ve en:</p>
-      <ul>
+      <ul class="pl-[1.2em]">
         {#each miss as x}
-          <li><a href={`/m/${x.id}/`}><b>Módulo {x.n}:</b> {x.title}</a></li>
+          <li class="my-1"><a href={`/m/${x.id}/`}><b>Módulo {x.n}:</b> {x.title}</a></li>
         {/each}
       </ul>
-      <p class="mut">Se desbloquea al aprobar su test. Si ya lo sabes, puedes hacer la <a href="/ubicacion/">prueba de ubicación</a> o entrar igualmente.</p>
-      <div class="row">
+      <p class="mut text-[15px]">Se desbloquea al aprobar su test. Si ya lo sabes, puedes hacer la <a href="/ubicacion/">prueba de ubicación</a> o entrar igualmente.</p>
+      <div class="mt-4 flex flex-wrap gap-2">
         <a class="btn pri" href={`/m/${miss[0]?.id}/`}>Ir al módulo {miss[0]?.n}</a>
         <button class="btn" data-override onclick={() => store.setOverride(id)}>Entrar igualmente</button>
       </div>
     </div>
   </div>
 {/if}
-
-<style>
-  .gate { position: fixed; inset: 0; z-index: 90; background: var(--paper-glass); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 20px; }
-  .card { max-width: 520px; padding: 32px 32px 24px; }
-  .lock { width: 54px; height: 54px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; margin-bottom: 12px; }
-  .lock svg { width: 26px; fill: none; stroke: var(--paper); stroke-width: 2; }
-  h2 { font-size: 28px; }
-  ul { padding-left: 1.2em; }
-  li { margin: 4px 0; }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-  .mut { color: var(--mute); font-size: 15px; }
-</style>
