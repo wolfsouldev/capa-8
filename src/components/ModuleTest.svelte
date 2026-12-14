@@ -41,8 +41,3 @@
     {/if}
   {/snippet}
 </Quiz>
-
-<style>
-  .prev { font-size: 16px; color: var(--ink-2); margin-bottom: 16px; }
-  .unl { font-size: 16px; }
-</style>
