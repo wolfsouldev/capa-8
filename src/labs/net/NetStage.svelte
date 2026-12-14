@@ -269,60 +269,16 @@
 </svg>
 </div>
 
-<div class="cap" aria-live="polite">
-  <span class="n">{CAP.n}</span>
-  <p>{@html CAP.t || (S.devs.length ? 'Usa <b>Pruébalo tú</b> para enviar una trama y ver por dónde viaja.' : 'El laboratorio está vacío. Añade equipos desde la barra de arriba.')}</p>
+<div class="flex gap-3 items-start py-2 px-4 border-t border-line bg-sheet-2 min-h-[62px]" aria-live="polite">
+  <span class="flex-none w-7 h-7 rounded-full bg-ink text-paper grid place-items-center font-display font-extrabold text-[14px]">{CAP.n}</span>
+  <p class="m-0 text-[15.5px] leading-[1.45] text-ink-2">{@html CAP.t || (S.devs.length ? 'Usa <b>Pruébalo tú</b> para enviar una trama y ver por dónde viaja.' : 'El laboratorio está vacío. Añade equipos desde la barra de arriba.')}</p>
 </div>
 
 <style>
-  .tb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--sheet-2); }
-  .seg { display: flex; gap: 2px; background: var(--paper-2); padding: 4px; border-radius: 999px; align-items: center; }
-  .seg button { display: flex; align-items: center; gap: 8px; border: none; background: none; padding: 4px 12px; border-radius: 999px; font-family: var(--fd); font-weight: 700; font-size: 14px; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
-  .seg button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .seg button.on { background: var(--ink); color: var(--paper); }
-  .seg.add span { font-family: var(--fb); font-size: 11px; color: var(--mute); padding: 0 8px 0 8px; }
-  .seg.add button { background: var(--sheet); }
-  .seg.add button:hover { background: var(--ink); color: var(--paper); }
-  .hint { font-size: 13.5px; color: var(--mute); }
-  svg.net { flex: 1; min-height: 0; width: 100%; display: block; touch-action: none; user-select: none; }
-  .lnk { cursor: pointer; }
-  .hit { stroke: transparent; stroke-width: 18; }
-  .cb { stroke: var(--signal); stroke-width: 3.5; stroke-linecap: round; }
-  .lnk:hover .cb { stroke-width: 5; }
-  .lnk.sel .cb { stroke: var(--acc); stroke-width: 5; }
-  .lnk.bad .cb { stroke: var(--bad); stroke-dasharray: 7 6; }
-  .cx { stroke: var(--bad); stroke-width: 3.5; stroke-linecap: round; }
-  .deleting .lnk:hover .cb { stroke: var(--bad); }
-  .pn { fill: var(--sheet); stroke: var(--cable-2); }
-  .pnt { font-family: var(--fm); font-size: 10px; font-weight: 600; fill: var(--ink); text-anchor: middle; }
-  .dv { cursor: grab; }
-  .cabling .dv, .deleting .dv { cursor: pointer; }
-  .bx { fill: var(--sheet); stroke: var(--line-2); stroke-width: 1.4; transition: stroke 0.2s, fill 0.2s; }
-  .tile { fill: var(--paper-2); }
+  /* el dibujo del equipo llega con {@html}; ráfagas y aspas las crea run.svelte.ts */
   .gl :global(*) { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .dn { font-family: var(--fd); font-weight: 700; font-size: 14.5px; fill: var(--ink); }
-  .dm { font-family: var(--fm); font-size: 10.5px; fill: var(--mute); }
-  .sw { fill: var(--hw-body); stroke: var(--hw-body); stroke-width: 2; }
-  .hub .sw { fill: var(--hw-edge); }
-  .led { fill: var(--hw-port); stroke: var(--hw-dim); }
-  .led.on { fill: var(--led); }
-  .hub .led.on { fill: var(--l2); }
-  .swn { font-family: var(--fm); font-size: 10px; font-weight: 600; fill: var(--code-ink); letter-spacing: 0.03em; }
-  .swk { font-family: var(--fm); font-size: 8.5px; fill: var(--hw-text-2); text-anchor: end; letter-spacing: 0.03em; }
-  .dv.sel .bx, .dv.sel .sw { stroke: var(--acc); stroke-width: 3; }
-  .dv.pick .bx, .dv.pick .sw { stroke: var(--l2); stroke-width: 4; stroke-dasharray: 6 4; }
-  .dv.ok .bx { stroke: var(--ok); stroke-width: 3; fill: var(--ok-t); }
-  .dv.ign .bx { stroke: var(--cable-warm); stroke-width: 2.5; fill: var(--key-t); }
-  .dv.bad .bx { stroke: var(--bad); stroke-width: 3; fill: var(--bad-t); }
-  .igt { font-family: var(--fm); font-size: 10px; fill: var(--on-color); text-anchor: middle; }
-  .mtb { fill: var(--sheet); stroke: var(--acc); stroke-width: 1.5; }
-  .mth { font-family: var(--fm); font-size: 9.5px; font-weight: 600; fill: var(--acc-d); letter-spacing: 0.03em; }
-  .mth.r, .mtm.r { text-anchor: end; }
-  .mte { font-family: var(--fb); font-size: 12px; fill: var(--mute); font-style: italic; }
-  .mtr { fill: var(--acc-t); }
-  .mtm { font-family: var(--fm); font-size: 11px; fill: var(--ink); }
-  .mtn { font-family: var(--fd); font-weight: 700; fill: var(--acc-d); }
-  .flash .mtr { animation: fl 1.2s ease-out; }
+  /* fila de la tabla MAC recién aprendida */
+  .flash { animation: fl 1.2s ease-out; }
   @keyframes fl { 0% { fill: var(--l2); } 100% { fill: var(--acc-t); } }
   :global(#pk-net .burst) { fill: none; stroke-width: 3; animation: bst 0.85s ease-out forwards; }
   :global(#pk-net .burst.ok) { stroke: var(--ok); }
