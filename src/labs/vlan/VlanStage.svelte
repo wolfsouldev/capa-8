@@ -142,25 +142,15 @@
 {/snippet}
 
 <style>
-  #topo { flex: 1; min-height: 0; width: 100%; display: block; margin-top: 44px; margin-bottom: 52px; }
-  .legend { position: absolute; top: 10px; right: 12px; z-index: 5; display: flex; gap: 12px; align-items: center; background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; padding: 4px 12px; font-size: 12px; }
-  .legend span { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-  .cap { position: absolute; top: 10px; left: 12px; z-index: 6; width: min(560px, calc(100% - 420px)); min-width: 280px; display: flex; align-items: flex-start; gap: 8px; background: var(--sheet); border: 1px solid var(--line); border-left: 4px solid var(--l2); border-radius: 10px; padding: 8px 12px; box-shadow: var(--shadow); }
-  .cap .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-family: var(--fd); font-weight: 800; font-size: 12.5px; }
-  .cap p { margin: 1px 0 0; flex: 1; font-size: 14.5px; color: var(--ink-2); line-height: 1.4; }
-  .cap .btn { align-self: center; }
-  .pill { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 8px; background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 4px 8px; max-width: calc(100% - 24px); overflow-x: auto; }
-  .pill > * { flex: none; }
-  .pl { font-family: var(--fd); font-weight: 700; font-size: 12px; letter-spacing: 0.03em; padding: 0 8px; }
-  .chip { cursor: pointer; }
-  .chip.on { border-color: var(--acc); background: var(--acc-t); box-shadow: 0 0 0 1px var(--acc); }
-  .sw-front { fill: var(--hw-body); }
-  .sw-top { fill: var(--hw-top); }
-  .sw-side { fill: var(--hw-side); }
-  .swt { fill: var(--hw-text); font: 600 11px var(--fm); letter-spacing: 0.03em; }
-  .swl { fill: var(--hw-text-2); font: 500 9.5px var(--fm); letter-spacing: 0.03em; }
-  .pwr { fill: var(--led); }
-  .bp { stroke: var(--hw-bus); stroke-width: 2; stroke-dasharray: 4 6; }
+  /* rótulo y barra de VLAN: flotan sobre el diagrama y en el teléfono pasan al flujo */
+  .cap { position: absolute; top: 10px; left: 12px; z-index: 6; width: min(560px, calc(100% - 420px)); min-width: 280px; }
+  .pill { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 5; max-width: calc(100% - 24px); }
+  @media (width < 1240px) { .cap { width: calc(100% - 24px); } }
+  @media (width < 40rem) {
+    .cap { position: relative; top: auto; left: auto; width: auto; min-width: 0; margin: 8px 8px 0; }
+    .pill { position: relative; bottom: auto; left: auto; transform: none; margin: 0 8px 8px; align-self: center; }
+  }
+  /* interior del diagrama: decenas de piezas con el mismo estilo por clase */
   .prt { cursor: pointer; }
   .prt rect { fill: var(--hw-port); stroke: var(--hw-port-line); stroke-width: 1.2; transition: fill 0.25s, stroke 0.25s; }
   .prt.sfp rect { fill: var(--hw-port-2); }
