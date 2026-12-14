@@ -193,8 +193,10 @@ class Sync {
         body: JSON.stringify({ data: $state.snapshot(store.p) }),
       });
       if (r.status === 401) {
+        writeUi({ s: 'anon' });
         this.status = 'anon';
         this.user = null;
+        this.avatarData = null;
         return false;
       }
       if (!r.ok) throw new Error(String(r.status));
