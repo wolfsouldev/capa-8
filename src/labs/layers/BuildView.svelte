@@ -90,68 +90,26 @@
   </section>
 
   {#if LY.S.items.length}
-    <section class="cl" aria-labelledby="cl-h">
-      <div class="hd"><h2 id="cl-h">Cada cosa en su capa</h2><span class="msg">{done} de {LY.S.items.length}</span></div>
-      <div class="tbl" role="table">
-        <div class="tr th" role="row"><span role="columnheader">Elemento</span>{#each CLASS_LAYERS as n}<span role="columnheader" class="lh {layerCls(n)}">{n} {LAYER_NAME[n]}</span>{/each}</div>
+    <section aria-labelledby="cl-h">
+      <div class={hd}><h2 class="m-0 text-[20px]" id="cl-h">Cada cosa en su capa</h2><span class={msgc}>{done} de {LY.S.items.length}</span></div>
+      <div class="mt-3 grid gap-0.5" role="table">
+        <div class="{row} text-[12.5px] text-mute" role="row"><span role="columnheader">Elemento</span>{#each CLASS_LAYERS as n}<span role="columnheader" class="text-center">{n} {LAYER_NAME[n]}</span>{/each}</div>
         {#each LY.S.items as it}
-          <div class="tr" role="row" class:right={LY.clsRes?.[it] === true} class:wrong={LY.clsRes?.[it] === false}>
-            <span class="it" role="rowheader">{it}{#if LY.clsRes?.[it] === false}<small>{CLASSIFY[it].why}</small>{/if}</span>
+          <div class={[row, LY.clsRes?.[it] === true ? 'bg-ok-t' : LY.clsRes?.[it] === false ? 'bg-bad-t' : 'even:bg-sheet-2']} role="row">
+            <span class="grid text-[14.5px] font-bold" role="rowheader">{it}{#if LY.clsRes?.[it] === false}<small class="text-[12.5px] font-normal text-bad-ink">{CLASSIFY[it].why}</small>{/if}</span>
             {#each CLASS_LAYERS as n}
-              <span role="cell"><button class="lb {layerCls(n)}" class:on={LY.S.cls[it] === n} aria-pressed={LY.S.cls[it] === n} aria-label={`${it} en la capa ${n}, ${LAYER_NAME[n]}`} onclick={() => setCls(it, n)} data-cls={it} data-layer={n}>{n}</button></span>
+              <span class="grid place-items-center" role="cell"><button class="h-8 w-9 cursor-pointer rounded-lg border-[1.5px] border-line-2 bg-sheet font-mono font-bold text-ink-2 not-aria-pressed:hover:border-ink-2 {PICKED[n]}" aria-pressed={LY.S.cls[it] === n} aria-label={`${it} en la capa ${n}, ${LAYER_NAME[n]}`} onclick={() => setCls(it, n)} data-cls={it} data-layer={n}>{n}</button></span>
             {/each}
           </div>
         {/each}
       </div>
-      <div class="acts">
+      <div class={acts}>
         <button class="btn pri sm" onclick={checkCls} disabled={done < LY.S.items.length} data-check-cls>Comprobar</button>
         {#if LY.clsRes}
           {@const bad = Object.values(LY.clsRes).filter((x) => !x).length}
-          <span class="res" class:ok={!bad} data-cls-result={bad ? 'bad' : 'ok'}>{bad ? `${bad} en la capa equivocada. Debajo de cada una tienes una pista.` : '¡Todo en su capa!'}</span>
+          <span class={['text-[14.5px]', bad ? 'text-bad-ink' : 'font-bold text-ok-ink']} data-cls-result={bad ? 'bad' : 'ok'}>{bad ? `${bad} en la capa equivocada. Debajo de cada una tienes una pista.` : '¡Todo en su capa!'}</span>
         {/if}
       </div>
     </section>
   {/if}
 </div>
-
-<style>
-  .build { flex: 1; min-height: 0; overflow: auto; padding: 16px 20px; display: grid; gap: 24px; align-content: start; }
-  .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  h2 { font-size: 20px; margin: 0; }
-  .msg { font-family: var(--fm); font-size: 13px; color: var(--mute); }
-  .mut { color: var(--mute); margin: 4px 0 12px; font-size: 14.5px; }
-  .slots { display: grid; gap: 4px; }
-  .slot { min-height: 56px; border-radius: 8px; border: 2px solid var(--line-2); background: var(--sheet); font: inherit; font-weight: 700; font-size: 14px; padding: 4px 8px; cursor: pointer; color: var(--on-color); overflow-wrap: anywhere; min-width: 0; }
-  .slot.empty { border-style: dashed; color: var(--mute); background: var(--sheet-2); cursor: default; font-family: var(--fm); }
-  .slot.right { outline: 3px solid var(--ok); outline-offset: 2px; }
-  .slot.wrong { outline: 3px solid var(--bad); outline-offset: 2px; }
-  .tray { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .pc { border: 0; border-radius: 999px; padding: 8px 16px; font: inherit; font-weight: 700; font-size: 14px; color: var(--on-color); cursor: pointer; }
-  .pc:disabled { cursor: not-allowed; background: var(--paper-2); color: var(--mute); text-decoration: line-through; }
-  .slot.l7, .pc.l7 { background: var(--l7); border-color: var(--l7); }
-  .slot.l4, .pc.l4 { background: var(--l4); border-color: var(--l4); }
-  .slot.l3, .pc.l3 { background: var(--l3); border-color: var(--l3); }
-  .slot.l2, .pc.l2 { background: var(--l2); border-color: var(--l2); color: var(--ink); }
-  .pc.l2:disabled, .pc.l3:disabled, .pc.l4:disabled, .pc.l7:disabled { background: var(--paper-2); color: var(--mute); }
-  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
-  .res { font-size: 14.5px; color: var(--bad-ink); }
-  .res.ok { color: var(--ok-ink); font-weight: 700; }
-  .tbl { display: grid; gap: 2px; margin-top: 12px; }
-  .tr { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(5, minmax(0, 1fr)); gap: 4px; align-items: center; padding: 4px 8px; border-radius: 8px; }
-  .tr:nth-child(even) { background: var(--sheet-2); }
-  .tr.right { background: var(--ok-t); }
-  .tr.wrong { background: var(--bad-t); }
-  .th { font-size: 12.5px; color: var(--mute); }
-  .lh { text-align: center; }
-  .it { font-weight: 700; font-size: 14.5px; display: grid; }
-  .it small { font-weight: 400; font-size: 12.5px; color: var(--bad-ink); }
-  [role='cell'] { display: grid; place-items: center; }
-  .lb { width: 36px; height: 32px; border-radius: 8px; border: 1.5px solid var(--line-2); background: var(--sheet); font-family: var(--fm); font-weight: 700; cursor: pointer; color: var(--ink-2); }
-  .lb:hover { border-color: var(--ink-2); }
-  .lb.on { color: var(--on-color); }
-  .lb.on.l7 { background: var(--l7); border-color: var(--l7); }
-  .lb.on.l4 { background: var(--l4); border-color: var(--l4); }
-  .lb.on.l3 { background: var(--l3); border-color: var(--l3); }
-  .lb.on.l2 { background: var(--l2); border-color: var(--l2); color: var(--ink); }
-  .lb.on.l1 { background: var(--l1); border-color: var(--l1); }
-</style>
