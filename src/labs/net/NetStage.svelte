@@ -131,54 +131,80 @@
     { id: 'cable', label: 'Cable', key: 'C' },
     { id: 'del', label: 'Quitar', key: 'Q' },
   ] as const;
+
+  // caja del equipo: la marca del envío manda sobre la selección; «elegido para el cable» deja además el trazo a rayas
+  const MK: Record<string, string> = {
+    ok: 'stroke-ok stroke-3 fill-ok-t',
+    ign: 'stroke-cable-warm stroke-[2.5] fill-key-t',
+    bad: 'stroke-bad stroke-3 fill-bad-t',
+  };
+  const box = (d: Dev, mk: string | undefined) =>
+    (mk && MK[mk]) || [NL.pick === d.id ? 'stroke-l2 stroke-4' : NL.sel?.id === d.id ? 'stroke-acc stroke-3' : 'stroke-line-2 stroke-[1.4]', 'fill-sheet'];
+  const swBox = (d: Dev) => [
+    d.kind === 'hub' ? 'fill-hw-edge' : 'fill-hw-body',
+    NL.pick === d.id ? 'stroke-l2 stroke-4' : NL.sel?.id === d.id ? 'stroke-acc stroke-3' : 'stroke-hw-body stroke-2',
+  ];
+  const cable = (sel: boolean, bad: boolean) => [
+    'stroke-[3.5] group-hover:stroke-5',
+    bad ? 'stroke-bad' : sel ? 'stroke-acc' : 'stroke-signal',
+    sel && 'stroke-5',
+    NL.tool === 'del' && 'group-hover:stroke-bad',
+  ];
+  const SEG = 'flex gap-0.5 bg-paper-2 p-1 rounded-full items-center';
+  const SEGB = 'flex items-center gap-2 border-none py-1 px-3 rounded-full font-display font-bold text-[14px] text-ink-2 cursor-pointer whitespace-nowrap';
+  const TOOL = `${SEGB} bg-transparent [&.on]:bg-ink [&.on]:text-paper`;
+  const MONO9 = 'font-mono text-[9.5px] font-semibold fill-acc-d tracking-[0.03em]';
+  const MTM = 'font-mono text-[11px] fill-ink';
 </script>
 
-<div class="tb">
-  <div class="seg" role="toolbar" aria-label="Herramientas">
+<div class="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 px-3 border-b border-line bg-sheet-2">
+  <div class={SEG} role="toolbar" aria-label="Herramientas">
     {#each tools as t}
-      <button class:on={NL.tool === t.id} data-tool={t.id} onclick={() => { NL.tool = t.id; NL.pick = null; }}>
-        {#if t.id === 'sel'}<svg viewBox="0 0 24 24"><path d="M5 3l13 8-6 1.5L9 19z" /></svg>
-        {:else if t.id === 'cable'}<svg viewBox="0 0 24 24"><path d="M4 18c5 0 4-12 9-12 3 0 3 3 7 3" /><circle cx="4" cy="18" r="2" /><circle cx="20" cy="9" r="2" /></svg>
-        {:else}<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>{/if}
+      <button class={TOOL} class:on={NL.tool === t.id} data-tool={t.id} onclick={() => { NL.tool = t.id; NL.pick = null; }}>
+        <svg class="w-[15px] h-[15px] fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          {#if t.id === 'sel'}<path d="M5 3l13 8-6 1.5L9 19z" />
+          {:else if t.id === 'cable'}<path d="M4 18c5 0 4-12 9-12 3 0 3 3 7 3" /><circle cx="4" cy="18" r="2" /><circle cx="20" cy="9" r="2" />
+          {:else}<path d="M6 6l12 12M18 6L6 18" />{/if}
+        </svg>
         {t.label}
       </button>
     {/each}
   </div>
   {#if UI.mode === 'libre'}
-    <div class="seg add" aria-label="Añadir equipos">
-      <span>Añadir</span>
+    <div class={SEG} aria-label="Añadir equipos">
+      <span class="font-body text-[11px] text-mute px-2">Añadir</span>
       {#each ['pc', 'switch', 'hub', 'server'] as k}
-        <button onclick={() => addKind(k as Kind)} data-add={k}>＋ {KIND_NAME[k as Kind]}</button>
+        <button class="{SEGB} bg-sheet hover:bg-ink hover:text-paper" onclick={() => addKind(k as Kind)} data-add={k}>＋ {KIND_NAME[k as Kind]}</button>
       {/each}
     </div>
   {/if}
-  <span class="hint">
+  <span class="text-[13.5px] text-mute">
     {#if NL.tool === 'cable'}{NL.pick ? `Ahora pulsa el otro extremo del cable.` : 'Pulsa el primer equipo del cable.'}
     {:else if NL.tool === 'del'}Pulsa un cable{UI.mode === 'libre' ? ' o un equipo' : ''} para quitarlo.
     {:else}Arrastra los equipos para moverlos. Púlsalos para ver su ficha.{/if}
   </span>
 </div>
 
-<div class="pan" use:pan={'#pk-net > *|.coach'}>
-<svg bind:this={svg} viewBox="0 0 {W} {H}" class="net" class:cabling={NL.tool === 'cable'} class:deleting={NL.tool === 'del'} onpointermove={moveP} role="application" aria-label="Laboratorio de red">
+<div class="pan flex-1 min-h-0 flex flex-col max-sm:flex-none max-sm:overflow-x-auto max-sm:overscroll-x-contain" use:pan={'#pk-net > *|.coach'}>
+<svg bind:this={svg} viewBox="0 0 {W} {H}" class="flex-1 min-h-0 w-full block touch-none select-none max-sm:flex-none max-sm:min-w-[760px] max-sm:h-auto max-sm:aspect-[1000/560] max-sm:touch-pan-x max-sm:touch-pan-y" class:cabling={NL.tool === 'cable'} class:deleting={NL.tool === 'del'} onpointermove={moveP} role="application" aria-label="Laboratorio de red">
   <defs>
     <filter id="nsh" x="-20%" y="-20%" width="140%" height="170%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#3c2d14" flood-opacity=".16" /></filter>
   </defs>
-  <!-- cables -->
+  <!-- cables (la guía señala .lnk.bad) -->
   {#each S.links as l (l.id)}
     {@const a = getDev(S, l.a.dev)}
     {@const b = getDev(S, l.b.dev)}
     {#if a && b}
       {@const m = mid(a, b)}
       {@const bad = l.broken && l.seen}
-      <g class="lnk" class:sel={NL.sel?.id === l.id} class:bad role="button" tabindex="-1" data-link={l.id} onclick={() => clickLink(l.id)} onkeydown={() => {}}>
-        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="hit" />
-        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="cb" />
-        {#if bad}<path d="M{m.x - 8} {m.y - 8}l16 16m0-16l-16 16" class="cx" />{/if}
+      <g class="lnk group cursor-pointer" class:sel={NL.sel?.id === l.id} class:bad role="button" tabindex="-1" data-link={l.id} onclick={() => clickLink(l.id)} onkeydown={() => {}}>
+        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="stroke-transparent stroke-[18]" />
+        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class={cable(NL.sel?.id === l.id, bad)} stroke-linecap="round" stroke-dasharray={bad ? '7 6' : undefined} />
+        {#if bad}<path d="M{m.x - 8} {m.y - 8}l16 16m0-16l-16 16" class="stroke-bad stroke-[3.5]" stroke-linecap="round" />{/if}
         {#each [[a, b, l.a.port], [b, a, l.b.port]] as [d, o, p]}
           {#if !end(d as Dev)}
             {@const q = portPos(d as Dev, o as Dev)}
-            <circle cx={q.x} cy={q.y} r="9" class="pn" /><text x={q.x} y={q.y + 3.5} class="pnt">{p}</text>
+            <circle cx={q.x} cy={q.y} r="9" class="fill-sheet stroke-cable-2" /><text x={q.x} y={q.y + 3.5} class="font-mono text-[10px] font-semibold fill-ink" text-anchor="middle">{p}</text>
           {/if}
         {/each}
       </g>
