@@ -47,17 +47,17 @@ export async function openSession(ctx: Pick<APIContext, 'cookies' | 'url'>, u: A
   ctx.cookies.set(SESSION_COOKIE, token, cookieOpts(ctx.url, TTL));
 }
 
-/** usuario de la cookie de sesión, o null; renueva la sesión si le quedan menos de 15 días */
-export async function currentUser(ctx: Pick<APIContext, 'cookies' | 'url'>): Promise<Account | null> {
+const USER_SQL = `SELECT s.expires_at, u.id, u.login, u.name, u.avatar FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ?`;
+const USER_PROGRESS_SQL = `SELECT s.expires_at, u.id, u.login, u.name, u.avatar, p.data, p.updated_at
+  FROM sessions s JOIN users u ON u.id = s.user_id LEFT JOIN progress p ON p.user_id = u.id WHERE s.id = ?`;
+
+/** fila de la sesión de la cookie (o null); renueva la sesión si le quedan menos de 15 días */
+async function sessionRow(ctx: Pick<APIContext, 'cookies' | 'url'>, sql: string) {
   const token = ctx.cookies.get(SESSION_COOKIE)?.value;
   if (!token || token.length > 100) return null;
   const c = await db();
   const id = await sha256(token);
-  const r = await c.execute({
-    sql: `SELECT s.expires_at, u.id, u.login, u.name, u.avatar FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ?`,
-    args: [id],
-  });
-  const row = r.rows[0];
+  const row = (await c.execute({ sql, args: [id] })).rows[0];
   if (!row || Number(row.expires_at) < Date.now()) {
     ctx.cookies.delete(SESSION_COOKIE, { path: '/' });
     return null;
