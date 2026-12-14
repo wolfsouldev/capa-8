@@ -15,16 +15,11 @@ const quiz = CONTENT[m.id].quiz;
 <Base title={`Test · ${m.title}`}>
   <ModuleBar m={m} mode="test" />
   <div class="wrap">
-    <section class="sheet tape box">
-      <h1>Test del módulo {m.n}</h1>
-      <p class="lead">Preguntas de elegir, de marcar varias y de ordenar. Al aprobar (70 %) el módulo queda completado y se desbloquean los que dependen de él.</p>
+    <section class="sheet tape mt-6 p-[clamp(24px,4vw,48px)]">
+      <h1 class="text-[clamp(30px,4vw,42px)] my-2">Test del módulo {m.n}</h1>
+      <p class="text-[18px] text-ink-2 max-w-[44em] mb-6">Preguntas de elegir, de marcar varias y de ordenar. Al aprobar (70 %) el módulo queda completado y se desbloquean los que dependen de él.</p>
       <ModuleTest client:load mod={m.id} questions={quiz} />
     </section>
   </div>
   <Gate client:load id={m.id} />
 </Base>
-<style>
-  .box { margin-top: 24px; padding: clamp(24px, 4vw, 48px); }
-  h1 { font-size: clamp(30px, 4vw, 42px); margin: 8px 0 8px; }
-  .lead { font-size: 18px; color: var(--ink-2); max-width: 44em; margin-bottom: 24px; }
-</style>
