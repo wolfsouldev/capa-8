@@ -272,57 +272,80 @@
     UI.view = id;
     lab.note('stage-' + id);
   }
+  // ---------- clases que se repiten en el marcado ----------
+  const card = 'flex flex-col min-h-0 overflow-hidden bg-sheet border border-line rounded-[10px] shadow-sheet';
+  const ib = 'grid flex-none size-8 place-items-center ml-auto rounded-lg border border-line bg-sheet text-ink-2 cursor-pointer hover:border-ink hover:text-ink';
+  const pg = 'grid flex-none size-9 place-items-center rounded-lg border border-line bg-sheet text-ink-2 cursor-pointer enabled:hover:border-ink enabled:hover:text-ink disabled:opacity-55 disabled:cursor-not-allowed pointer-coarse:size-11';
+  const stab = 'px-3 py-2 border-0 border-b-[3px] border-transparent bg-transparent font-display font-bold text-[15px] text-mute cursor-pointer aria-selected:text-ink aria-selected:border-l8';
+  const zseg = 'px-3 py-1 rounded-full border-0 bg-transparent font-display font-bold text-[14px] text-ink-2 cursor-pointer whitespace-nowrap aria-pressed:bg-ink aria-pressed:text-paper';
+  const ttl = 'my-1 text-[25px]';
+  const sh = 'flex justify-between items-baseline mt-4 mb-2 pb-1 border-b-[1.5px] border-dashed border-line-2 text-[17px]';
+  const shn = 'font-mono text-[13px] text-mute';
+  const win = 'mt-4 p-4 rounded-[10px] bg-ok-t border-[1.5px] border-ok';
+  const winh = 'mb-1 text-[19px] text-ok-ink';
+  const nt = 'flex-1 min-w-0 m-0 text-[15px] leading-[1.35]';
+  const ntp = 'm-0 line-clamp-3';
 </script>
 
 {#snippet pager(what: string, i: number, n: number, tail: string, st = 0)}
-  <div class="pager">
-    <p class="pos">{what} {i + 1} de {n}{tail}{#if st}<span class="stars" aria-label="{st} estrellas">{'★'.repeat(st)}</span>{/if}</p>
-    <button class="pg" onclick={() => go(i - 1)} disabled={i === 0} aria-label="{what} anterior" data-prev>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+  <div class="flex items-center gap-1 mb-3">
+    <p class="flex-1 m-0 text-[14.5px] text-mute">{what} {i + 1} de {n}{tail}{#if st}<span class="ml-2 text-note-ink tracking-[0.02em]" aria-label="{st} estrellas">{'★'.repeat(st)}</span>{/if}</p>
+    <button class={pg} onclick={() => go(i - 1)} disabled={i === 0} aria-label="{what} anterior" data-prev>
+      <svg class="w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
     </button>
-    <button class="pg" onclick={() => go(i + 1)} disabled={i === n - 1} aria-label="{what} siguiente" data-next-item>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+    <button class={pg} onclick={() => go(i + 1)} disabled={i === n - 1} aria-label="{what} siguiente" data-next-item>
+      <svg class="w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
     </button>
   </div>
 {/snippet}
 
-<div class="lab-app" class:big={UI.big}>
-  <header class="lt">
-    <a class="back" href={`/m/${mod.id}/`} title="Volver a la ficha del módulo">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+<div class="lab-app grid gap-2 px-2 pb-2">
+  <header class="lt [grid-area:top] flex items-center gap-4 -mx-2 px-4 border-b border-line bg-paper-glass max-[60rem]:flex-wrap max-[60rem]:gap-2 max-[60rem]:px-3 max-[60rem]:py-2">
+    <a class="grid size-9 place-items-center rounded-full border-[1.5px] border-ink bg-sheet text-ink" href={`/m/${mod.id}/`} title="Volver a la ficha del módulo">
+      <svg class="w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
     </a>
-    <div class="mt">
-      <small class={`lv-${mod.level}`}>Módulo {mod.n}</small>
-      <b>{mod.title}</b>
+    <div class="flex flex-col min-w-0 leading-[1.1]">
+      <small class={`lv-${mod.level} font-body text-[12px] text-lv-ink`}>Módulo {mod.n}</small>
+      <b class="font-display text-[19px] truncate">{mod.title}</b>
     </div>
-    <nav class="modes" aria-label="Modos del módulo">
+    <nav class="flex gap-0.5 mx-auto p-1 rounded-full bg-paper-2 max-[60rem]:order-3 max-[60rem]:w-full max-[60rem]:mx-0 max-[60rem]:justify-between max-[60rem]:overflow-x-auto" aria-label="Modos del módulo">
       {#each modes as m}
-        <a href={`/m/${mod.id}/${m.id}/`} class:on={m.id === mode} data-mode={m.id}>{m.name}</a>
+        <a
+          href={`/m/${mod.id}/${m.id}/`}
+          class={['px-3 py-1 rounded-full font-display font-bold text-[14.5px] no-underline max-[1100px]:px-2 max-[1100px]:text-[13.5px] max-[60rem]:whitespace-nowrap', m.id === mode ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink']}
+          data-mode={m.id}>{m.name}</a
+        >
       {/each}
     </nav>
     <HudXp compact />
   </header>
 
-  <section class="stage">
+  <section class="stage [grid-area:stage] {card}">
     {#if lab.views.length > 1}
-      <div class="vtabs" role="tablist">
+      <div class="vtabs flex gap-1 px-2 pt-2 border-b border-line bg-sheet-2 max-[60rem]:overflow-x-auto max-sm:gap-0 max-sm:px-1 max-sm:pt-1" role="tablist">
         {#each lab.views as v}
-          <button role="tab" aria-selected={UI.view === v.id} class:on={UI.view === v.id} data-stage={v.id} onclick={() => setView(v.id)}>
+          <button
+            role="tab"
+            aria-selected={UI.view === v.id}
+            class="flex items-center gap-2 -mb-px px-4 py-2 rounded-t-lg border border-b-0 border-transparent bg-transparent font-display font-bold text-[14px] text-mute cursor-pointer aria-selected:bg-sheet aria-selected:border-line aria-selected:text-ink max-[60rem]:flex-none max-[60rem]:whitespace-nowrap max-sm:px-2"
+            data-stage={v.id}
+            onclick={() => setView(v.id)}
+          >
             {@html v.icon}{v.label}
           </button>
         {/each}
       </div>
     {/if}
     {#if hasPan}
-      <div class="zbar">
+      <div class="hidden max-sm:flex items-center justify-between gap-2 py-1 pr-2 pl-3 border-b border-line bg-sheet-2 text-[14px] text-mute">
         <span id="zlab">Diagrama</span>
-        <div class="zseg" role="group" aria-labelledby="zlab">
-          <button aria-pressed={zoom} class:on={zoom} onclick={() => (zoom = true)} data-zoom="in">Ampliado</button>
-          <button aria-pressed={!zoom} class:on={!zoom} onclick={() => (zoom = false)} data-zoom="fit">Entero</button>
+        <div class="flex gap-0.5 p-1 rounded-full bg-paper-2" role="group" aria-labelledby="zlab">
+          <button class={zseg} aria-pressed={zoom} onclick={() => (zoom = true)} data-zoom="in">Ampliado</button>
+          <button class={zseg} aria-pressed={!zoom} onclick={() => (zoom = false)} data-zoom="fit">Entero</button>
         </div>
       </div>
     {/if}
-    <div class="view" class:fit={!zoom}>
+    <div class="view relative flex flex-1 flex-col min-h-0 max-[60rem]:flex-none" class:fit={!zoom}>
       {#if ready}
         {#each lab.views as v (v.id)}
           {#if UI.view === v.id}<v.comp />{/if}
