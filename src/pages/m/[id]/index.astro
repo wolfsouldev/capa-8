@@ -15,47 +15,55 @@ const c = CONTENT[m.id];
 const i = MODULES.indexOf(m);
 const prev = MODULES[i - 1],
   next = MODULES[i + 1];
+const goalsLi = 'my-2';
+const goalsUl = 'text-[17px] pl-[1.2em]';
+const preH3 = 'text-[15px] mt-4 mb-1 text-mute';
+const sum = "list-none cursor-pointer flex items-baseline gap-3 border-b-[1.5px] border-dashed border-line-2 pt-4 pb-2 [&::-webkit-details-marker]:hidden focus-visible:outline-2 focus-visible:rounded-sm max-[60rem]:after:content-['+'] max-[60rem]:after:font-mono max-[60rem]:after:text-[18px] max-[60rem]:after:text-ink-2 max-[60rem]:group-open:after:content-['−']";
+const sumH3 = 'text-[18px] m-0';
+const sumN = 'ml-auto font-mono text-[14px] text-mute';
+const contOl = 'pl-[1.4em] my-2';
+const pnLink = 'flex flex-col gap-0.5 py-3 px-4 rounded-[10px] border-[1.5px] border-line bg-sheet text-ink no-underline min-w-0 hover:border-ink';
 ---
 <Base title={m.title} desc={m.summary} active="catalogo">
   <div class={`wrap lv-${m.level}`}>
-    <nav class="crumb"><a href="/catalogo/">Catálogo</a> › <a href={`/catalogo/#${m.level}`}>{lv.name}</a> › <span>Módulo {m.n}</span></nav>
-    <header class="hd">
-      <div class="num" aria-hidden="true">{String(m.n).padStart(2, '0')}</div>
+    <nav class="mt-6 mb-2 text-[14px] text-mute"><a href="/catalogo/" class="text-ink-2">Catálogo</a> › <a href={`/catalogo/#${m.level}`} class="text-ink-2">{lv.name}</a> › <span>Módulo {m.n}</span></nav>
+    <header class="grid grid-cols-[auto_1fr] gap-6 items-start mt-2 mb-6 max-[560px]:grid-cols-[1fr]">
+      <div class="font-display font-extrabold text-[clamp(64px,9vw,112px)] leading-[0.85] text-lv tracking-[-0.04em]" aria-hidden="true">{String(m.n).padStart(2, '0')}</div>
       <div>
-        <div class="chips">
+        <div class="flex flex-wrap gap-2">
           <span class="chip lv">{lv.name}</span>
           <span class={`chip layer layer-${m.layer}`}><i></i>{LAYER_NAMES[m.layer]}</span>
           <span class="chip">{blockOf(m.block).name}</span>
           <span class="chip">≈ {m.min} min</span>
         </div>
-        <h1>{m.title}</h1>
-        <p class="lead">{m.summary}</p>
+        <h1 class="text-[clamp(34px,5vw,56px)] my-2">{m.title}</h1>
+        <p class="text-[20px] text-ink-2 max-w-[40em]">{m.summary}</p>
       </div>
     </header>
 
-    <div class="grid">
-      <section class="sheet tape goals">
-        <h2 class="hand">Al terminar sabrás…</h2>
-        <ul>{m.goals.map((g) => <li>{g}</li>)}</ul>
+    <div class="grid grid-cols-[minmax(0,1fr)_380px] gap-6 items-start max-[60rem]:grid-cols-1">
+      <section class="sheet tape py-6 px-8 max-sm:p-5">
+        <h2 class="hand text-[34px] mb-2">Al terminar sabrás…</h2>
+        <ul class={goalsUl}>{m.goals.map((g) => <li class={goalsLi}>{g}</li>)}</ul>
         {pre.length > 0 && (
-          <div class="pre">
-            <h3>Antes conviene haber hecho</h3>
-            <ul>{pre.map((p) => <li><a href={`/m/${p.id}/`}>Módulo {p.n}: {p.title}</a>{!p.ready && <span class="mut"> (próximamente)</span>}</li>)}</ul>
+          <div>
+            <h3 class={preH3}>Antes conviene haber hecho</h3>
+            <ul class={goalsUl}>{pre.map((p) => <li class={goalsLi}><a href={`/m/${p.id}/`}>Módulo {p.n}: {p.title}</a>{!p.ready && <span class="mut"> (próximamente)</span>}</li>)}</ul>
           </div>
         )}
         {nextM.length > 0 && (
-          <div class="pre">
-            <h3>Abre la puerta a</h3>
-            <ul>{nextM.map((p) => <li><a href={`/m/${p.id}/`}>Módulo {p.n}: {p.title}</a></li>)}</ul>
+          <div>
+            <h3 class={preH3}>Abre la puerta a</h3>
+            <ul class={goalsUl}>{nextM.map((p) => <li class={goalsLi}><a href={`/m/${p.id}/`}>Módulo {p.n}: {p.title}</a></li>)}</ul>
           </div>
         )}
       </section>
-      <aside>
+      <aside class="grid max-[60rem]:-order-1">
         {m.ready && c ? (
           <ModuleStatus client:load id={m.id} totals={totalsOf(m.id)} lessons={c.lessons} challenges={c.challenges} />
         ) : (
-          <div class="soon sheet">
-            <h2 class="soon-h">Próximamente</h2>
+          <div class="sheet p-5">
+            <h2>Próximamente</h2>
             <p>Este módulo está en el temario pero todavía no tiene laboratorio. Mientras tanto, sigue con los que ya están listos.</p>
             <a class="btn" href="/catalogo/">Ver los módulos disponibles</a>
           </div>
