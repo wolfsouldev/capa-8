@@ -117,3 +117,135 @@ const DG: Record<string, () => string> = {
       G.box(420, 170, 200, 40, ['caché de PC-A: .1 → 08:00:27:…'], { st: BAD, s: 12 }) +
       G.hand(315, 250, 'nadie nota nada… salvo un TTL de menos', ACC_D)),
 };
+
+export const CONCEPTS: ConceptSet = {
+  sections: ['ARP', 'Ping e ICMP', 'Cuando algo falla'],
+  items: [
+    {
+      id: 'por-que-arp', sec: 0, t: '¿Por qué hace falta ARP?', s: 'Las tramas Ethernet van de MAC a MAC. Para hablar con una IP de tu red, primero hay que saber su MAC.',
+      cap: 'PC-A sabe la IP del destino, pero la trama necesita su MAC.',
+      b: `<p>En el módulo 4 viste que el switch entrega las <b>tramas</b> mirando la <b>MAC</b> de destino. En el módulo 5, que los equipos se identifican en la red por su <b>IP</b>. Falta unir las dos cosas.</p>
+      <p>Cuando haces <code>ping 192.168.10.50</code>, tu PC monta un paquete IP con esa dirección. Pero ese paquete viaja <b>dentro de una trama</b>, y la trama necesita la MAC del destino. ¿De dónde la saca?</p>
+      <p>De <b>ARP</b> (Address Resolution Protocol): un protocolo muy simple que traduce IP → MAC dentro de la red local. Pregunta a todos y el dueño de la IP contesta.</p>`,
+      k: ['La IP dice a quién; la MAC, por dónde entregar en tu red.', 'ARP traduce IP → MAC.', 'Solo funciona dentro de la red local.'],
+      net: 'Cada vez que tu PC del aula habla con el router por primera vez, antes de nada hace una pregunta ARP.',
+      rel: ['request', 'cache'], les: 0, dg: DG.porQue,
+    },
+    {
+      id: 'request', sec: 0, t: 'La petición ARP', s: '«¿Quién tiene la 192.168.10.50? Que conteste a 192.168.10.23». Va en broadcast: la oyen todos.',
+      cap: 'El switch reenvía el broadcast por todos sus puertos; solo contesta el dueño de la IP.',
+      b: `<p>Como no sabe a quién preguntar, el equipo pregunta a <b>todos</b>: manda la petición a la MAC de broadcast, <code>ff:ff:ff:ff:ff:ff</code>. El switch la reenvía por todos sus puertos.</p>
+      <p>Dentro van cuatro datos: su MAC y su IP (para que le puedan contestar), la IP buscada y la MAC buscada, que va a <b>ceros</b> porque es justo lo que no sabe. El campo <b>opcode</b> vale <b>1</b>: petición.</p>
+      <p>Todos la reciben y miran la IP buscada. Si no es la suya, la ignoran.</p>`,
+      k: ['Destino ff:ff:ff:ff:ff:ff (broadcast).', 'Opcode 1 = request.', 'La MAC buscada va a ceros.'],
+      err: 'Pensar que la petición ARP sale a Internet. El broadcast no pasa del router: ARP solo existe dentro de tu red.',
+      rel: ['reply', 'por-que-arp'], les: 1, dg: DG.request,
+    },
+    {
+      id: 'reply', sec: 0, t: 'La respuesta ARP', s: 'El dueño de la IP contesta solo a quien preguntó: «la 192.168.10.50 está en 3c:52:82:2b:4d:30».',
+      cap: 'La respuesta es unicast y opcode 2.',
+      b: `<p>El equipo que tiene la IP contesta con una <b>respuesta ARP</b> (opcode <b>2</b>). Va en <b>unicast</b>, directa a quien preguntó: su MAC venía en la petición.</p>
+      <p>De paso, el que contesta <b>apunta la MAC de quien preguntó</b>. Lo normal es que enseguida tenga que devolverle algo (el echo reply de un ping, por ejemplo), y así no tiene que preguntar él.</p>
+      <p>ARP no tiene ninguna seguridad: quien pregunta se cree lo que le contesten. Eso es la base del envenenamiento ARP que verás al final.</p>`,
+      k: ['Opcode 2 = reply.', 'Unicast: va solo a quien preguntó.', 'Los dos lados aprenden la MAC del otro.'],
+      rel: ['request', 'cache', 'spoofing'], les: 1, dg: DG.reply,
+    },
+    {
+      id: 'cache', sec: 0, t: 'La caché ARP', s: 'Cada equipo guarda lo aprendido para no preguntar antes de cada paquete. Se ve con ip neigh.',
+      cap: 'Cuatro estados que vas a ver en ip neigh.',
+      b: `<p>Preguntar antes de cada paquete sería lentísimo, así que cada equipo guarda las respuestas en su <b>caché ARP</b>. En Linux se ve con <code>ip neigh</code> (o la orden antigua <code>arp -n</code>; en Windows, <code>arp -a</code>).</p>
+      <ul><li><b>REACHABLE</b>: confirmada hace poco.</li><li><b>STALE</b>: antigua. Se sigue usando, pero Linux la comprobará.</li><li><b>FAILED</b>: preguntó y nadie contestó.</li><li><b>PERMANENT</b>: puesta a mano; no caduca ni la cambia ninguna respuesta.</li></ul>
+      <p>Las entradas caducan solas en unos minutos. Para vaciarla a mano: <code>sudo ip neigh flush all</code>.</p>`,
+      k: ['ip neigh o arp -n: ver la caché.', 'STALE no es un error: solo es antigua.', 'sudo ip neigh flush all: vaciarla.'],
+      net: 'Si cambias la tarjeta de red de un servidor, los demás tardan un poco en enterarse hasta que caduca su entrada, salvo que el servidor lo anuncie con un ARP gratuito.',
+      rel: ['request', 'gratuito'], les: 2, dg: DG.cache,
+    },
+    {
+      id: 'gateway', sec: 0, t: 'ARP fuera de tu red', s: 'Si el destino está en otra red, no se pregunta por su MAC sino por la del gateway.',
+      cap: 'Para hacer ping a 8.8.8.8, la trama va a la MAC del router.',
+      b: `<p>ARP no sale de tu red. Entonces, ¿qué pasa con <code>ping 8.8.8.8</code>? Tu PC hace la cuenta del módulo 5: con su máscara, <code>8.8.8.8</code> no está en su red. Así que no pregunta por esa IP: pregunta por la MAC de su <b>gateway</b>, el router.</p>
+      <p>La trama sale con la <b>MAC del router</b> como destino, pero el paquete de dentro sigue diciendo <b>IP destino 8.8.8.8</b>. El router lo recibe, mira la IP y lo saca hacia fuera en otra trama nueva.</p>
+      <p>Por eso, en la caché de cualquier PC, casi siempre está la entrada del router.</p>`,
+      k: ['Otra red: ARP por el gateway.', 'MAC del router, IP del destino final.', 'Las MAC cambian en cada salto; las IP no.'],
+      rel: ['por-que-arp', 'ttl'], dg: DG.gateway,
+    },
+    {
+      id: 'gratuito', sec: 0, t: 'ARP gratuito y arping', s: 'Un equipo puede anunciar su IP sin que nadie pregunte. Y con arping puedes preguntar por ARP a mano.',
+      cap: 'Un ARP gratuito actualiza las cachés de todos de golpe.',
+      b: `<p>Un <b>ARP gratuito</b> es un anuncio que nadie ha pedido: «la 192.168.10.23 soy yo, en esta MAC». Se manda al arrancar o al cambiar de tarjeta, para que los demás actualicen su caché.</p>
+      <p>La orden <code>arping</code> manda peticiones ARP a mano, sin hacer ping. Sirve para dos cosas:</p>
+      <ul><li><code>sudo arping -c 3 192.168.10.50</code>: ¿quién tiene esa IP y con qué MAC? Si contestan dos MAC distintas, hay una IP duplicada.</li><li><code>sudo arping -D -c 2 192.168.10.50</code>: pregunta sin decir quién es (IP 0.0.0.0). Si alguien contesta, esa IP ya está en uso.</li></ul>`,
+      k: ['ARP gratuito: anunciar la propia IP.', 'arping: ARP a mano (necesita sudo).', 'arping -D detecta IP en uso.'],
+      rel: ['dup', 'cache'], les: 7, dg: DG.gratuito,
+    },
+    {
+      id: 'icmp', sec: 1, t: 'ICMP', s: 'El protocolo de los mensajes de control: el ping y los avisos de error de la red.',
+      cap: 'Los cuatro tipos que más vas a ver.',
+      b: `<p><b>ICMP</b> (Internet Control Message Protocol) viaja dentro de paquetes IP y sirve para que la red <b>avise</b> de cosas. No lleva datos de aplicaciones: lleva mensajes de control.</p>
+      <p>Cada mensaje tiene un <b>tipo</b>. ping usa dos: el <b>8</b> (echo request) y el <b>0</b> (echo reply). Los routers usan otros para avisar de problemas, como el <b>3</b> (destino inalcanzable) o el <b>11</b> (TTL agotado).</p>
+      <p>Muchos firewalls bloquean el ping por costumbre. Bloquear <b>todo</b> ICMP es mala idea: los avisos de error también son ICMP.</p>`,
+      k: ['Tipo 8: echo request. Tipo 0: echo reply.', 'Tipo 3: inalcanzable. Tipo 11: TTL agotado.', 'Va dentro de IP (protocolo 1).'],
+      rel: ['salida', 'ttl'], les: 3, dg: DG.icmp,
+    },
+    {
+      id: 'salida', sec: 1, t: 'Leer la salida de ping', s: 'icmp_seq numera cada intento, ttl da pistas del destino y time es lo que tarda la ida y vuelta.',
+      cap: 'Cada línea es un echo reply que volvió.',
+      b: `<p>Cada línea que empieza por <code>64 bytes from</code> es una respuesta que volvió. En ella:</p>
+      <ul><li><code>icmp_seq</code>: el número de ping. Si falta alguno, ese se perdió.</li><li><code>ttl</code>: con qué TTL llegó la respuesta. Da pistas del sistema y de la distancia.</li><li><code>time</code>: lo que tardó la ida y vuelta (RTT). En tu red, menos de 1 ms; en Internet, decenas.</li></ul>
+      <p>Al final, el resumen: enviados, recibidos y el <b>% de pérdida</b>. En Linux, ping no para solo: usa <code>-c 4</code> para mandar 4, o Ctrl+C para cortar.</p>`,
+      k: ['Falta un icmp_seq: paquete perdido.', 'time: ida y vuelta en ms.', 'ping -c 4: solo cuatro.'],
+      err: 'Pensar que un ping con 25 % de pérdida «funciona». Perder paquetes en una red local es señal de un cable, un dúplex mal negociado o una saturación.',
+      rel: ['icmp', 'ttl'], les: 4, dg: DG.salida,
+    },
+    {
+      id: 'ttl', sec: 1, t: 'El TTL', s: 'Un contador que cada router resta en 1. Evita bucles infinitos y, de paso, delata al sistema que contesta.',
+      cap: 'El paquete sale con 64 y cada router le quita uno.',
+      b: `<p>El <b>TTL</b> (Time To Live) es un campo de la cabecera IP. Quien manda el paquete le pone un valor inicial y <b>cada router le resta 1</b>. Si llega a 0, el router tira el paquete y avisa con un ICMP tipo 11. Así un paquete atrapado en un bucle no da vueltas para siempre.</p>
+      <p>Cada sistema empieza con un valor típico: <b>64</b> Linux, Android y macOS; <b>128</b> Windows; <b>255</b> muchos routers y equipos de red. Por eso el <code>ttl=</code> de una respuesta da dos pistas:</p>
+      <ul><li>En tu red llega intacto: <code>ttl=128</code> es casi seguro un Windows.</li><li>De Internet llega con algo menos: <code>ttl=55</code> es un Linux a 9 saltos.</li></ul>`,
+      k: ['Cada router: TTL − 1.', '64 Linux, 128 Windows, 255 red.', 'TTL 0: el router avisa (ICMP 11).'],
+      net: 'Los valores iniciales se pueden cambiar, así que el TTL es una pista, no una prueba.',
+      rel: ['traceroute', 'salida'], les: 4, dg: DG.ttl,
+    },
+    {
+      id: 'traceroute', sec: 1, t: 'TTL y traceroute', s: 'Mandando paquetes con TTL 1, 2, 3… cada router que lo mata se delata. Así se dibuja el camino.',
+      cap: 'Cada TTL muere un router más lejos.',
+      b: `<p>Con <code>ping -t 1</code> el paquete muere en el primer router, que te avisa con un <b>Time to live exceeded</b>. En el aviso va <b>su IP</b>: ya sabes quién es el primer salto.</p>
+      <p>Con <code>-t 2</code> muere en el segundo, con <code>-t 3</code> en el tercero… Repite hasta que el destino conteste y tendrás el camino entero. Eso es lo que hace <code>traceroute</code> automáticamente (en Windows, <code>tracert</code>).</p>
+      <p>Si un router sale como <code>* * *</code>, no es que esté roto: simplemente no manda esos avisos.</p>`,
+      k: ['ping -t n: muere en el router n.', 'traceroute repite con TTL creciente.', '* * *: ese router no avisa.'],
+      rel: ['ttl', 'icmp'], les: 5, dg: DG.traceroute,
+    },
+    {
+      id: 'falla', sec: 2, t: 'Por qué falla un ping', s: 'La forma de fallar dice mucho: no hay ruta, nadie contestó al ARP o el equipo está vivo pero no contesta.',
+      cap: 'Mira el mensaje y la caché ARP antes de sacar conclusiones.',
+      b: `<p>«No hace ping» no es un diagnóstico. Fíjate en <b>cómo</b> falla:</p>
+      <ul><li><code>Network is unreachable</code>: el destino es de otra red y no tienes gateway. Ni siquiera sale.</li><li><code>Destination Host Unreachable</code> desde tu propia IP: preguntaste por ARP y nadie contestó. Apagado, sin cable, en otra VLAN o una IP que no existe.</li><li><b>Sin respuesta</b>, solo el resumen con 100 % de pérdida: el ARP funcionó, así que está vivo, pero no devuelve el ping. Normalmente, un firewall.</li></ul>
+      <p>La prueba definitiva es <code>ip neigh</code>: si tiene su MAC, el equipo está encendido y conectado.</p>`,
+      k: ['Unreachable desde tu IP: falló el ARP.', 'Timeout con MAC en caché: firewall.', 'Un equipo que no hace ping puede estar vivo.'],
+      err: 'Dar por muerto un servidor porque no contesta al ping. Windows trae el firewall cerrado al ping por defecto.',
+      rel: ['cache', 'icmp'], les: 6, dg: DG.falla,
+    },
+    {
+      id: 'dup', sec: 2, t: 'IP duplicada', s: 'Si dos equipos tienen la misma IP, los dos contestan al ARP y gana el último. A veces funciona y a veces no.',
+      cap: 'Dos respuestas ARP con MAC distinta para la misma IP.',
+      b: `<p>Cuando dos equipos tienen la misma IP, los dos contestan a la petición ARP, cada uno con su MAC. La caché se queda con <b>la última respuesta</b>, así que llegas a uno o al otro según quién conteste más tarde.</p>
+      <p>El síntoma típico es un servicio <b>intermitente</b>: funciona, deja de funcionar, vuelve… Windows suele avisar con «conflicto de direcciones IP».</p>
+      <p>Para confirmarlo: <code>sudo arping -c 3 &lt;ip&gt;</code>. Si contestan dos MAC distintas, ya está. Después cambia la IP de uno y <b>vacía la caché</b> de los demás, o espera a que caduque.</p>`,
+      k: ['Dos MAC contestan por la misma IP.', 'Síntoma: fallos intermitentes.', 'arping lo confirma.'],
+      net: 'Pasa mucho cuando alguien pone una IP fija dentro del rango que reparte el DHCP.',
+      rel: ['gratuito', 'spoofing'], les: 7, dg: DG.dup,
+    },
+    {
+      id: 'spoofing', sec: 2, t: 'Envenenamiento ARP', s: 'Un atacante contesta ARP diciendo ser el router. Todo el tráfico pasa por él y nadie nota nada.',
+      cap: 'PC-A cree que la MAC del router es la del atacante.',
+      b: `<p>ARP se cree cualquier respuesta. Un atacante de tu misma red puede mandar respuestas falsas: «la 192.168.10.1 está en <i>mi</i> MAC». Desde entonces, la víctima le manda a él todo lo que iba al router, y él lo reenvía para que nadie note nada. Está <b>en medio</b> (man in the middle): lo ve todo.</p>
+      <p>Pistas para detectarlo:</p>
+      <ul><li>En <code>ip neigh</code>, <b>dos IP con la misma MAC</b> (la del router y la del atacante).</li><li><code>arping</code> al gateway devuelve dos MAC distintas.</li><li>El TTL de las respuestas del router baja en 1: hay un equipo más en medio.</li></ul>
+      <p>Defensas: una <b>entrada fija</b> para el gateway (<code>sudo ip neigh replace … nud permanent</code>), y en los switch gestionables, <b>Dynamic ARP Inspection</b>.</p>`,
+      k: ['ARP no tiene autenticación.', 'Dos IP con una misma MAC: sospecha.', 'Entrada PERMANENT para el gateway.'],
+      err: 'Pensar que el cifrado lo arregla todo. HTTPS protege el contenido, pero el atacante sigue viendo con quién hablas y puede cortar la conexión.',
+      rel: ['reply', 'cache'], dg: DG.spoof,
+    },
+  ],
+};
