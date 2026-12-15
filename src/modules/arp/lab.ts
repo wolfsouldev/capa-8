@@ -173,3 +173,88 @@ export const LESSONS: Lesson[] = [
     outro: 'Has visto ARP y ping por dentro y por fuera. Los retos te esperan, incluido un espía en la red.',
   },
 ];
+
+export const CHALLENGES: Challenge[] = [
+  {
+    id: 'ac1', lvl: 'BÁSICO', title: 'Llena la caché', th: 'learn', view: 'term', setup: () => aula(),
+    brief: `<p>Desde el terminal de PC-A, consigue que su caché ARP tenga la MAC de <b>todos</b> los equipos del aula: el router, el servidor, la impresora, PC-B y PC-C.</p>`,
+    hints: ['Cada ping a un equipo de tu red llena una entrada.', 'Las IP están en el mapa: .1, .10, .50, .77 y .200.', 'Comprueba con ip neigh.'],
+    checks: [
+      ['Router', () => macOk('pc-a', '192.168.10.1', 'router')],
+      ['Servidor', () => macOk('pc-a', '192.168.10.10', 'servidor')],
+      ['Impresora', () => macOk('pc-a', '192.168.10.200', 'impresora')],
+      ['PC-B y PC-C', () => macOk('pc-a', '192.168.10.50', 'pc-b') && macOk('pc-a', '192.168.10.77', 'pc-c')],
+    ],
+  },
+  {
+    id: 'ac2', lvl: 'BÁSICO', title: '¿Qué hay al otro lado?', th: 'clock', view: 'term',
+    setup: () => {
+      const s = aula({ imp: { os: 'net' }, srv: { os: 'windows' }, pcc: { os: 'linux' } }, { hide: true });
+      s.drill = { k: 'os', ids: ['servidor', 'pc-b', 'impresora', 'pc-c'] };
+      return s;
+    },
+    brief: `<p>Alguien ha reinstalado varios equipos y nadie apuntó qué sistema lleva cada uno. Haz ping a cada uno y, por el <code>ttl=</code> de la respuesta, di con qué valor empieza.</p>`,
+    hints: ['Están todos en tu red: el TTL llega sin restar nada.', '64 suele ser Linux, 128 Windows y 255 un equipo de red.', 'ping -c 1 192.168.10.10, .50, .200 y .77.'],
+    checks: [['Los cuatro bien', () => aev.has('os-ok')]],
+  },
+  {
+    id: 'ac3', lvl: 'INTERMEDIO', title: '¿Apagado o firewall?', th: 'spy', view: 'lab',
+    setup: () => {
+      const s = aula({ pcb: { on: false }, srv: { icmp: false }, pcc: { icmp: false } }, { hide: true });
+      s.drill = { k: 'why', ids: ['pc-b', 'servidor', 'impresora', 'pc-c'] };
+      return s;
+    },
+    brief: `<p>El técnico dice que «no responden» varios equipos. Unos están apagados, otros tienen el firewall cerrado al ping y alguno funciona bien. Desde aquí no se ve cuál es cuál: averígualo con ping y la caché ARP.</p>`,
+    hints: ['Haz ping desde PC-A a cada uno y mira la caché ARP de arriba.', 'Si nadie contestó al ARP, la entrada queda FAILED: apagado o sin cable.', 'Si hay MAC pero el ping no vuelve, está vivo: es el firewall.'],
+    checks: [['Los cuatro diagnosticados', () => aev.has('why-ok')]],
+  },
+  {
+    id: 'ac4', lvl: 'INTERMEDIO', title: 'El servidor intermitente', th: 'warn', view: 'lab', setup: () => aula({ pcc: { ip: '192.168.10.10' } }, { edit: 'ip' }),
+    brief: `<p>Desde PC-A, el servidor <code>192.168.10.10</code> a veces funciona y a veces no. Encuentra el problema, arréglalo y deja a PC-A hablando con el servidor de verdad.</p>`,
+    hints: ['Haz ping al servidor y mira cuántos equipos contestan al ARP.', 'Hay una IP repetida: mira las IP del mapa.', 'Cambia la IP del intruso, vacía la caché de PC-A y repite el ping.'],
+    checks: [
+      ['Ninguna IP repetida', () => noDupIps()],
+      ['PC-A tiene la MAC del servidor de verdad', () => macOk('pc-a', '192.168.10.10', 'servidor')],
+      ['Ping de PC-A al servidor', () => aev.has('ping-to-servidor-ok')],
+    ],
+  },
+  {
+    id: 'ac5', lvl: 'AVANZADO', title: 'Traceroute a mano', th: 'star', view: 'term', setup: () => aula(),
+    brief: `<p>Descubre todos los routers que hay entre PC-A y <code>${W}</code> usando solo <code>ping -t</code>, sin traceroute. Después llega al destino con el TTL justo: el más pequeño que funcione.</p>`,
+    hints: ['ping -c 1 -t 1 te da el primer router.', 'Ve subiendo: -t 2, -t 3…', `Hay ${NROUT} routers: el TTL justo es ${NROUT + 1}.`],
+    checks: [
+      ['Router 1 (el gateway)', () => aev.has('tx-192.168.10.1')],
+      ...HOPS.map((h, i): [string, () => boolean] => [`Router ${i + 2}`, () => aev.has('tx-' + h.ip)]),
+      ['Llegar con el TTL justo', () => aev.has('ttl-min')],
+      ['Sin usar traceroute', () => !aev.has('cmd-traceroute')],
+    ],
+  },
+  {
+    id: 'ac6', lvl: 'AVANZADO', title: 'Alguien en medio', th: 'spy', view: 'term', setup: () => ataque(),
+    brief: `<p>PC-A navega «bien», pero el router contesta a los ping con <code>ttl=254</code> y siempre había sido 255. Sospechas que alguien de la red <b>envenenó su caché ARP</b> para que todo pase por él.</p><p>Encuéntralo, desconéctalo y protege a PC-A con una entrada ARP fija para el gateway con la MAC <b>verdadera</b> del router.</p>`,
+    hints: ['ip neigh: busca dos IP con la misma MAC.', 'sudo arping -c 2 192.168.10.1 muestra quién contesta por el gateway. La MAC del router está en su ficha.', 'Desconecta el cable del intruso en su ficha y luego: sudo ip neigh replace 192.168.10.1 lladdr <MAC del router> dev eth0'],
+    checks: [
+      ['Intruso desconectado', () => A.S.hosts.some((h) => h.spoof && !h.on)],
+      ['PC-A apunta al router de verdad', () => macOk('pc-a', '192.168.10.1', 'router')],
+      ['Entrada fija (PERMANENT) para el gateway', () => entry('pc-a', '192.168.10.1')?.st === 'PERMANENT' && macOk('pc-a', '192.168.10.1', 'router')],
+    ],
+  },
+];
+
+// averías del escenario al azar
+const FAULTS: (() => ArpS)[] = [
+  () => aula({ pcb: { on: false } }, { edit: 'all', hide: true }),
+  () => aula({ srv: { icmp: false } }, { edit: 'all', hide: true }),
+  () => aula({ pcc: { ip: '192.168.10.50' } }, { edit: 'all' }),
+  () => aula({ imp: { ip: '192.168.10.10' } }, { edit: 'all' }),
+  () => ataque(),
+];
+
+export const PRESETS: Preset[] = [
+  { id: 'aula', title: 'Red del aula', th: 'star', view: 'lab', desc: 'Router, dos PCs con Windows, un Linux, un servidor y una impresora. Haz ping entre ellos y mira la caché ARP.', make: () => aula({}, { edit: 'all' }) },
+  { id: 'captura', title: 'Captura', th: 'mac', view: 'cap', desc: 'La misma red con la captura abierta: cada ping, campo a campo y byte a byte.', make: () => aula({}, { edit: 'all' }) },
+  { id: 'term', title: 'Terminal', th: 'build', view: 'term', desc: 'ping, ip neigh, arping y ping -t desde cualquier equipo del aula.', make: () => aula({}, { edit: 'all' }) },
+  { id: 'averia', title: 'Avería al azar', th: 'broken', view: 'lab', desc: 'Un equipo apagado, un firewall, una IP repetida o un espía. Cárgalo otra vez para otro.', make: () => FAULTS[Math.floor(Math.random() * FAULTS.length)]() },
+  { id: 'ataque', title: 'Envenenamiento ARP', th: 'spy', view: 'lab', desc: 'Un invitado suplanta al router. Haz ping a Internet y mira por dónde pasa todo.', make: () => ataque() },
+];
+
