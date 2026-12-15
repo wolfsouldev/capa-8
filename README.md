@@ -16,11 +16,12 @@ pnpm build        # genera .vercel/output (páginas estáticas + una función pa
 - `src/engine/net.ts`: motor L1/L2 (cables, hub, switch, tabla MAC, broadcast, bucles).
 - `src/modules/vlan/engine.svelte.ts`: motor 802.1Q (PVID, Untagged/Tagged, ingress, egress).
 - `src/labs/shell/`: `LabShell` genérico (guía, retos, escenarios, consola, carrusel).
-- `src/labs/net/`, `src/labs/media/`, `src/labs/layers/`, `src/labs/ip/` y `src/labs/vlan/`: escenario, ficha y consola de cada laboratorio.
+- `src/labs/net/`, `src/labs/media/`, `src/labs/layers/`, `src/labs/ip/`, `src/labs/arp/` y `src/labs/vlan/`: escenario, ficha y consola de cada laboratorio.
 - `src/modules/<id>/`: `concepts.ts`, `lab.ts` (lecciones, retos y escenarios), `quiz.ts`, `Lab.svelte`.
 - `src/engine/media.ts`: medios (UTP, fibra, Wi-Fi), distancias, ruido, cableado T568A/B, autonegociación y dúplex.
 - `src/engine/layers.ts`: encapsulación por capas (OSI y TCP/IP), piezas de la trama, clasificación y averías por capa.
 - `src/engine/ipv4.ts`: bits, máscaras, red y broadcast, tipos de dirección y `pingSim`, la decisión «¿está en mi red?» de cada equipo contada paso a paso. El terminal del laboratorio de IPv4 la usa a través de `NetSpec.reach`.
+- `src/engine/arp.ts`: ARP y ping del módulo 6 (`pingFlow`): caché con estados, petición en broadcast, respuesta, echo con TTL según el sistema, `ping -t`, firewall, equipos apagados, IP duplicada y envenenamiento ARP; además `dissect`, que saca los bytes y campos de cada trama para la captura tipo Wireshark. El terminal del laboratorio añade `ip neigh`, `arp -n`, `arping` y `ping -t` con `Terminal.pre`.
 - `src/engine/term/`: terminal Linux simulado. `net.ts` es la red (`SimNet`, `demoSpec`) y `shell.ts` las órdenes (`ip`, `sudo ip addr|route`, `ipcalc`, `ping`, `nslookup`, `dig`, `traceroute`, `ethtool`, `curl`, `nc`, `ss`…).
 - `src/components/Terminal.svelte`: el terminal interactivo (historial, Tab, Ctrl+C, sugerencias).
 - `src/data/commands.ts` y `src/pages/comandos/`: guías de comandos con salida comentada y terminal para probar.
