@@ -1,14 +1,66 @@
+<div align="center">
+
 # Capa 8 · curso de redes de 0 a 100
 
-Sitio estático (Astro 7 + islas Svelte 5) con conceptos, lecciones guiadas, retos, modo libre y test para cada módulo. El progreso vive en `localStorage` (`capa8:v1`, y `capa8:lab:<módulo>` para el estado de cada laboratorio) y, si el estudiante entra con GitHub, también en su cuenta (ver [Cuenta con GitHub](#cuenta-con-github)).
+**Aprende redes practicando: laboratorios interactivos, terminal simulada y retos, sin instalar nada.**
+
+[**capa-8.vercel.app**](https://capa-8.vercel.app) · [Reportar un error](https://github.com/wolfsouldev/capa-8/issues/new/choose) · [Contribuir](CONTRIBUTING.md)
+
+![Astro](https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white)
+![Svelte](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)
+[![Código: MIT](https://img.shields.io/badge/c%C3%B3digo-MIT-green)](LICENSE)
+[![Contenido: CC BY-NC-SA](https://img.shields.io/badge/contenido-CC%20BY--NC--SA%204.0-lightgrey)](LICENSE-CONTENIDO.md)
+[![PRs bienvenidas](https://img.shields.io/badge/PRs-bienvenidas-brightgreen)](CONTRIBUTING.md)
+
+</div>
+
+Si te sirve, **dale una ⭐ al repositorio**: ayuda a que más estudiantes lo encuentren.
+
+## Qué es
+
+Capa 8 es un curso de redes de **29 módulos en tres niveles** (Básico, Intermedio y Avanzado). Cada módulo trae:
+
+- **Conceptos**: la teoría con diagramas y sin prisas.
+- **Aprender**: lecciones guiadas paso a paso dentro de un laboratorio.
+- **Retos**: problemas para resolver solo, con estrellas según las pistas usadas.
+- **Libre**: el laboratorio entero para probar lo que quieras.
+- **Test**: para completar el módulo y desbloquear los siguientes.
+
+Además hay guías de comandos con una **terminal Linux simulada** (`ip`, `ping`, `arping`, `traceroute`, `dig`…), XP y rangos, un test de ubicación, exámenes de nivel con certificado imprimible y una credencial 3D para compartir tu progreso.
+
+### Módulos disponibles
+
+| # | Módulo | Nivel |
+|---|--------|-------|
+| 1 | ¿Qué es una red? | Básico |
+| 2 | Medios y cables | Básico |
+| 3 | El modelo por capas | Básico |
+| 4 | Ethernet, MAC y switch | Básico |
+| 5 | IPv4 y máscaras | Básico |
+| 6 | ARP y ping | Básico |
+| 12 | VLAN 802.1Q | Intermedio |
+
+El resto del temario (gateway, DHCP, DNS, TCP/UDP, STP, NAT, OSPF, IPv6, VPN…) está en marcha. [Mira el catálogo](https://capa-8.vercel.app/catalogo/) o propón algo en un [issue](https://github.com/wolfsouldev/capa-8/issues/new/choose).
+
+El progreso vive en `localStorage` (`capa8:v1`, y `capa8:lab:<módulo>` para el estado de cada laboratorio) y, si el estudiante entra con GitHub, también en su cuenta (ver [Cuenta con GitHub](#cuenta-con-github)).
+
+## Empezar
+
+Necesitas Node 22 o superior y [pnpm](https://pnpm.io/).
 
 ```sh
+git clone https://github.com/wolfsouldev/capa-8.git
+cd capa-8
 pnpm install
 pnpm dev          # desarrollo
 pnpm test         # motores (Vitest)
 pnpm check        # tipos (astro check)
 pnpm build        # genera .vercel/output (páginas estáticas + una función para /api/*)
 ```
+
+Para trabajar en el curso no hace falta ninguna variable de entorno; solo el login con GitHub y la sincronización las usan (ver más abajo).
 
 ## Dónde está cada cosa
 
@@ -76,3 +128,34 @@ Tailwind CSS 4 (con `@tailwindcss/vite`), configurado en `src/styles/global.css`
 - La credencial se mide en `--u`. Dentro de ella `--spacing` vale `--u`, así `p-20` son 20 px de tarjeta, y tiene utilidades propias: `text-u-*`, `rounded-u-*` y `border-u-*`.
 
 Se revisa con [Hallmark](https://www.usehallmark.com/) (`npx skills add nutlope/hallmark -g --agent claude-code`, luego `node <skill>/scripts/sloplint.mjs src --genre editorial`). Colores y medidas solo como tokens en `:root` de `src/styles/global.css`.
+
+## Contribuir
+
+Las PR son bienvenidas, desde corregir una errata hasta construir un módulo entero. Lee la [guía para contribuir](CONTRIBUTING.md), respeta el [código de conducta](CODE_OF_CONDUCT.md) y usa las plantillas de [issues](https://github.com/wolfsouldev/capa-8/issues/new/choose) y de PR. Los fallos de seguridad se reportan en privado: mira [SECURITY.md](SECURITY.md).
+
+## Colaboradores
+
+Gracias a quienes han ayudado a construir Capa 8:
+
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/wolfsouldev"><img src="https://github.com/wolfsouldev.png?size=100" width="80" alt="wolfsouldev" /><br /><sub><b>wolfsouldev</b></sub></a><br />Autor y mantenimiento</td>
+    <td align="center"><a href="https://github.com/kaelthasmanu"><img src="https://github.com/kaelthasmanu.png?size=100" width="80" alt="kaelthasmanu" /><br /><sub><b>Manuel Gorrin</b></sub></a><br />Tests seguros y página 404</td>
+  </tr>
+</table>
+
+¿Quieres aparecer aquí? Envía tu primera PR.
+
+## Licencia
+
+- **Código** (motores, componentes, estilos, configuración y pruebas): [MIT](LICENSE).
+- **Contenido del curso** (textos, lecciones, retos, preguntas y guías de comandos): [CC BY-NC-SA 4.0](LICENSE-CONTENIDO.md). Puedes compartirlo y adaptarlo citando la fuente, sin fines comerciales y con la misma licencia.
+
+---
+
+<div align="center">
+
+Hecho con ♥ y mucho café por [@wolfsouldev](https://github.com/wolfsouldev).
+Si Capa 8 te ayudó, [dale una ⭐ al proyecto](https://github.com/wolfsouldev/capa-8).
+
+</div>

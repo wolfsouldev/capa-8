@@ -1,0 +1,29 @@
+name: Corrección o mejora de contenido
+description: Una errata, una explicación confusa o un dato técnico incorrecto
+labels: [contenido]
+body:
+  - type: input
+    id: donde
+    attributes:
+      label: ¿Dónde está?
+      description: Módulo y ficha, lección, reto o pregunta del test.
+      placeholder: Módulo 5 · Concepto «Máscaras»
+    validations:
+      required: true
+  - type: textarea
+    id: problema
+    attributes:
+      label: ¿Qué está mal o confuso?
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: ¿Cómo lo dirías tú?
+      description: Si tienes una fuente (RFC, documentación), enlázala.
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Colaboración
+      options:
+        - label: Me gustaría enviar yo la PR

@@ -1,0 +1,5 @@
+# Quien revisa por defecto cada PR
+*                       @wolfsouldev
+/src/server/            @wolfsouldev
+/src/pages/api/         @wolfsouldev
+/.github/               @wolfsouldev

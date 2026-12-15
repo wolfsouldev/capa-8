@@ -1,0 +1,27 @@
+name: Propuesta
+description: Una idea de módulo, laboratorio, reto o mejora
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: La idea
+      description: ¿Qué te gustaría que existiera?
+    validations:
+      required: true
+  - type: textarea
+    id: aprende
+    attributes:
+      label: ¿Qué aprendería la persona con esto?
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas o ejemplos parecidos
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Colaboración
+      options:
+        - label: Me gustaría trabajar en ello

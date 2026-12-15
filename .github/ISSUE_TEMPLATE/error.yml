@@ -1,0 +1,42 @@
+name: Error
+description: Algo no funciona como debería
+labels: [bug]
+body:
+  - type: textarea
+    id: que
+    attributes:
+      label: ¿Qué pasó?
+      description: Cuéntalo con tus palabras. Si algo falla en un laboratorio, di en cuál módulo, vista y paso.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Cómo reproducirlo
+      placeholder: |
+        1. Abro el módulo 6, vista Terminal
+        2. Escribo `ping -t 2 8.8.8.8`
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Qué esperabas que pasara
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Dirección de la página
+      placeholder: https://capa-8.vercel.app/m/arp-ping/aprender/
+  - type: input
+    id: navegador
+    attributes:
+      label: Navegador y dispositivo
+      placeholder: Chrome 120 en Android, Firefox en Linux…
+  - type: textarea
+    id: extra
+    attributes:
+      label: Capturas o errores de la consola
+      description: Puedes arrastrar imágenes aquí.
