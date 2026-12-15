@@ -63,27 +63,30 @@
       return 'unknown';
     }
   }
+
+
   async function begin() {
     warning = '';
     const screens = await checkScreens();
-    if (screens === 'multiple') {
-      warning = 'Para hacer esta prueba debes desconectar los monitores adicionales y dejar uno solo conectado.';
-      return;
-    }
-    if (screens === 'unknown') {
-      warning = 'No se pudo verificar el número de monitores. Usa un navegador compatible y concede el permiso para consultar las pantallas.';
-      return;
-    }
+    // if (screens === 'multiple') {
+    //   warning = 'Para hacer esta prueba debes desconectar los monitores adicionales y dejar uno solo conectado.';
+    //   return;
+    // }
+    // if (screens === 'unknown') {
+    //   warning = 'No se pudo verificar el número de monitores. Usa un navegador compatible y concede el permiso para consultar las pantallas.';
+    //   return;
+    // }
 
-    try {
-      await document.documentElement.requestFullscreen();
-    } catch {
-      warning = 'No se pudo activar la pantalla completa. Debes permitirla en el navegador para comenzar.';
-      return;
-    }
+    // try {
+    //   await document.documentElement.requestFullscreen();
+    // } catch {
+    //   warning = 'No se pudo activar la pantalla completa. Debes permitirla en el navegador para comenzar.';
+    //   return;
+    // }
     ready = true;
     start();
   }
+
   function retry() {
     disqualified = false;
     started = false;
@@ -91,6 +94,7 @@
     active = false;
     ready = !secure;
   }
+
   function onFullscreenChange() {
     if (secure && active && !document.fullscreenElement) {
       active = false;
@@ -98,6 +102,7 @@
       ondisqualify?.();
     }
   }
+
   onMount(() => {
     document.addEventListener('fullscreenchange', onFullscreenChange);
     if (auto && !secure) start();
@@ -128,6 +133,7 @@
       st.done[i] = true;
     }
   }
+
   function moveOpt(pos: number, d: number) {
     const a = (st.ans[i] as number[]).slice();
     const t = pos + d;
@@ -135,9 +141,11 @@
     [a[pos], a[t]] = [a[t], a[pos]];
     st.ans[i] = a;
   }
+
   function confirm() {
     st.done[i] = true;
   }
+
   function next() {
     if (i < qs.length - 1) i++;
     else {
@@ -146,6 +154,7 @@
       onfinish?.(score, right);
     }
   }
+  
 </script>
 
 <div class="max-w-[760px]">
