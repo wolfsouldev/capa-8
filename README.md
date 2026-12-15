@@ -30,6 +30,24 @@ Capa 8 es un curso de redes de **29 módulos en tres niveles** (Básico, Interme
 
 Además hay guías de comandos con una **terminal Linux simulada** (`ip`, `ping`, `arping`, `traceroute`, `dig`…), XP y rangos, un test de ubicación, exámenes de nivel con certificado imprimible y una credencial 3D para compartir tu progreso.
 
+## Así se ve
+
+<p align="center">
+  <img src="docs/img/inicio.png" alt="Portada de Capa 8" width="860" />
+</p>
+
+<p align="center">
+  <img src="docs/img/laboratorio.png" alt="Laboratorio de ARP y ping: la red del aula con la caché ARP en vivo" width="860" />
+  <br /><sub>La red del aula: un ping, la caché ARP llenándose y cada paso explicado.</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/captura.png" alt="Captura de tramas tipo Wireshark" /><br /><sub><b>Captura</b> tipo Wireshark: tramas, campos y bytes enlazados.</sub></td>
+    <td width="50%"><img src="docs/img/terminal.png" alt="Terminal simulada con ping y ip neigh" /><br /><sub><b>Terminal</b> simulada: <code>ping</code>, <code>ip neigh</code>, <code>arping</code>…</sub></td>
+  </tr>
+</table>
+
 ### Módulos disponibles
 
 | # | Módulo | Nivel |
@@ -132,19 +150,6 @@ Se revisa con [Hallmark](https://www.usehallmark.com/) (`npx skills add nutlope/
 ## Contribuir
 
 Las PR son bienvenidas, desde corregir una errata hasta construir un módulo entero. Lee la [guía para contribuir](CONTRIBUTING.md), respeta el [código de conducta](CODE_OF_CONDUCT.md) y usa las plantillas de [issues](https://github.com/wolfsouldev/capa-8/issues/new/choose) y de PR. Los fallos de seguridad se reportan en privado: mira [SECURITY.md](SECURITY.md).
-
-## Colaboradores
-
-Gracias a quienes han ayudado a construir Capa 8:
-
-<table>
-  <tr>
-    <td align="center"><a href="https://github.com/wolfsouldev"><img src="https://github.com/wolfsouldev.png?size=100" width="80" alt="wolfsouldev" /><br /><sub><b>wolfsouldev</b></sub></a><br />Autor y mantenimiento</td>
-    <td align="center"><a href="https://github.com/kaelthasmanu"><img src="https://github.com/kaelthasmanu.png?size=100" width="80" alt="kaelthasmanu" /><br /><sub><b>Manuel Gorrin</b></sub></a><br />Tests seguros y página 404</td>
-  </tr>
-</table>
-
-¿Quieres aparecer aquí? Envía tu primera PR.
 
 ## Licencia
 
