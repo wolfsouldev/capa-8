@@ -1,6 +1,6 @@
 // Módulo 2 · Medios y cables: lecciones, retos y escenarios.
 import type { Lesson, Challenge, Preset } from '../types';
-import { MS, mev, scene, link, evalOf, sentOk, allOk, cost, cableTest, nego, type Zone } from '../../labs/media/store.svelte';
+import { MS, mev, scene, link, evalOf, sentOk, allOk, cost, cableTest, nego, phaseOf, type Zone } from '../../labs/media/store.svelte';
 import { T568B, T568A, MEDIA, emptyEnd, type End } from '../../engine/media';
 
 const Z = (x: number, y: number, w: number, h: number, label: string, env: Zone['env']): Zone => ({ x, y, w, h, label, env });
@@ -138,12 +138,14 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: 'm5', title: 'Arma tu cable', th: 'port', view: 'taller', setup: () => taller(),
-    intro: `<p>Un cable de red tiene 8 hilos y el conector <b>RJ45</b> tiene 8 pines. El orden importa: casi todo el mundo usa la norma <b>T568B</b>.</p><p>Vas a crimpar los dos extremos y probarlo con el <b>tester</b>, que comprueba pin a pin que cada hilo llega a su sitio.</p>`,
+    intro: `<p>Un cable de red tiene 8 hilos y el conector <b>RJ45</b> tiene 8 pines. El orden importa: casi todo el mundo usa la norma <b>T568B</b>.</p><p>Vas a armar los dos extremos como en la vida real (pelar, destrenzar, ordenar, cortar, meter en el conector y crimpar) y probarlo con el <b>tester</b>, que comprueba pin a pin que cada hilo llega a su sitio.</p>`,
     points: [['port', 'T568B: bl-naranja, naranja, bl-verde, azul, bl-azul, verde, bl-marrón, marrón.'], ['check', 'Misma norma en los dos extremos: cable directo.'], ['warn', 'Pares: 1-2, 3-6, 4-5 y 7-8.']],
     steps: [
-      { t: 'Abre la pestaña <b>Ficha</b>, junto a Guía, y mira las dos normas de colores.', ok: () => mev.has('side-ficha') || mev.has('placed'), where: 'taller', focus: '[data-side="ficha"]' },
-      { t: 'Pon los 8 hilos del <b>extremo 1</b> en orden <b>T568B</b>. Pulsa cada hilo de la bandeja en orden.', ok: () => MS.S.a.every((w, i) => w === T568B[i]), where: 'taller', focus: '[data-wire]' },
-      { t: 'Cambia al <b>extremo 2</b> y haz lo mismo (o usa «Igual que el extremo 1»).', ok: () => MS.S.b.every((w, i) => w === T568B[i]), where: 'taller', focus: '[data-end="1"]' },
+      { t: 'Empieza por el <b>extremo 1</b>: pulsa <b>Pelar 3,5 cm de funda</b>. Mira la regla: solo se quita la funda, el cobre no se toca.', ok: () => mev.has('pelado-0'), where: 'taller', focus: '[data-act]' },
+      { t: 'Ahí están los 4 pares trenzados. Pulsa <b>Destrenzar y separar los hilos</b>.', ok: () => mev.has('separado-0'), where: 'taller', focus: '[data-act]' },
+      { t: 'Ordena los 8 hilos en <b>T568B</b>: pulsa cada hilo en el orden de la chuleta de la derecha (pin 1 arriba).', ok: () => MS.S.a.every((w, i) => w === T568B[i]), where: 'taller', focus: '[data-wire]' },
+      { t: 'Ahora <b>corta parejo</b>, <b>mételos en el conector</b> y <b>crimpa</b>. Fíjate en cómo bajan los contactos dorados.', ok: () => mev.has('crimpado-0') && MS.S.a.every((w, i) => w === T568B[i]), where: 'taller', focus: '[data-act]' },
+      { t: 'Cambia al <b>extremo 2</b> y arma el otro lado igual, en T568B (o usa «Igual que el extremo 1»).', ok: () => phaseOf(1) === 'crimpado' && MS.S.b.every((w, i) => w === T568B[i]), where: 'taller', focus: '[data-end="1"]' },
       { t: 'Pulsa <b>Probar con el tester</b>. Tienen que encenderse del 1 al 8 en los dos lados.', ok: () => mev.has('tested-directo') && cableTest().kind === 'directo', where: 'taller', focus: '#mtest' },
     ],
     quiz: [
@@ -197,7 +199,7 @@ export const CHALLENGES: Challenge[] = [
   {
     id: 'mc3', lvl: 'INTERMEDIO', title: 'El latiguillo del rack', th: 'port', view: 'taller', setup: () => taller([...T568A], [...T568B]),
     brief: `<p>Un compañero dejó un cable a medio hacer: un extremo con una norma y el otro con otra. En el rack todo es <b>T568B</b>.</p><p>Rehaz el extremo que esté mal y pruébalo con el tester.</p>`,
-    hints: ['Mira en la ficha las dos normas y compáralas con cada extremo.', 'El extremo 1 está en T568A: tienes que cambiar el orden de los pares naranja y verde.'],
+    hints: ['Mira en la ficha las dos normas y compáralas con cada extremo.', 'El extremo 1 está en T568A: corta el conector, pélalo de nuevo y ordénalo en T568B (los pares naranja y verde cambian de sitio).'],
     checks: [
       ['Extremo 1 en T568B', () => MS.S.a.every((w, i) => w === T568B[i])],
       ['Extremo 2 en T568B', () => MS.S.b.every((w, i) => w === T568B[i])],
@@ -211,7 +213,7 @@ export const CHALLENGES: Challenge[] = [
     hints: ['Empieza por ethtool eth0. ¿La autonegociación está activa?', 'sudo ethtool -s eth0 autoneg on devuelve la tarjeta a automático.', 'Aun en automático no pasa de 100 Mbps: mira el cable en el taller. Gigabit necesita los cuatro pares.'],
     checks: [
       ['La tarjeta negocia sola (autoneg on)', () => MS.S.nic.auto],
-      ['El cable tiene los 8 hilos bien', () => cableTest().kind === 'directo'],
+      ['El cable tiene los 8 hilos bien', () => cableTest().kind === 'directo' && phaseOf(0) === 'crimpado' && phaseOf(1) === 'crimpado'],
       ['El enlace va a 1 Gbps full, sin dúplex distinto', () => { const n = nego(); return n.up && n.speed === 1000 && n.pc === 'Full' && !n.mismatch; }],
       ['Comprobado con ethtool después del arreglo', () => mev.has('ethtool-1000')],
     ],
@@ -222,6 +224,6 @@ export const PRESETS: Preset[] = [
   { id: 'campus', title: 'Campus en blanco', th: 'star', desc: 'El campus sin medios. Prueba combinaciones y mira cómo cambian velocidad, errores y coste.', make: () => campus() },
   { id: 'campus-ok', title: 'Campus resuelto', th: 'learn', desc: 'Una solución válida del campus. Cambia medios y rómpela para ver por qué cada elección tiene sentido.', make: () => campus(true) },
   { id: 'nave', title: 'Nave de máquinas', th: 'warn', desc: 'Ruido eléctrico y una cámara PoE.', make: nave },
-  { id: 'taller', title: 'Taller de cables', th: 'port', view: 'taller', desc: 'Conectores vacíos para practicar T568A, T568B, cruzados y fallos.', make: () => taller() },
+  { id: 'taller', title: 'Taller de cables', th: 'port', view: 'taller', desc: 'Un cable entero para pelar, ordenar y crimpar en T568B, T568A, cruzado o consola.', make: () => taller() },
   { id: 'puesto', title: 'Puesto con terminal', th: 'clock', view: 'term', desc: 'pc-taller con su terminal. Cambia el puerto del switch y la tarjeta con ethtool -s.', make: () => puesto() },
 ];
