@@ -186,7 +186,7 @@ export const stdOf = (e: End): 'A' | 'B' | null =>
 export interface CableTest {
   /** para cada pin del extremo 1, el pin del extremo 2 con el mismo hilo (o null si está abierto) */
   map: (number | null)[];
-  kind: 'directo' | 'cruzado' | 'par-partido' | 'mal-cableado' | 'abierto' | 'vacio';
+  kind: 'directo' | 'cruzado' | 'consola' | 'par-partido' | 'mal-cableado' | 'abierto' | 'vacio';
   stdA: 'A' | 'B' | null;
   stdB: 'A' | 'B' | null;
   /** velocidad que negociaría un PC con un switch con este cable */
@@ -224,8 +224,20 @@ export function testCable(a: End, b: End): CableTest {
   }
   if (crossed && stdA && stdB && stdA !== stdB)
     return { map, kind: 'cruzado', stdA, stdB, speed: 1000, msg: 'Cable cruzado: T568A en un lado y T568B en el otro. Antes hacía falta para unir dos PC; hoy casi todas las tarjetas tienen Auto-MDIX y se apañan con cualquiera.' };
+  if (map.every((m, i) => m === 7 - i))
+    return { map, kind: 'consola', stdA, stdB, speed: 0, msg: 'Cable de consola (rollover): el pin 1 llega al 8, el 2 al 7… Es el cable azul plano para entrar al puerto de consola de un switch o router. Para datos no sirve: no hay enlace Ethernet.' };
   return { map, kind: 'mal-cableado', stdA, stdB, speed: 0, msg: 'Los hilos no van al mismo pin en los dos extremos. No hay enlace fiable.' };
 }
+
+/** convenciones para armar un cable: el orden de cada extremo */
+export type Norm = 'B' | 'A' | 'X' | 'R';
+export const NORMS: { id: Norm; name: string; desc: string; ends: [Wire[], Wire[]] }[] = [
+  { id: 'B', name: 'T568B (la más común)', desc: 'Cable directo con T568B en los dos extremos. Es el que vas a encontrar en casi todas las redes.', ends: [T568B, T568B] },
+  { id: 'A', name: 'T568A', desc: 'Cable directo con T568A en los dos extremos. Lo piden algunas instalaciones (gobierno de EE. UU., algunas obras nuevas). Funciona igual que B.', ends: [T568A, T568A] },
+  { id: 'X', name: 'Cruzado (B + A)', desc: 'T568B en un extremo y T568A en el otro: cruza los pares naranja y verde. Antes unía dos PC o dos switches; hoy Auto-MDIX lo hace innecesario.', ends: [T568B, T568A] },
+  { id: 'R', name: 'Consola / rollover', desc: 'El orden de un extremo al revés en el otro (1↔8, 2↔7…). Es el cable de consola para configurar switches y routers por su puerto serie.', ends: [T568B, [...T568B].reverse()] },
+];
+export const normOf = (id: Norm) => NORMS.find((n) => n.id === id) ?? NORMS[0];
 
 // ---------------------------------------------------------------------------
 // Negociación de velocidad y dúplex entre una tarjeta y el puerto del switch.

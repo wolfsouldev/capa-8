@@ -64,6 +64,7 @@ describe('testCable', () => {
   });
   it('A y B: cruzado', () => {
     expect(testCable(T568A, T568B).kind).toBe('cruzado');
+    expect(testCable(T568B, [...T568B].reverse()).kind).toBe('consola');
   });
   it('mismo orden en los dos lados pero pares partidos', () => {
     const bad = ['bn', 'n', 'a', 'bv', 'ba', 'v', 'bm', 'm'] as const;
