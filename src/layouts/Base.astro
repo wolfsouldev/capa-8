@@ -40,10 +40,10 @@ const nav = [
     <slot name="head" />
   </head>
   <body class={bare ? 'bare' : ''}>
-    <header class="top sticky top-0 z-20 bg-paper-glass backdrop-blur-[8px] border-b border-line max-[60rem]:relative">
+    <header class="top sticky top-0 z-20 bg-paper-glass backdrop-blur-sm border-b border-line max-[60rem]:relative">
       <div class="wrap flex items-center gap-6 h-16 max-[60rem]:h-auto max-[60rem]:flex-wrap max-[60rem]:gap-x-3 max-[60rem]:gap-y-2 max-[60rem]:py-2">
         <a href="/" class="no-underline" aria-label="Capa 8, inicio"><Logo /></a>
-        <nav aria-label="Principal" class="flex gap-1 mr-auto max-[60rem]:order-3 max-[60rem]:w-full max-[60rem]:overflow-x-auto max-[60rem]:mr-0 max-[60rem]:[scrollbar-width:none]">
+        <nav aria-label="Principal" class="flex gap-1 mr-auto max-[60rem]:order-3 max-[60rem]:w-full max-[60rem]:overflow-x-auto max-[60rem]:mr-0 max-[60rem]:scrollbar-none">
           {nav.map((n) => (
             <a
               href={n.href}
@@ -68,11 +68,6 @@ const nav = [
           <span class="mut">Tu progreso se guarda en este navegador y, si entras con GitHub, también en tu cuenta. Más en <a href="/perfil/">Mi progreso</a>.</span>
         </div>
         <div class="wrap mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 justify-between border-t border-dashed border-line-2 pt-5">
-          <p class="m-0 text-ink-2">
-            Hecho con <span aria-label="amor" role="img" class="text-l8">♥</span> y mucho café
-            <svg viewBox="0 0 24 24" class="inline-block w-[1.1em] h-[1.1em] align-[-0.15em] fill-none stroke-current stroke-[1.8]" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.5 2.5 0 0 1 0 5h-2M8 3v3M12 3v3" /></svg>
-            por <a href="https://github.com/wolfsouldev" target="_blank" rel="noopener" class="font-bold">@wolfsouldev</a>
-          </p>
           <a href="https://github.com/wolfsouldev/capa-8" target="_blank" rel="noopener" class="btn sm no-underline" data-star>
             <svg viewBox="0 0 24 24" class="w-[1.1em] h-[1.1em] fill-none stroke-current stroke-[1.8]" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" /></svg>
             Dale una estrella al proyecto
