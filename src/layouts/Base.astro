@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Logo from '../components/Logo.astro';
 import HudXp from '../components/HudXp.svelte';
 import Account from '../components/Account.svelte';
+import StarButton from '../components/StarButton.svelte';
 interface Props { title?: string; desc?: string; active?: string; bare?: boolean }
 import Analytics from '@vercel/analytics/astro'
 
@@ -56,6 +57,7 @@ const nav = [
           ))}
         </nav>
         <HudXp client:load />
+        <StarButton client:idle />
         <Account client:load />
       </div>
     </header>
@@ -66,12 +68,6 @@ const nav = [
         <div class="wrap flex flex-wrap gap-x-5 gap-y-2 justify-between">
           <span>Capa 8 · curso de redes de 0 a 100.</span>
           <span class="mut">Tu progreso se guarda en este navegador y, si entras con GitHub, también en tu cuenta. Más en <a href="/perfil/">Mi progreso</a>.</span>
-        </div>
-        <div class="wrap mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 justify-between border-t border-dashed border-line-2 pt-5">
-          <a href="https://github.com/wolfsouldev/capa-8" target="_blank" rel="noopener" class="btn sm no-underline" data-star>
-            <svg viewBox="0 0 24 24" class="w-[1.1em] h-[1.1em] fill-none stroke-current stroke-[1.8]" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" /></svg>
-            Dale una estrella al proyecto
-          </a>
         </div>
       </footer>
     )}
