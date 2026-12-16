@@ -56,7 +56,8 @@
     </div>
   {:else if UI.view === 'taller'}
     <div class={log}>
-      <p class="mt-0 mb-2">Pon los 8 hilos en cada extremo y pulsa <b>Probar con el tester</b>. El tester comprueba la continuidad pin a pin.</p>
+      <p class="mt-0 mb-2">Arma cada extremo paso a paso: <b>pelar</b>, <b>destrenzar</b>, <b>ordenar</b>, <b>cortar</b>, <b>meter en el conector</b> y <b>crimpar</b>. Luego pulsa <b>Probar con el tester</b>, que comprueba la continuidad pin a pin.</p>
+      <p class="mt-0 mb-2 text-[14px] text-mute">Con el selector <b>Norma</b> cambias la chuleta: T568B, T568A, cruzado o consola (rollover). El tester te dirá qué cable has hecho de verdad.</p>
       <p class="mt-0 mb-2 text-[14px] text-mute">Truco de electricista: la mayoría de las redes usan <b>T568B en los dos extremos</b>. Así el cable es «directo».</p>
     </div>
   {:else}
