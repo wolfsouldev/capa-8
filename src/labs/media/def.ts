@@ -30,6 +30,8 @@ export function mediaLab(): LabDef {
       MS.sel = null;
       MS.tested = null;
       MS.end = 0;
+      MS.norm = 'B';
+      MS.pend = '';
       MS.cap = '';
       mev.clear();
     },

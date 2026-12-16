@@ -1,6 +1,6 @@
 // Animación de las señales por el medio y del tester de cables.
 import { UI, move, wait, RM } from '../shell/ui.svelte';
-import { MS, mev, BITS, link, site, cableTest } from './store.svelte';
+import { MS, mev, BITS, link, site, cableTest, phaseOf, endOf } from './store.svelte';
 import { evalLink, receive, MEDIA, fmt } from '../../engine/media';
 
 let token = 0;
@@ -112,6 +112,15 @@ export async function runTester() {
   cancel();
   const my = ++token;
   const alive = () => my === token;
+  // un extremo a medio hacer no se puede enchufar al tester
+  const unfinished = ([0, 1] as const).filter((k) => endOf(k).some(Boolean) && phaseOf(k) !== 'crimpado');
+  if (unfinished.length) {
+    MS.tested = null;
+    MS.pend = `El extremo ${unfinished.map((k) => k + 1).join(' y el ')} todavía no tiene el conector crimpado: no se puede enchufar al tester.`;
+    mev.add('tested-pending');
+    return;
+  }
+  MS.pend = '';
   MS.busy = true;
   MS.tested = null;
   const t = cableTest();

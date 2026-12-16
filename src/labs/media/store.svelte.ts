@@ -1,6 +1,6 @@
 // Estado del laboratorio de medios (módulo 2).
 import { SvelteSet } from 'svelte/reactivity';
-import { evalLink, testCable, negotiate, emptyEnd, MEDIA, type Site, type MLink, type End, type PortCfg, type MediumId, type Env, type CableTest, type Wire } from '../../engine/media';
+import { evalLink, testCable, negotiate, emptyEnd, MEDIA, type Site, type MLink, type End, type PortCfg, type MediumId, type Env, type CableTest, type Wire, type Norm, normOf } from '../../engine/media';
 import { SimNet, demoSpec } from '../../engine/term/net';
 import type { RunResult, Line } from '../../engine/term/shell';
 
@@ -20,6 +20,8 @@ export interface MediaS {
   /** extremos del cable del taller */
   a: End;
   b: End;
+  /** fase de cada extremo en el banco de trabajo; si falta, un extremo con hilos ya está crimpado */
+  ph?: [Phase, Phase];
   /** el puesto del terminal usa el cable del taller (si no, un latiguillo de fábrica) */
   crimp: boolean;
   nic: PortCfg;
@@ -54,6 +56,10 @@ export const MS = $state({
   led: null as [number, number | null] | null,
   /** extremo del cable que se está crimpando */
   end: 0 as 0 | 1,
+  /** convención que se sigue en el taller (solo es la chuleta: el tester juzga el cable real) */
+  norm: 'B' as Norm,
+  /** aviso del tester cuando un extremo no está terminado */
+  pend: '',
   cap: '',
 });
 export const mev = new SvelteSet<string>();
@@ -96,7 +102,46 @@ export const cost = () => MS.S.links.reduce((a, l) => a + (l.medium ? MEDIA[l.me
 
 // ---------- taller de cables ----------
 export const endOf = (k: 0 | 1) => (k === 0 ? MS.S.a : MS.S.b);
+/** pasos para armar un extremo: pelar, destrenzar, ordenar, cortar, meter en el conector y crimpar */
+export type Phase = 'entero' | 'pelado' | 'separado' | 'cortado' | 'insertado' | 'crimpado';
+export const PHASES: Phase[] = ['entero', 'pelado', 'separado', 'cortado', 'insertado', 'crimpado'];
+export const phaseOf = (k: 0 | 1): Phase => MS.S.ph?.[k] ?? (endOf(k).some(Boolean) ? 'crimpado' : 'entero');
+export const refOf = (k: 0 | 1) => normOf(MS.norm).ends[k];
+function setPhase(k: 0 | 1, p: Phase) {
+  const ph: [Phase, Phase] = [phaseOf(0), phaseOf(1)];
+  ph[k] = p;
+  MS.S.ph = ph;
+  MS.tested = null;
+  MS.pend = '';
+  mev.add(`${p}-${k}`);
+  mev.add(p);
+}
+/** avanza un paso el extremo k; ordenar exige los 8 hilos */
+export function advance(k: 0 | 1) {
+  const p = phaseOf(k);
+  if (p === 'separado' && endOf(k).includes(null)) return;
+  const i = PHASES.indexOf(p);
+  if (i < PHASES.length - 1) setPhase(k, PHASES[i + 1]);
+}
+/** corta el conector (o lo pelado) y deja el extremo como un cable entero */
+export function redo(k: 0 | 1) {
+  const e = endOf(k);
+  for (let i = 0; i < 8; i++) e[i] = null;
+  setPhase(k, 'entero');
+  mev.add('redo-' + k);
+}
+/** copia el extremo 1 al 2 ya crimpado (atajo del taller) */
+export function copyEnd() {
+  for (let i = 0; i < 8; i++) MS.S.b[i] = MS.S.a[i];
+  setPhase(1, phaseOf(0));
+  mev.add('copied');
+}
+export function setNorm(n: Norm) {
+  MS.norm = n;
+  mev.add('norm-' + n);
+}
 export function place(w: Wire) {
+  if (phaseOf(MS.end) !== 'separado') return;
   const e = endOf(MS.end);
   if (e.includes(w)) return;
   const i = e.indexOf(null);
@@ -106,13 +151,14 @@ export function place(w: Wire) {
   mev.add('placed');
 }
 export function unplace(k: 0 | 1, i: number) {
+  if (phaseOf(k) !== 'separado') return;
   endOf(k)[i] = null;
   MS.tested = null;
 }
 export const cableTest = () => testCable(MS.S.a, MS.S.b);
 
 // ---------- puesto con terminal ----------
-export const cableMax = () => (MS.S.crimp ? cableTest().speed : 1000);
+export const cableMax = () => (!MS.S.crimp ? 1000 : phaseOf(0) === 'crimpado' && phaseOf(1) === 'crimpado' ? cableTest().speed : 0);
 export const nego = () => negotiate(MS.S.nic, MS.S.sw, cableMax());
 
 export function termNet(): SimNet {
