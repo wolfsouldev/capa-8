@@ -151,6 +151,9 @@
   --color-w-line: var(--w-line);
   --color-rj-body: var(--rj-body);
   --color-rj-line: var(--rj-line);
+  --color-jacket: var(--jacket);
+  --color-jacket-d: var(--jacket-d);
+  --color-gold: var(--gold);
 
   /* credencial */
   --color-holo-a: var(--holo-a);
@@ -321,6 +324,10 @@
   --w-line: #8d8572;
   --rj-body: #dfe7ee;
   --rj-line: #9aa9b5;
+  --jacket: #5b8fd0;
+  --jacket-d: #3f6fad;
+  --gold: #d8b04a;
+  --rj-clear: #e6eef575;
 }
 
 @layer base {
