@@ -35,6 +35,8 @@ const B: Record<string, string> = {
   build: `${sw(6)}${sw(32)}<path d="M32 22v10" stroke="${O}" stroke-width="3"/>`,
   bits: [1, 1, 0, 0, 1, 0, 1, 0].map((b, i) => `<rect x="${4 + i * 7.2}" y="18" width="6" height="16" rx="1.5" fill="${b ? INK : '#fffdf8'}" stroke="${INK}" stroke-width="1.2"/>`).join(''),
   mask: `${Array.from({ length: 8 }, (_, i) => `<rect x="${4 + i * 7.2}" y="18" width="6" height="16" rx="1.5" fill="${i < 5 ? G : A2}"/>`).join('')}<path d="M39.5 10v32" stroke="${INK}" stroke-width="2" stroke-dasharray="3 2"/>`,
+  gw: `<rect x="3" y="12" width="22" height="30" rx="5" fill="#eef3fc" stroke="${A2}" stroke-width="1.6" stroke-dasharray="3 2"/><rect x="39" y="12" width="22" height="30" rx="5" fill="#edf7f1" stroke="${G}" stroke-width="1.6" stroke-dasharray="3 2"/><path d="M14 27h36" stroke="${O}" stroke-width="2.5"/><circle cx="32" cy="27" r="8" fill="${INK}"/><path d="M28 27h8M33 24l3 3-3 3" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  route: `<rect x="6" y="8" width="52" height="36" rx="4" fill="#fffdf8" stroke="${INK}" stroke-width="2"/><rect x="8" y="22" width="48" height="10" fill="#e7edfa"/><path d="M12 16h22M12 27h30M12 38h18" stroke="${P}" stroke-width="2.4" stroke-linecap="round"/><path d="M12 27h30" stroke="${A}" stroke-width="2.4" stroke-linecap="round"/><path d="M46 24l4 3-4 3" stroke="${A}" stroke-width="2" fill="none" stroke-linecap="round"/>`,
   ipnet: `${pc(14, 16)}${pc(50, 16)}${pc(32, 40, R)}<rect x="4" y="2" width="56" height="26" rx="6" fill="none" stroke="${G}" stroke-width="1.8" stroke-dasharray="3 2"/>`,
 };
 

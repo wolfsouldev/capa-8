@@ -21,6 +21,8 @@ export const ACC = '#2b59c3';
 export const ACC_T = '#e7edfa';
 export const ACC_S = '#aebfe8';
 export const ACC_D = '#1c3d8c';
+/** zonas de red del módulo 7: [fondo, borde, texto] */
+export const ZONE = { a: ['#eef3fc', '#b9c9ec', '#2b4f9e'], b: ['#edf7f1', '#b4dbc4', '#23744d'], c: ['#fbf2e4', '#e6c99a', '#8a5a0b'] } as const;
 export const LAYER = { 1: '#e4572e', 2: '#f2a541', 3: '#2e9e6a', 4: '#2d6cdf', 7: '#8a4fd8', 8: '#d6336c' } as const;
 
 /** Color estable para cada número de VLAN (mismo que en Aprende VLAN). */
