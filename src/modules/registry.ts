@@ -21,6 +21,9 @@ import { LESSONS as ipL, CHALLENGES as ipCh } from './ipv4/lab';
 import { CONCEPTS as arC } from './arp/concepts';
 import { QUIZ as arQ } from './arp/quiz';
 import { LESSONS as arL, CHALLENGES as arCh } from './arp/lab';
+import { CONCEPTS as gwC } from './gateway/concepts';
+import { QUIZ as gwQ } from './gateway/quiz';
+import { LESSONS as gwL, CHALLENGES as gwCh } from './gateway/lab';
 
 export interface ModuleContent {
   concepts: ConceptSet;
@@ -36,6 +39,7 @@ export const CONTENT: Record<string, ModuleContent> = {
   'modelo-por-capas': { concepts: kaC, quiz: kaQ, lessons: pick(kaL), challenges: pick(kaCh) },
   'ipv4-mascaras': { concepts: ipC, quiz: ipQ, lessons: pick(ipL), challenges: pick(ipCh) },
   'arp-ping': { concepts: arC, quiz: arQ, lessons: pick(arL), challenges: pick(arCh) },
+  gateway: { concepts: gwC, quiz: gwQ, lessons: pick(gwL), challenges: pick(gwCh) },
   'ethernet-mac-switch': { concepts: ethC, quiz: ethQ, lessons: pick(ethL), challenges: pick(ethCh) },
   'vlan-8021q': { concepts: vlC, quiz: vlQ, lessons: pick(vlL), challenges: pick(vlCh) },
 };
