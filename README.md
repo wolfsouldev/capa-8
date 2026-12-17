@@ -59,9 +59,10 @@ Además hay guías de comandos con una **terminal Linux simulada** (`ip`, `ping`
 | 5 | IPv4 y máscaras | Básico |
 | 6 | ARP y ping | Básico |
 | 7 | El gateway | Básico |
+| 8 | DHCP | Básico |
 | 12 | VLAN 802.1Q | Intermedio |
 
-El resto del temario (DHCP, DNS, TCP/UDP, STP, NAT, OSPF, IPv6, VPN…) está en marcha. [Mira el catálogo](https://capa-8.vercel.app/catalogo/) o propón algo en un [issue](https://github.com/wolfsouldev/capa-8/issues/new/choose).
+El resto del temario (DNS, TCP/UDP, STP, NAT, OSPF, IPv6, VPN…) está en marcha. [Mira el catálogo](https://capa-8.vercel.app/catalogo/) o propón algo en un [issue](https://github.com/wolfsouldev/capa-8/issues/new/choose).
 
 El progreso vive en `localStorage` (`capa8:v1`, y `capa8:lab:<módulo>` para el estado de cada laboratorio) y, si el estudiante entra con GitHub, también en su cuenta (ver [Cuenta con GitHub](#cuenta-con-github)).
 
