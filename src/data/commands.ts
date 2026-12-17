@@ -50,7 +50,7 @@ export const CMDS: Cmd[] = [
     win: '<code>ipconfig</code> (o <code>ipconfig /all</code> para ver también MAC, DHCP y DNS).',
     tryCmds: ['ip a', 'ip -br a', 'ip a show eth0', 'hostname -I'],
     scenarios: [SANA, ['Sin cable', 'cable'], ['IP mal puesta', 'ip']],
-    mods: ['que-es-una-red', 'modelo-por-capas', 'ipv4-mascaras'],
+    mods: ['que-es-una-red', 'modelo-por-capas', 'ipv4-mascaras', 'dhcp'],
   },
   {
     id: 'ip-link', name: 'ip link', layer: 1,
@@ -121,7 +121,7 @@ export const CMDS: Cmd[] = [
     win: '<code>route print</code> o <code>Get-NetRoute</code>.',
     tryCmds: ['ip route', 'ip r', 'ping -c 2 192.168.10.1', 'ping -c 2 8.8.8.8'],
     scenarios: [SANA, ['IP mal puesta', 'ip']],
-    mods: ['gateway', 'rutas-estaticas', 'modelo-por-capas'],
+    mods: ['gateway', 'rutas-estaticas', 'modelo-por-capas', 'dhcp'],
   },
   {
     id: 'ip-neigh', name: 'ip neigh', layer: 2,
