@@ -109,6 +109,10 @@ export function glyph(k: string, cx: number, cy: number) {
       return `<circle cx="${cx}" cy="${cy}" r="10"/><path d="M${cx - 6} ${cy - 3}h12M${cx + 3} ${cy - 6}l3 3-3 3M${cx + 6} ${cy + 3}h-12M${cx - 3} ${cy}l-3 3 3 3"/>`;
     case 'cloud':
       return `<path d="M${x + 9} ${y + 23}h15a5 5 0 0 0 0-10 7 7 0 0 0-13-2 5 5 0 0 0-2 12z"/>`;
+    case 'laptop':
+      return `<rect x="${x + 9}" y="${y + 9}" width="14" height="10" rx="1"/><path d="M${x + 5} ${y + 23}h22l-2.5-4h-17z"/>`;
+    case 'wifi':
+      return `<rect x="${x + 6}" y="${y + 18}" width="20" height="7" rx="1.5"/><path d="M${x + 13} ${y + 14}a4.5 4.5 0 0 1 6 0M${x + 10} ${y + 11}a8.5 8.5 0 0 1 12 0M${x + 10} ${y + 21.5}h2"/>`;
     case 'printer':
       return `<rect x="${x + 7}" y="${y + 13}" width="18" height="9" rx="1.5"/><path d="M${x + 11} ${y + 13}v-5h10v5M${x + 11} ${y + 19}h10v6h-10z"/>`;
     default:
