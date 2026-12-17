@@ -17,8 +17,10 @@
     hello?: string;
     rows?: number;
     label?: string;
+    /** indicador de Windows (C:\Users\alumno>) en vez del de Linux */
+    win?: boolean;
   }
-  let { net, suggest = [], pre, onrun, hello = 'Escribe help para ver las órdenes. Pulsa una sugerencia para probarla.', rows = 16, label = 'Terminal' }: Props = $props();
+  let { net, suggest = [], pre, onrun, hello = 'Escribe help para ver las órdenes. Pulsa una sugerencia para probarla.', rows = 16, label = 'Terminal', win = false }: Props = $props();
 
   type Out = { id: number; line: Line; cmd?: boolean };
   let out = $state<Out[]>([]);
@@ -53,7 +55,7 @@
   export async function run(line: string) {
     if (busy) return;
     const n = net();
-    push([[`${host.user}@${host.name}`, 'prompt'], [':~$ ', 'mute'], [line]], true);
+    push(win ? [[`C:\\Users\\${host.user}>`, 'prompt'], [line]] : [[`${host.user}@${host.name}`, 'prompt'], [':~$ ', 'mute'], [line]], true);
     if (line.trim()) {
       hist.push(line.trim());
       if (hist.length > 60) hist.shift();
@@ -143,7 +145,7 @@
       <div class={['min-h-[1.55em] whitespace-pre-wrap wrap-anywhere [tab-size:8]', o.cmd && 'mt-1']}>{#each o.line as [t, c]}<span class={c ? TONE[c] : undefined}>{t}</span>{/each}</div>
     {/each}
     <label class="group flex items-baseline gap-2">
-      <span class="whitespace-nowrap group-focus-within:underline group-focus-within:decoration-term-hl group-focus-within:underline-offset-4"><span class={TONE.prompt}>{host.user}@{host.name}</span><span class={TONE.mute}>:~$</span></span>
+      <span class="whitespace-nowrap group-focus-within:underline group-focus-within:decoration-term-hl group-focus-within:underline-offset-4">{#if win}<span class={TONE.prompt}>{`C:\\Users\\${host.user}>`}</span>{:else}<span class={TONE.prompt}>{host.user}@{host.name}</span><span class={TONE.mute}>:~$</span>{/if}</span>
       <input
         class="min-w-0 flex-1 border-0 bg-transparent p-0 text-term-ink caret-term-hl outline-none [font:inherit] disabled:text-term-mute"
         bind:this={field} bind:value={input} onkeydown={key} disabled={busy} spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Orden" data-term-input />
