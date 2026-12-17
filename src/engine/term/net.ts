@@ -18,6 +18,8 @@ export interface Iface {
   /** el cable o la tarjeta solo dan 100 Mbps (pares dañados, Cat5…) */
   maxSpeed?: number;
   dhcp?: boolean;
+  /** segundos que le quedan a la concesión DHCP (para valid_lft) */
+  lft?: number;
 }
 export interface Peer {
   ip: string;
