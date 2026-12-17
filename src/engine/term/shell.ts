@@ -81,7 +81,8 @@ function ipAddr(net: SimNet, brief: boolean, only?: string, linkOnly = false): L
       const scope = i.kind === 'loopback' ? 'host' : 'global';
       const brd = i.kind === 'loopback' ? '' : ` brd ${bcastOf(i.ip, i.prefix!)}`;
       out.push(L('    inet ', [`${i.ip}/${i.prefix}`, 'hl'], `${brd} scope ${scope}${i.dhcp ? ' dynamic' : ''} ${i.name}`));
-      out.push(plain(`       valid_lft ${i.dhcp ? '86211sec' : 'forever'} preferred_lft ${i.dhcp ? '86211sec' : 'forever'}`));
+      const lft = i.dhcp ? `${i.lft ?? 86211}sec` : 'forever';
+      out.push(plain(`       valid_lft ${lft} preferred_lft ${lft}`));
     }
   });
   return out;
