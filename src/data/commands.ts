@@ -104,7 +104,7 @@ export const CMDS: Cmd[] = [
     id: 'ip-route', name: 'ip route', layer: 3,
     summary: 'La tabla de rutas: a qué redes llegas directamente y cuál es tu puerta de enlace.',
     what: `<p>Cada vez que tu equipo envía un paquete, mira esta tabla para decidir si el destino está en su propia red (lo entrega directamente) o si tiene que dárselo al <b>router</b> (la puerta de enlace o <i>gateway</i>).</p><p>La línea <code>default</code> es la ruta por defecto: «todo lo que no conozca, al gateway».</p>`,
-    syntax: [['ip route', 'la tabla completa (se abrevia ip r)'], ['ip route get 8.8.8.8', 'por dónde saldría un paquete hacia esa IP']],
+    syntax: [['ip route', 'la tabla completa (se abrevia ip r)'], ['ip route get 8.8.8.8', 'por dónde saldría un paquete hacia esa IP'], ['sudo ip route add default via 192.168.10.1', 'poner la puerta de enlace'], ['sudo ip route add 10.99.0.0/24 via 192.168.10.254', 'una ruta estática: esa red, por ese otro router'], ['sudo ip route del default', 'quitar la ruta por defecto']],
     demo: 'ip route',
     notes: [
       ['default via 192.168.10.1', 'La puerta de enlace. Todo lo que no es de tu red va a este router.'],
@@ -192,7 +192,7 @@ export const CMDS: Cmd[] = [
     win: '<code>tracert example.com</code>.',
     tryCmds: ['traceroute example.com', 'traceroute -n 8.8.8.8', 'tracepath example.com'],
     scenarios: [SANA],
-    mods: ['diagnostico-avanzado', 'rutas-estaticas'],
+    mods: ['gateway', 'diagnostico-avanzado', 'rutas-estaticas'],
   },
   {
     id: 'nslookup', name: 'nslookup', layer: 7,
