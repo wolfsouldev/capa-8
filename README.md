@@ -4,7 +4,7 @@
 
 **Aprende redes practicando: laboratorios interactivos, terminal simulada y retos, sin instalar nada.**
 
-[**capa-8.vercel.app**](https://capa-8.vercel.app) · [Reportar un error](https://github.com/wolfsouldev/capa-8/issues/new/choose) · [Contribuir](CONTRIBUTING.md)
+[**capa8.vercel.app**](https://capa8.vercel.app) · [Reportar un error](https://github.com/wolfsouldev/capa-8/issues/new/choose) · [Contribuir](CONTRIBUTING.md)
 
 ![Astro](https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white)
 ![Svelte](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white)
