@@ -154,6 +154,15 @@
   --color-jacket: var(--jacket);
   --color-jacket-d: var(--jacket-d);
   --color-gold: var(--gold);
+  --color-zone-a: var(--zone-a);
+  --color-zone-a-line: var(--zone-a-line);
+  --color-zone-a-ink: var(--zone-a-ink);
+  --color-zone-b: var(--zone-b);
+  --color-zone-b-line: var(--zone-b-line);
+  --color-zone-b-ink: var(--zone-b-ink);
+  --color-zone-c: var(--zone-c);
+  --color-zone-c-line: var(--zone-c-line);
+  --color-zone-c-ink: var(--zone-c-ink);
 
   /* credencial */
   --color-holo-a: var(--holo-a);
@@ -328,6 +337,16 @@
   --jacket-d: #3f6fad;
   --gold: #d8b04a;
   --rj-clear: #e6eef575;
+  /* módulo 7: cada red de la escuela tiene su color de zona */
+  --zone-a: #eef3fc;
+  --zone-a-line: #b9c9ec;
+  --zone-a-ink: #2b4f9e;
+  --zone-b: #edf7f1;
+  --zone-b-line: #b4dbc4;
+  --zone-b-ink: #23744d;
+  --zone-c: #fbf2e4;
+  --zone-c-line: #e6c99a;
+  --zone-c-ink: #8a5a0b;
 }
 
 @layer base {
