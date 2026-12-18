@@ -51,6 +51,7 @@ export const CONTENT: Record<string, ModuleContent> = {
   gateway: { concepts: gwC, quiz: gwQ, lessons: pick(gwL), challenges: pick(gwCh) },
   dhcp: { concepts: dhC, quiz: dhQ, lessons: pick(dhL), challenges: pick(dhCh) },
   dns: { concepts: dnC, quiz: dnQ, lessons: pick(dnL), challenges: pick(dnCh) },
+  'tcp-udp': { concepts: tcC, quiz: tcQ, lessons: pick(tcL), challenges: pick(tcCh) },
   'ethernet-mac-switch': { concepts: ethC, quiz: ethQ, lessons: pick(ethL), challenges: pick(ethCh) },
   'vlan-8021q': { concepts: vlC, quiz: vlQ, lessons: pick(vlL), challenges: pick(vlCh) },
 };
