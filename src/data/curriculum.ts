@@ -96,10 +96,10 @@ export const MODULES: ModuleMeta[] = [
     summary: 'De www.umcc.cu a una IP: la raíz, los TLD, las zonas, las cachés con su TTL y cómo se diagnostica cuando un nombre no resuelve.',
     goals: ['El orden del resolutor: hosts, caché y servidor DNS', 'La jerarquía: raíz, TLD, delegación y resolución recursiva', 'Zonas y registros: A, AAAA, CNAME, MX, NS, TXT, PTR y el SOA', 'La caché y el TTL, en el servidor y en Windows', 'dig, nslookup, host e ipconfig /displaydns /flushdns', 'Fallos: NXDOMAIN, SERVFAIL, REFUSED, tiempo agotado y hosts trucados'],
     prereqs: ['dhcp'], tags: ['dns', 'dominio', 'registro', 'resolucion', 'raiz', 'tld', 'zona', 'soa', 'cname', 'mx', 'ptr', 'ttl', 'cache', 'dig', 'nslookup', 'resolv.conf', 'hosts', 'flushdns', 'bind', 'nxdomain', 'servfail'] }),
-  M({ id: 'tcp-udp', n: 10, title: 'TCP, UDP y puertos', level: 'basico', block: 'servicios', layer: 4, min: 50,
-    summary: 'Conexiones, puertos y por qué un servicio «escucha».',
-    goals: ['Puertos y sockets', 'Three-way handshake', 'TCP contra UDP'],
-    prereqs: ['dns'], tags: ['handshake', 'puerto', 'socket'] }),
+  M({ id: 'tcp-udp', n: 10, title: 'TCP, UDP y puertos', level: 'basico', block: 'servicios', layer: 4, min: 60, ready: true,
+    summary: 'Puertos, el saludo en tres pasos, seq y ACK, UDP y por qué un servicio «escucha»: segmento a segmento, con el panel del servidor, su cortafuegos y una terminal con ss, nc, curl y nmap.',
+    goals: ['Puertos, sockets y puertos efímeros', 'El saludo, la secuencia, el ACK y el cierre de TCP', 'Cuándo se usa UDP y qué pasa si se pierde algo', 'Abierto, cerrado o filtrado: diagnosticar con ss, nc y ufw'],
+    prereqs: ['dns'], tags: ['handshake', 'puerto', 'socket', 'udp', 'ss', 'netstat', 'nc', 'nmap', 'ufw', 'time-wait'] }),
 
   // ---------------- Intermedio ----------------
   M({ id: 'subredes-vlsm', n: 11, title: 'Subredes y VLSM', level: 'intermedio', block: 'ip', layer: 3, min: 70,
