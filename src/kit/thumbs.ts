@@ -53,6 +53,7 @@ const B: Record<string, string> = {
   fin: `<path d="M12 6v42M52 6v42" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><path d="M12 10l36 7M52 19 16 26M52 27 16 34M12 37l36 7" stroke="${P}" stroke-width="2.2" stroke-linecap="round"/><rect x="5" y="38" width="10" height="12" rx="2" fill="${O}"/>`,
   udp: `${pc(14, 24)}<rect x="40" y="10" width="20" height="30" rx="3" fill="${INK}"/><circle cx="46" cy="17" r="1.8" fill="#3ddc97"/><path d="M24 20h8" stroke="${G}" stroke-width="2.4" stroke-linecap="round"/><rect x="26" y="14" width="10" height="12" rx="1.5" fill="${G}"/><path d="M24 34h8" stroke="${P}" stroke-width="2.2" stroke-dasharray="2 3" stroke-linecap="round"/>`,
   listen: `<rect x="6" y="10" width="38" height="34" rx="4" fill="${INK}"/><circle cx="13" cy="17" r="2" fill="#3ddc97"/><rect x="34" y="20" width="10" height="14" rx="1.5" fill="#fffdf8" stroke="${A}" stroke-width="2"/><path d="M50 20a9 9 0 0 1 0 14M55 16a15 15 0 0 1 0 22" fill="none" stroke="${A}" stroke-width="2.2" stroke-linecap="round"/>`,
+  socket: `<rect x="22" y="16" width="20" height="22" rx="3" fill="${INK}"/><text x="32" y="31" font-family="JetBrains Mono" font-size="8" fill="#fff" text-anchor="middle">80</text>${[12, 27, 42].map((y, i) => `<path d="M4 ${y}C12 ${y} 14 27 22 27" fill="none" stroke="${[A, G, O][i]}" stroke-width="2.2"/>`).join('')}<path d="M42 27h16" stroke="${P}" stroke-width="2.2"/>`,
 };
 
 export const thumb = (k?: string) => `<svg viewBox="0 0 64 52" width="54" height="44" aria-hidden="true">${B[k || 'switch'] || B.switch}</svg>`;
