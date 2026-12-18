@@ -9,6 +9,7 @@ import IpLab from '../../../modules/ipv4/Lab.svelte';
 import ArpLab from '../../../modules/arp/Lab.svelte';
 import GwLab from '../../../modules/gateway/Lab.svelte';
 import DhcpLab from '../../../modules/dhcp/Lab.svelte';
+import DnsLab from '../../../modules/dns/Lab.svelte';
 import Gate from '../../../components/Gate.svelte';
 import { MODULES, type ModuleMeta } from '../../../data/curriculum';
 
@@ -28,6 +29,7 @@ const names = { aprender: 'Aprender', retos: 'Retos', libre: 'Modo libre' };
   {m.id === 'arp-ping' && <ArpLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></ArpLab>}
   {m.id === 'gateway' && <GwLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></GwLab>}
   {m.id === 'dhcp' && <DhcpLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></DhcpLab>}
+  {m.id === 'dns' && <DnsLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></DnsLab>}
   {m.id === 'ethernet-mac-switch' && <EthLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></EthLab>}
   {m.id === 'vlan-8021q' && <VlanLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></VlanLab>}
   <Gate client:load id={m.id} />
