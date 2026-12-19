@@ -33,6 +33,7 @@ const names = { aprender: 'Aprender', retos: 'Retos', libre: 'Modo libre' };
   {m.id === 'dhcp' && <DhcpLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></DhcpLab>}
   {m.id === 'dns' && <DnsLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></DnsLab>}
   {m.id === 'tcp-udp' && <TcpLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></TcpLab>}
+  {m.id === 'subredes-vlsm' && <SnLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></SnLab>}
   {m.id === 'ethernet-mac-switch' && <EthLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></EthLab>}
   {m.id === 'vlan-8021q' && <VlanLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></VlanLab>}
   <Gate client:load id={m.id} />
