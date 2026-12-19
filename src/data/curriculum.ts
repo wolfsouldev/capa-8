@@ -102,10 +102,10 @@ export const MODULES: ModuleMeta[] = [
     prereqs: ['dns'], tags: ['handshake', 'puerto', 'socket', 'udp', 'ss', 'netstat', 'nc', 'nmap', 'ufw', 'time-wait'] }),
 
   // ---------------- Intermedio ----------------
-  M({ id: 'subredes-vlsm', n: 11, title: 'Subredes y VLSM', level: 'intermedio', block: 'ip', layer: 3, min: 70,
-    summary: 'Partir una red en trozos del tamaño justo.',
-    goals: ['Calcular subredes', 'VLSM', 'Resumir rutas'],
-    prereqs: ['ipv4-mascaras'], tags: ['subnetting', 'cidr'] }),
+  M({ id: 'subredes-vlsm', n: 11, title: 'Subredes y VLSM', level: 'intermedio', block: 'ip', layer: 3, min: 75, ready: true,
+    summary: 'Partir el bloque de la escuela en redes del tamaño justo, llevar el plano a los routers y resumir las rutas sin dejar agujeros: con el plano a mano, la calculadora de bits, el panel de los routers e ipcalc.',
+    goals: ['Bits prestados: 2ⁿ subredes y 2ʰ − 2 equipos', 'El número mágico: red y broadcast de cabeza', 'FLSM contra VLSM: repartir de mayor a menor', 'Del plano a los routers: interfaces, gateways y redes que se solapan', 'Resumir rutas, prefijo más largo y el blackhole del hueco', 'ipcalc para listar y repartir, y aggregate para resumir'],
+    prereqs: ['ipv4-mascaras', 'gateway'], tags: ['subnetting', 'subredes', 'cidr', 'vlsm', 'flsm', 'mascara', 'numero magico', 'bits prestados', 'resumen de rutas', 'superred', 'blackhole', 'ipcalc', 'aggregate', '/30', '/31'] }),
   M({ id: 'vlan-8021q', n: 12, title: 'VLAN 802.1Q', level: 'intermedio', block: 'fundamentos', layer: 2, min: 120, ready: true,
     summary: 'Varias redes en un mismo switch: acceso, troncales, PVID y la VLAN nativa, con el switch real de la universidad.',
     goals: ['Crear VLAN y puertos de acceso', 'Troncales y etiqueta 802.1Q', 'PVID, VLAN nativa y puertos híbridos', 'Configurar el caso real: OPNsense y Proxmox'],
