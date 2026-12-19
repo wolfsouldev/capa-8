@@ -347,6 +347,16 @@
   --zone-c: #fbf2e4;
   --zone-c-line: #e6c99a;
   --zone-c-ink: #8a5a0b;
+  /* módulo 11: tres zonas más, para repartir seis redes */
+  --zone-d: #f3eefb;
+  --zone-d-line: #cdb9ea;
+  --zone-d-ink: #5f3a99;
+  --zone-e: #fbeef2;
+  --zone-e-line: #e9b8c8;
+  --zone-e-ink: #9c2a52;
+  --zone-f: #e9f6f6;
+  --zone-f-line: #a9d6d6;
+  --zone-f-ink: #1f6b6b;
 }
 
 @layer base {
