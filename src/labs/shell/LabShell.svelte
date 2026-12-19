@@ -5,6 +5,8 @@
   import { thumb } from '../../kit/thumbs';
   import type { Lesson, Challenge, Preset } from '../../modules/types';
   import HudXp from '../../components/HudXp.svelte';
+  import LayoutMenu from './LayoutMenu.svelte';
+  import { LAY, SCREEN, SIDE_MIN, SIDE_MAX, saveLay, setSide, setCon } from './layout.svelte';
 
   interface Props {
     mod: { id: string; title: string; n: number; level: string };
@@ -273,6 +275,58 @@
     lab.note('stage-' + id);
   }
   // ---------- clases que se repiten en el marcado ----------
+  // ---------- diseño: paneles que se arrastran y se guardan (layout.svelte.ts) ----------
+  let asideEl = $state<HTMLElement>();
+  let dragging = $state(false);
+  const conFr = $derived(UI.big ? 0.79 : LAY.w.con);
+  /** parte de arriba del panel lateral (la guía, o la consola si va arriba) */
+  const topFr = $derived(LAY.w.conTop ? conFr : 1 - conFr);
+  const zoomNow = $derived(SCREEN.narrow ? LAY.n.zoom : LAY.w.zoom);
+  const sideMax = () => Math.min(SIDE_MAX, Math.round(window.innerWidth * 0.62));
+  const sideW = () => LAY.w.side || Math.round(asideEl?.getBoundingClientRect().width ?? 400);
+  function drag(e: PointerEvent, at: (ev: PointerEvent) => void) {
+    if (e.button !== 0) return;
+    const el = e.currentTarget as HTMLElement;
+    el.setPointerCapture(e.pointerId);
+    e.preventDefault();
+    dragging = true;
+    const up = () => {
+      dragging = false;
+      el.removeEventListener('pointermove', at);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', up);
+    };
+    el.addEventListener('pointermove', at);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+  }
+  const sideAt = (ev: PointerEvent) => {
+    const r = asideEl!.getBoundingClientRect();
+    setSide(Math.min(sideMax(), LAY.w.left ? ev.clientX - r.left : r.right - ev.clientX));
+  };
+  const conAt = (ev: PointerEvent) => {
+    const r = asideEl!.getBoundingClientRect();
+    const top = (ev.clientY - r.top - 4) / Math.max(1, r.height - 8);
+    UI.big = false;
+    setCon(LAY.w.conTop ? top : 1 - top);
+  };
+  function keySide(e: KeyboardEvent) {
+    const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    // la flecha mueve la barra: si el panel está a la derecha, hacia la izquierda lo ensancha
+    setSide(Math.min(sideMax(), sideW() + (LAY.w.left ? d : -d) * 20));
+  }
+  function keyCon(e: KeyboardEvent) {
+    const d = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    UI.big = false;
+    const top = topFr + d * 0.04;
+    setCon(LAY.w.conTop ? top : 1 - top);
+  }
+  const grip = 'absolute rounded-full bg-line-2 group-hover:bg-acc group-focus-visible:bg-acc group-active:bg-acc';
+
   const card = 'flex flex-col min-h-0 overflow-hidden bg-sheet border border-line rounded-[10px] shadow-sheet';
   const ib = 'grid flex-none size-8 place-items-center ml-auto rounded-lg border border-line bg-sheet text-ink-2 cursor-pointer hover:border-ink hover:text-ink';
   const pg = 'grid flex-none size-9 place-items-center rounded-lg border border-line bg-sheet text-ink-2 cursor-pointer enabled:hover:border-ink enabled:hover:text-ink disabled:opacity-55 disabled:cursor-not-allowed pointer-coarse:size-11';
@@ -299,7 +353,14 @@
   </div>
 {/snippet}
 
-<div class="lab-app grid gap-2 px-2 pb-2">
+<div
+  class="lab-app grid gap-2 px-2 pb-2"
+  class:left={LAY.w.left}
+  class:nocar={!LAY.w.car}
+  class:labfirst={LAY.n.labFirst}
+  class:select-none={dragging}
+  style:--side={LAY.w.side ? `min(${LAY.w.side}px, 62vw)` : undefined}
+>
   <header class="lt [grid-area:top] flex items-center gap-4 -mx-2 px-4 border-b border-line bg-paper-glass max-[60rem]:flex-wrap max-[60rem]:gap-2 max-[60rem]:px-3 max-[60rem]:py-2">
     <a class="grid size-9 place-items-center rounded-full border-[1.5px] border-ink bg-sheet text-ink" href={`/m/${mod.id}/`} title="Volver a la ficha del módulo">
       <svg class="w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
@@ -317,6 +378,7 @@
         >
       {/each}
     </nav>
+    <LayoutMenu />
     <HudXp compact />
   </header>
 
@@ -354,8 +416,44 @@
     </div>
   </section>
 
-  <aside class={['[grid-area:side] grid gap-2 min-h-0 max-[60rem]:contents', UI.big ? 'grid-rows-[minmax(0,0.42fr)_minmax(0,1.58fr)]' : 'grid-rows-[minmax(0,1fr)_minmax(0,1.05fr)]']}>
-    <div class="sp {card} max-[60rem]:[grid-area:guide]">
+  <aside bind:this={asideEl} class="[grid-area:side] relative grid min-h-0 max-[60rem]:contents" style:grid-template-rows={`minmax(0, ${topFr}fr) 8px minmax(0, ${1 - topFr}fr)`}>
+    <!-- barra para cambiar el ancho del panel (pantallas anchas) -->
+    <div
+      class={['group absolute inset-y-0 z-20 w-2 cursor-col-resize touch-none outline-none max-[60rem]:hidden', LAY.w.left ? '-right-2' : '-left-2']}
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Ancho del panel de la guía y la consola"
+      aria-valuemin={SIDE_MIN}
+      aria-valuemax={SIDE_MAX}
+      aria-valuenow={LAY.w.side || undefined}
+      tabindex="0"
+      title="Arrastra para cambiar el ancho; doble clic para volver al de siempre"
+      onpointerdown={(e) => drag(e, sideAt)}
+      ondblclick={() => ((LAY.w.side = 0), saveLay())}
+      onkeydown={keySide}
+      data-split-side
+    >
+      <span class="{grip} inset-y-[42%] left-[3px] w-0.5"></span>
+    </div>
+    <!-- barra entre la guía y la consola -->
+    <div
+      class="group relative order-2 cursor-row-resize touch-none outline-none max-[60rem]:hidden"
+      role="separator"
+      aria-orientation="horizontal"
+      aria-label="Reparto entre la guía y la consola"
+      aria-valuemin={20}
+      aria-valuemax={80}
+      aria-valuenow={Math.round(conFr * 100)}
+      tabindex="0"
+      title="Arrastra para repartir el alto; doble clic para volver al reparto de siempre"
+      onpointerdown={(e) => drag(e, conAt)}
+      ondblclick={() => ((UI.big = false), (LAY.w.con = 0.51), saveLay())}
+      onkeydown={keyCon}
+      data-split-con
+    >
+      <span class="{grip} inset-x-[42%] top-[3px] h-0.5"></span>
+    </div>
+    <div class={['sp', card, 'max-[60rem]:[grid-area:guide]', LAY.w.conTop ? 'order-3' : 'order-1']} style:zoom={zoomNow !== 1 ? zoomNow : undefined}>
       <div class="flex items-center gap-1 px-2 pt-2 border-b border-line" role="tablist">
         <button class={stab} role="tab" aria-selected={UI.side === 'guia'} data-side="guia" onclick={() => { UI.side = 'guia'; lab.note('side-guia'); }}>{sideLabel}</button>
         <button class={stab} role="tab" aria-selected={UI.side === 'ficha'} data-side="ficha" onclick={() => { UI.side = 'ficha'; lab.note('side-ficha'); }}>{lab.fichaLabel}</button>
@@ -466,7 +564,7 @@
         {/if}
       </div>
     </div>
-    <div class="con {card} max-[60rem]:[grid-area:con]">
+    <div class={['con', card, 'max-[60rem]:[grid-area:con]', LAY.w.conTop ? 'order-1' : 'order-3']} style:zoom={zoomNow !== 1 ? zoomNow : undefined}>
       <div class="flex items-center py-2 pr-2 pl-4 border-b border-line">
         <b class="font-display text-[16px]">Pruébalo tú</b>
         <button class="{ib} max-[60rem]:hidden" id="bigBtn" onclick={() => (UI.big = !UI.big)} title={UI.big ? 'Reducir' : 'Ampliar la consola'} aria-label="Ampliar la consola">
@@ -568,20 +666,30 @@
 <style>
   /* Rejilla del laboratorio: áreas con nombre que cambian con el ancho, y 100vh de reserva para navegadores sin dvh.
      Los cortes usan la misma sintaxis que las variantes max-[…] de Tailwind para cambiar en el mismo píxel. */
+  /* --side: el ancho que eligió el estudiante (layout.svelte.ts); si no, el de siempre (--side-w) */
   .lab-app {
+    --side-w: minmax(360px, 430px);
     height: 100vh;
     height: 100dvh;
-    grid-template-columns: minmax(0, 1fr) minmax(360px, 430px);
+    grid-template-columns: minmax(0, 1fr) var(--side, var(--side-w));
     grid-template-rows: 58px minmax(0, 1fr) 92px;
     grid-template-areas: 'top top' 'stage side' 'car side';
   }
   @media (width < 1100px) {
-    .lab-app { grid-template-columns: minmax(0, 1fr) 360px; }
+    .lab-app { --side-w: 360px; }
     .lt :global(.hud) { display: none; }
+  }
+  /* diseño elegido: panel a la izquierda y sin la barra de abajo (solo en pantallas anchas) */
+  @media (width >= 60rem) {
+    .lab-app.left { grid-template-columns: var(--side, var(--side-w)) minmax(0, 1fr); grid-template-areas: 'top top' 'side stage' 'side car'; }
+    .lab-app.nocar { grid-template-rows: 58px minmax(0, 1fr); grid-template-areas: 'top top' 'stage side'; }
+    .lab-app.left.nocar { grid-template-areas: 'top top' 'side stage'; }
+    .lab-app.nocar > footer { display: none; }
   }
   /* pantallas estrechas: la guía primero y entera, el laboratorio debajo y el paso actual siempre a mano */
   @media (width < 60rem) {
     .lab-app { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: 'top' 'guide' 'stage' 'con' 'car' 'now'; }
+    .lab-app.labfirst { grid-template-areas: 'top' 'stage' 'con' 'guide' 'car' 'now'; }
   }
 
   /* lo que llega con {@html} (iconos de las pestañas, miniaturas, textos de lección) o de la consola de cada laboratorio */
