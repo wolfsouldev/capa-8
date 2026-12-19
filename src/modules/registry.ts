@@ -33,6 +33,9 @@ import { LESSONS as dnL, CHALLENGES as dnCh } from './dns/lab';
 import { CONCEPTS as tcC } from './tcp-udp/concepts';
 import { QUIZ as tcQ } from './tcp-udp/quiz';
 import { LESSONS as tcL, CHALLENGES as tcCh } from './tcp-udp/lab';
+import { CONCEPTS as snC } from './subredes/concepts';
+import { QUIZ as snQ } from './subredes/quiz';
+import { LESSONS as snL, CHALLENGES as snCh } from './subredes/lab';
 
 export interface ModuleContent {
   concepts: ConceptSet;
