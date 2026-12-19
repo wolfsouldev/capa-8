@@ -163,6 +163,15 @@
   --color-zone-c: var(--zone-c);
   --color-zone-c-line: var(--zone-c-line);
   --color-zone-c-ink: var(--zone-c-ink);
+  --color-zone-d: var(--zone-d);
+  --color-zone-d-line: var(--zone-d-line);
+  --color-zone-d-ink: var(--zone-d-ink);
+  --color-zone-e: var(--zone-e);
+  --color-zone-e-line: var(--zone-e-line);
+  --color-zone-e-ink: var(--zone-e-ink);
+  --color-zone-f: var(--zone-f);
+  --color-zone-f-line: var(--zone-f-line);
+  --color-zone-f-ink: var(--zone-f-ink);
 
   /* credencial */
   --color-holo-a: var(--holo-a);
