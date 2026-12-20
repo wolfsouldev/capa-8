@@ -60,6 +60,7 @@ const B: Record<string, string> = {
   sum: `${[10, 20, 30, 40].map((y) => `<path d="M6 ${y}h16" stroke="${A}" stroke-width="3" stroke-linecap="round"/>`).join('')}<path d="M24 10c8 0 8 15 14 15M24 40c8 0 8-15 14-15M24 20c6 0 8 5 14 5M24 30c6 0 8-5 14-5" fill="none" stroke="${INK}" stroke-width="2"/><path d="M40 25h16" stroke="${G}" stroke-width="4" stroke-linecap="round"/><path d="M52 20l5 5-5 5" fill="none" stroke="${G}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
   overlap: `<rect x="6" y="12" width="32" height="20" rx="3" fill="${A2}" stroke="${A}" stroke-width="2"/><rect x="24" y="20" width="32" height="20" rx="3" fill="#f3c1c1" stroke="${R}" stroke-width="2"/><path d="M28 46l6-6M34 46l-6-6" stroke="${R}" stroke-width="2.4" stroke-linecap="round"/>`,
   root: `<path d="M12 40l4-22 9 10 7-16 7 16 9-10 4 22z" fill="${O}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M12 46h40" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
+  bpdu: `<rect x="10" y="14" width="44" height="28" rx="4" fill="#7b5cc4"/><path d="M12 16l20 14 20-14" fill="none" stroke="#fff" stroke-width="2.4"/><text x="32" y="38" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="monospace">BPDU</text>`,
 };
 
 export const thumb = (k?: string) => `<svg viewBox="0 0 64 52" width="54" height="44" aria-hidden="true">${B[k || 'switch'] || B.switch}</svg>`;
