@@ -64,6 +64,7 @@ Además hay guías de comandos con una **terminal Linux simulada** (`ip`, `ping`
 | 10 | TCP, UDP y puertos | Básico |
 | 11 | Subredes y VLSM | Intermedio |
 | 12 | VLAN 802.1Q | Intermedio |
+| 13 | Enrutamiento entre VLAN | Intermedio |
 
 El resto del temario (STP, NAT, OSPF, IPv6, VPN…) está en marcha. [Mira el catálogo](https://capa-8.vercel.app/catalogo/) o propón algo en un [issue](https://github.com/wolfsouldev/capa-8/issues/new/choose).
 
