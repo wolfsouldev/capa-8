@@ -59,6 +59,7 @@ const B: Record<string, string> = {
   vlsm: `<rect x="5" y="16" width="27" height="20" rx="2" fill="${A}"/><rect x="34" y="16" width="13" height="20" rx="2" fill="${G}"/><rect x="49" y="16" width="6" height="20" rx="1.5" fill="${O}"/><rect x="57" y="16" width="3" height="20" rx="1" fill="${P}"/><path d="M5 42h55" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M5 39v6M32 39v6M47 39v6M60 39v6" stroke="${INK}" stroke-width="1.8"/>`,
   sum: `${[10, 20, 30, 40].map((y) => `<path d="M6 ${y}h16" stroke="${A}" stroke-width="3" stroke-linecap="round"/>`).join('')}<path d="M24 10c8 0 8 15 14 15M24 40c8 0 8-15 14-15M24 20c6 0 8 5 14 5M24 30c6 0 8-5 14-5" fill="none" stroke="${INK}" stroke-width="2"/><path d="M40 25h16" stroke="${G}" stroke-width="4" stroke-linecap="round"/><path d="M52 20l5 5-5 5" fill="none" stroke="${G}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
   overlap: `<rect x="6" y="12" width="32" height="20" rx="3" fill="${A2}" stroke="${A}" stroke-width="2"/><rect x="24" y="20" width="32" height="20" rx="3" fill="#f3c1c1" stroke="${R}" stroke-width="2"/><path d="M28 46l6-6M34 46l-6-6" stroke="${R}" stroke-width="2.4" stroke-linecap="round"/>`,
+  root: `<path d="M12 40l4-22 9 10 7-16 7 16 9-10 4 22z" fill="${O}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M12 46h40" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
 };
 
 export const thumb = (k?: string) => `<svg viewBox="0 0 64 52" width="54" height="44" aria-hidden="true">${B[k || 'switch'] || B.switch}</svg>`;
