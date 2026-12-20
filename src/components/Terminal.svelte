@@ -19,8 +19,10 @@
     label?: string;
     /** indicador de Windows (C:\Users\alumno>) en vez del de Linux */
     win?: boolean;
+    /** indicador propio (p. ej. la CLI de un switch: «SW#»); se lee en cada orden */
+    prompt?: () => string;
   }
-  let { net, suggest = [], pre, onrun, hello = 'Escribe help para ver las órdenes. Pulsa una sugerencia para probarla.', rows = 16, label = 'Terminal', win = false }: Props = $props();
+  let { net, suggest = [], pre, onrun, hello = 'Escribe help para ver las órdenes. Pulsa una sugerencia para probarla.', rows = 16, label = 'Terminal', win = false, prompt }: Props = $props();
 
   type Out = { id: number; line: Line; cmd?: boolean };
   let out = $state<Out[]>([]);
@@ -55,7 +57,7 @@
   export async function run(line: string) {
     if (busy) return;
     const n = net();
-    push(win ? [[`C:\\Users\\${host.user}>`, 'prompt'], [line]] : [[`${host.user}@${host.name}`, 'prompt'], [':~$ ', 'mute'], [line]], true);
+    push(prompt ? [[prompt() + ' ', 'prompt'], [line]] : win ? [[`C:\\Users\\${host.user}>`, 'prompt'], [line]] : [[`${host.user}@${host.name}`, 'prompt'], [':~$ ', 'mute'], [line]], true);
     if (line.trim()) {
       hist.push(line.trim());
       if (hist.length > 60) hist.shift();
