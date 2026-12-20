@@ -64,6 +64,7 @@ export const CONTENT: Record<string, ModuleContent> = {
   'subredes-vlsm': { concepts: snC, quiz: snQ, lessons: pick(snL), challenges: pick(snCh) },
   'ethernet-mac-switch': { concepts: ethC, quiz: ethQ, lessons: pick(ethL), challenges: pick(ethCh) },
   'inter-vlan': { concepts: ivC, quiz: ivQ, lessons: pick(ivL), challenges: pick(ivCh) },
+  stp: { concepts: stC, quiz: stQ, lessons: pick(stL), challenges: pick(stCh) },
   'vlan-8021q': { concepts: vlC, quiz: vlQ, lessons: pick(vlL), challenges: pick(vlCh) },
 };
 
