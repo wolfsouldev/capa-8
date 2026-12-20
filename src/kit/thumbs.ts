@@ -64,6 +64,7 @@ const B: Record<string, string> = {
   fast: `<path d="M36 4L14 32h14l-6 24 26-32H34z" fill="${O}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`,
   guard: `<path d="M32 4l20 8v13c0 11-8 19-20 25C20 44 12 36 12 25V12z" fill="${G}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M23 27l6 6 12-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
   stick: `<rect x="20" y="4" width="24" height="12" rx="3" fill="${INK}"/><path d="M30 16v20" stroke="${A}" stroke-width="2.5"/><path d="M34 16v20" stroke="${G}" stroke-width="2.5"/>${sw(36)}`,
+  svi: `${sw(30)}<circle cx="32" cy="16" r="9" fill="${A}"/><path d="M27 16h10M33 12l4 4-4 4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
 };
 
 export const thumb = (k?: string) => `<svg viewBox="0 0 64 52" width="54" height="44" aria-hidden="true">${B[k || 'switch'] || B.switch}</svg>`;
