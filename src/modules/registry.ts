@@ -39,6 +39,9 @@ import { LESSONS as snL, CHALLENGES as snCh } from './subredes/lab';
 import { CONCEPTS as ivC } from './inter-vlan/concepts';
 import { QUIZ as ivQ } from './inter-vlan/quiz';
 import { LESSONS as ivL, CHALLENGES as ivCh } from './inter-vlan/lab';
+import { CONCEPTS as stC } from './stp/concepts';
+import { QUIZ as stQ } from './stp/quiz';
+import { LESSONS as stL, CHALLENGES as stCh } from './stp/lab';
 
 export interface ModuleContent {
   concepts: ConceptSet;
