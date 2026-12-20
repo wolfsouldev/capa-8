@@ -63,6 +63,7 @@ export const CONTENT: Record<string, ModuleContent> = {
   'tcp-udp': { concepts: tcC, quiz: tcQ, lessons: pick(tcL), challenges: pick(tcCh) },
   'subredes-vlsm': { concepts: snC, quiz: snQ, lessons: pick(snL), challenges: pick(snCh) },
   'ethernet-mac-switch': { concepts: ethC, quiz: ethQ, lessons: pick(ethL), challenges: pick(ethCh) },
+  'inter-vlan': { concepts: ivC, quiz: ivQ, lessons: pick(ivL), challenges: pick(ivCh) },
   'vlan-8021q': { concepts: vlC, quiz: vlQ, lessons: pick(vlL), challenges: pick(vlCh) },
 };
 
