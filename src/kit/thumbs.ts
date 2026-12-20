@@ -62,6 +62,7 @@ const B: Record<string, string> = {
   root: `<path d="M12 40l4-22 9 10 7-16 7 16 9-10 4 22z" fill="${O}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M12 46h40" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
   bpdu: `<rect x="10" y="14" width="44" height="28" rx="4" fill="#7b5cc4"/><path d="M12 16l20 14 20-14" fill="none" stroke="#fff" stroke-width="2.4"/><text x="32" y="38" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="monospace">BPDU</text>`,
   fast: `<path d="M36 4L14 32h14l-6 24 26-32H34z" fill="${O}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`,
+  guard: `<path d="M32 4l20 8v13c0 11-8 19-20 25C20 44 12 36 12 25V12z" fill="${G}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M23 27l6 6 12-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
 };
 
 export const thumb = (k?: string) => `<svg viewBox="0 0 64 52" width="54" height="44" aria-hidden="true">${B[k || 'switch'] || B.switch}</svg>`;
