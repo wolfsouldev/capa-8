@@ -71,6 +71,7 @@ export const CONTENT: Record<string, ModuleContent> = {
   'ethernet-mac-switch': { concepts: ethC, quiz: ethQ, lessons: pick(ethL), challenges: pick(ethCh) },
   'inter-vlan': { concepts: ivC, quiz: ivQ, lessons: pick(ivL), challenges: pick(ivCh) },
   stp: { concepts: stC, quiz: stQ, lessons: pick(stL), challenges: pick(stCh) },
+  lacp: { concepts: laC, quiz: laQ, lessons: pick(laL), challenges: pick(laCh) },
   'vlan-8021q': { concepts: vlC, quiz: vlQ, lessons: pick(vlL), challenges: pick(vlCh) },
 };
 
