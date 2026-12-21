@@ -1,0 +1,19 @@
+import type { QuizQ } from '../types';
+
+export const QUIZ: QuizQ[] = [
+  { q: 'Pones 4 cables de 1 Gb/s entre dos switches, sin configurar nada. ¿Cuánto pasa entre ellos?', opts: ['4 Gb/s', '1 Gb/s: STP bloquea tres', '2 Gb/s'], a: 1, why: 'Para STP, cables repetidos entre dos switches son bucles. Deja uno y bloquea el resto.' },
+  { q: 'Con un EtherChannel de 4 cables, ¿cuántos enlaces ve STP?', opts: ['Cuatro', 'Uno: Po1', 'Ninguno'], a: 1, why: 'El canal es una sola interfaz lógica. STP no tiene nada que bloquear.' },
+  { q: 'Un servidor manda a 50 PC por un canal con <code>src-mac</code>. ¿Qué pasa?', opts: ['Se reparte entre los cables', 'Todo va por un cable: el origen es siempre el mismo', 'El canal se cae'], a: 1, why: 'Mismo origen, mismo hash, mismo cable. Hay que meter el destino en el reparto.' },
+  { q: '¿Por qué un canal no reparte paquete a paquete, por turnos?', opts: ['Porque tardaría más en calcularlo', 'Porque los paquetes de una conexión llegarían desordenados', 'Porque LACP no lo permite'], a: 1, why: 'Cada cable tiene su cola. Por turnos, una misma conexión se desordena.' },
+  { q: 'Un canal de 3 cables. ¿Cómo se reparten los 8 cubos?', opts: ['Igual entre los tres', '3, 3 y 2', '4, 2 y 2'], a: 1, why: 'Los cubos son enteros. Por eso se recomiendan 2, 4 u 8 cables.' },
+  { q: 'Copias un fichero grande por una sola conexión a través de un canal de 4 × 1 Gb/s. ¿A cuánto va como mucho?', opts: ['4 Gb/s', '1 Gb/s', '2 Gb/s'], a: 1, why: 'Una conexión da siempre el mismo hash: un cable.' },
+  { kind: 'many', q: '¿Qué combinaciones forman un canal LACP? (varias)', opts: ['active y active', 'active y passive', 'passive y passive', 'active y on'], a: [0, 1], why: 'Alguien tiene que preguntar. on no habla LACP.' },
+  { q: 'Un switch en <code>mode on</code> y el otro sin canal. ¿Qué hace un Cisco?', opts: ['Nada', 'Detecta el bucle y pone el canal en err-disabled', 'Pasa el canal a LACP solo'], a: 1, why: 'Es el guard de EtherChannel. Se recupera arreglando el otro lado y con shutdown / no shutdown.' },
+  { q: 'En <code>show etherchannel summary</code> un cable sale con <code>(s)</code>. ¿Qué significa?', opts: ['Que es el más rápido', 'Que está suspendido: no encaja o no le llegan LACPDU', 'Que está apagado a mano'], a: 1, why: 's = suspended. Mira velocidad, VLAN y show lacp neighbor.' },
+  { kind: 'many', q: '¿Qué tiene que coincidir en todos los cables de un canal? (varias)', opts: ['La velocidad', 'La VLAN o el troncal', 'El switch del otro lado', 'La longitud del cable'], a: [0, 1, 2], why: 'Miembros idénticos y al mismo vecino. La longitud da igual.' },
+  { q: 'Un cable del canal falla pero la luz sigue encendida. El canal está en <code>mode on</code>. ¿Cuándo lo saca el switch?', opts: ['Al momento', 'A los 90 s', 'Nunca'], a: 2, why: 'Sin LACP nadie comprueba el cable. El tráfico que el hash mande por ahí se pierde.' },
+  { q: 'Con LACP, ¿cuánto tarda en sacar un cable que falla en silencio con <code>lacp rate fast</code>?', opts: ['3 s', '30 s', '90 s'], a: 0, why: 'Una LACPDU por segundo y fuera tras perder 3.' },
+  { q: 'Un Proxmox tiene el bond en <code>802.3ad</code> y los puertos del switch sin canal. ¿Qué pasa?', opts: ['Usa las dos tarjetas', 'Nadie contesta LACP: usa una tarjeta', 'Se queda sin red'], a: 1, why: 'Un bond 802.3ad necesita un canal LACP enfrente.' },
+  { q: 'Tu servidor va a dos switches distintos que no forman stack ni MLAG. ¿Qué modo de bond usas?', opts: ['802.3ad', 'active-backup', 'balance-rr'], a: 1, why: 'Un canal necesita un solo vecino. Contra dos switches sueltos, active-backup.' },
+  { kind: 'order', q: 'Ordena los pasos para montar un canal en mode on sin provocar un bucle.', opts: ['Apagar los puertos en un switch', 'channel-group 1 mode on en ese switch', 'channel-group 1 mode on en el otro', 'Encender los puertos'], why: 'Con los puertos apagados no puede haber bucle mientras un lado está configurado y el otro no.' },
+];
