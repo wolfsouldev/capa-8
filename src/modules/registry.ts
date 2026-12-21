@@ -42,6 +42,9 @@ import { LESSONS as ivL, CHALLENGES as ivCh } from './inter-vlan/lab';
 import { CONCEPTS as stC } from './stp/concepts';
 import { QUIZ as stQ } from './stp/quiz';
 import { LESSONS as stL, CHALLENGES as stCh } from './stp/lab';
+import { CONCEPTS as laC } from './lacp/concepts';
+import { QUIZ as laQ } from './lacp/quiz';
+import { LESSONS as laL, CHALLENGES as laCh } from './lacp/lab';
 
 export interface ModuleContent {
   concepts: ConceptSet;
