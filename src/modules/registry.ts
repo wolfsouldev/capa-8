@@ -72,6 +72,7 @@ export const CONTENT: Record<string, ModuleContent> = {
   'inter-vlan': { concepts: ivC, quiz: ivQ, lessons: pick(ivL), challenges: pick(ivCh) },
   stp: { concepts: stC, quiz: stQ, lessons: pick(stL), challenges: pick(stCh) },
   lacp: { concepts: laC, quiz: laQ, lessons: pick(laL), challenges: pick(laCh) },
+  'rutas-estaticas': { concepts: rtC, quiz: rtQ, lessons: pick(rtL), challenges: pick(rtCh) },
   'vlan-8021q': { concepts: vlC, quiz: vlQ, lessons: pick(vlL), challenges: pick(vlCh) },
 };
 
