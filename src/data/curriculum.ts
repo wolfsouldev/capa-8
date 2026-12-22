@@ -180,7 +180,7 @@ export const MODULES: ModuleMeta[] = [
     summary: 'traceroute, MTU, capturas con tcpdump y Wireshark.',
     goals: ['Leer una captura', 'MTU y fragmentación', 'Método por capas'],
     prereqs: ['tcp-udp', 'rutas-estaticas'], tags: ['wireshark', 'tcpdump', 'traceroute', 'mtu'] }),
-  M({ id: 'proyecto-campus', n: 29, title: 'Proyecto: la red de un campus', level: 'avanzado', block: 'seguridad', layer: 8, min: 180,
+  M({ id: 'proyecto-campus', n: 30, title: 'Proyecto: la red de un campus', level: 'avanzado', block: 'seguridad', layer: 8, min: 180,
     summary: 'Diseña y configura la red completa de una universidad, de los edificios al firewall.',
     goals: ['Plan de VLAN y direccionamiento', 'Núcleo, distribución y acceso', 'Seguridad y documentación'],
     prereqs: ['ospf', 'firewall-reglas', 'redes-proxmox'], tags: ['diseño', 'umcc', 'campus'] }),
