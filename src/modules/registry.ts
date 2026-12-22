@@ -51,6 +51,9 @@ import { LESSONS as rtL, CHALLENGES as rtCh } from './rutas-estaticas/lab';
 import { CONCEPTS as ntC } from './nat-pat/concepts';
 import { QUIZ as ntQ } from './nat-pat/quiz';
 import { LESSONS as ntL, CHALLENGES as ntCh } from './nat-pat/lab';
+import { CONCEPTS as htC } from './http-tls/concepts';
+import { QUIZ as htQ } from './http-tls/quiz';
+import { LESSONS as htL, CHALLENGES as htCh } from './http-tls/lab';
 
 export interface ModuleContent {
   concepts: ConceptSet;
