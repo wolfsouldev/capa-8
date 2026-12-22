@@ -69,6 +69,7 @@ const B: Record<string, string> = {
   bond: `<rect x="18" y="4" width="28" height="30" rx="3" fill="none" stroke="${INK}" stroke-width="2.4"/><path d="M24 12h16M24 18h16" stroke="${INK}" stroke-width="2"/><path d="M26 34v14M38 34v14" stroke="${A}" stroke-width="3"/><path d="M20 42h24" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>`,
   mute: `<rect x="6" y="18" width="14" height="16" rx="2" fill="${INK}"/><rect x="44" y="18" width="14" height="16" rx="2" fill="${INK}"/><path d="M20 26h24" stroke="${O}" stroke-width="3" stroke-dasharray="4 3"/><circle cx="32" cy="12" r="7" fill="${R}"/><path d="M29 9l6 6M35 9l-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
   overlap: `<rect x="6" y="12"width="32" height="20" rx="3" fill="${A2}" stroke="${A}" stroke-width="2"/><rect x="24" y="20" width="32" height="20" rx="3" fill="#f3c1c1" stroke="${R}" stroke-width="2"/><path d="M28 46l6-6M34 46l-6-6" stroke="${R}" stroke-width="2.4" stroke-linecap="round"/>`,
+  nat: `${[14, 26, 38].map((y) => `<circle cx="9" cy="${y}" r="4" fill="${G}"/><path d="M13 ${y}L26 26" stroke="${G}" stroke-width="2"/>`).join('')}<rect x="26" y="17" width="16" height="18" rx="3" fill="${INK}"/><path d="M42 26h10" stroke="${A}" stroke-width="3"/><circle cx="56" cy="26" r="5" fill="${A}"/>`,
 };
 
 export const thumb = (k?: string) => `<svg viewBox="0 0 64 52" width="54" height="44" aria-hidden="true">${B[k || 'switch'] || B.switch}</svg>`;
