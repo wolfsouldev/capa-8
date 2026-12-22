@@ -48,6 +48,9 @@ import { LESSONS as laL, CHALLENGES as laCh } from './lacp/lab';
 import { CONCEPTS as rtC } from './rutas-estaticas/concepts';
 import { QUIZ as rtQ } from './rutas-estaticas/quiz';
 import { LESSONS as rtL, CHALLENGES as rtCh } from './rutas-estaticas/lab';
+import { CONCEPTS as ntC } from './nat-pat/concepts';
+import { QUIZ as ntQ } from './nat-pat/quiz';
+import { LESSONS as ntL, CHALLENGES as ntCh } from './nat-pat/lab';
 
 export interface ModuleContent {
   concepts: ConceptSet;
