@@ -172,7 +172,7 @@ export const MODULES: ModuleMeta[] = [
     summary: 'Cómo se conectan los contenedores: el bridge docker0 y los veth, redes propias con DNS, puertos publicados con NAT y la trampa del firewall.',
     goals: ['docker0, veth y espacios de red', 'Redes propias y DNS entre contenedores', 'Publicar puertos: DNAT y MASQUERADE', 'host, none, macvlan y Compose', 'Docker y el firewall; choques con 172.17'],
     prereqs: ['nat-pat', 'dns', 'firewall-reglas'], tags: ['docker', 'contenedores', 'docker0', 'veth', 'bridge', 'compose', 'macvlan', 'iptables', 'publicar puertos'] }),
-  M({ id: 'seguridad-l2', n: 27, title: 'Seguridad en capa 2', level: 'avanzado', block: 'seguridad', layer: 8, min: 50,
+  M({ id: 'seguridad-l2', n: 28, title: 'Seguridad en capa 2', level: 'avanzado', block: 'seguridad', layer: 8, min: 50,
     summary: 'Port security, DHCP snooping, VLAN hopping y ARP spoofing.',
     goals: ['Ataques de capa 2', 'Defensas en el switch', 'Buenas prácticas'],
     prereqs: ['vlan-8021q', 'dhcp'], tags: ['port security', 'snooping', 'spoofing'] }),
