@@ -10,10 +10,10 @@ importers:
     dependencies:
       '@astrojs/svelte':
         specifier: ^9.1.7
-        version: 9.1.7(@types/node@26.6.12)(astro@7.5.1(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.2))(jiti@2.7.0)(yaml@2.9.1))(jiti@2.7.0)(svelte@5.60.2)(typescript@6.0.3)(yaml@2.9.1)
+        version: 9.1.7(@types/node@26.6.12)(astro@7.5.1(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.2))(jiti@2.7.0)(yaml@2.9.1))(jiti@2.7.0)(svelte@5.61.1)(typescript@6.0.3)(yaml@2.9.1)
       '@astrojs/vercel':
         specifier: ^12.0.1
-        version: 12.0.1(astro@7.5.1(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.2))(jiti@2.7.0)(yaml@2.9.1))(svelte@5.60.2)(ws@8.23.2)
+        version: 12.0.1(astro@7.5.1(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.2))(jiti@2.7.0)(yaml@2.9.1))(svelte@5.61.1)(ws@8.23.2)
       '@fontsource/atkinson-hyperlegible':
         specifier: ^5.3.1
         version: 5.3.1
@@ -31,10 +31,10 @@ importers:
         version: 0.18.0
       '@vercel/analytics':
         specifier: ^2.0.1
-        version: 2.0.1(svelte@5.60.2)
+        version: 2.0.1(svelte@5.61.1)
       '@vercel/speed-insights':
         specifier: ^2.1.1
-        version: 2.1.1(svelte@5.60.2)
+        version: 2.1.1(svelte@5.61.1)
       astro:
         specifier: ^7.5.1
         version: 7.5.1(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.2))(jiti@2.7.0)(yaml@2.9.1)
@@ -42,8 +42,8 @@ importers:
         specifier: ^4.7.0
         version: 4.7.0
       svelte:
-        specifier: ^5.60.2
-        version: 5.60.2
+        specifier: ^5.61.1
+        version: 5.61.1
       uqr:
         specifier: ^0.1.3
         version: 0.1.3
@@ -1898,8 +1898,8 @@ packages:
       svelte: ^3.55 || ^4.0.0 || ^5.0.0
       typescript: ^4.9.4 || ^5.0.0 || ^6.0.0 || ^7.1.0-0
 
-  svelte@5.60.2:
-    resolution: {integrity: sha512-AlsscDbX17QNh1MV4ZO/7a8XpjDrWTDX8Wv3QjHzFATvC7NL+z/PRvu0poBAkVZe8dvpvieGBqcJio7aopkh0A==}
+  svelte@5.61.1:
+    resolution: {integrity: sha512-2YU/U7NOZETqZwyug2CM/tGF361yMEq6XwRvs1pArKGUixpLTbPKUN8oFuDi26Vtzj0QDuullT3NEAuRW4j0FQ==}
     engines: {node: '>=18'}
 
   svgo@4.1.0:
@@ -2488,22 +2488,22 @@ snapshots:
       '@oslojs/encoding': 1.1.0
       clsx: 2.1.1
 
-  '@astrojs/svelte-renderer@0.1.3(svelte@5.60.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
+  '@astrojs/svelte-renderer@0.1.3(svelte@5.61.1)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@astrojs/runtime': 0.1.4
-      svelte: 5.60.2
+      svelte: 5.61.1
       vitefu: 1.1.4(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
     transitivePeerDependencies:
       - vite
 
-  '@astrojs/svelte@9.1.7(@types/node@26.6.12)(astro@7.5.1(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.2))(jiti@2.7.0)(yaml@2.9.1))(jiti@2.7.0)(svelte@5.60.2)(typescript@6.0.3)(yaml@2.9.1)':
+  '@astrojs/svelte@9.1.7(@types/node@26.6.12)(astro@7.5.1(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.2))(jiti@2.7.0)(yaml@2.9.1))(jiti@2.7.0)(svelte@5.61.1)(typescript@6.0.3)(yaml@2.9.1)':
     dependencies:
       '@astrojs/internal-helpers': 0.14.0
-      '@astrojs/svelte-renderer': 0.1.3(svelte@5.60.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
-      '@sveltejs/vite-plugin-svelte': 7.3.3(svelte@5.60.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      '@astrojs/svelte-renderer': 0.1.3(svelte@5.61.1)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      '@sveltejs/vite-plugin-svelte': 7.3.3(svelte@5.61.1)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       astro: 7.5.1(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.2))(jiti@2.7.0)(yaml@2.9.1)
-      svelte: 5.60.2
-      svelte2tsx: 0.7.64(svelte@5.60.2)(typescript@6.0.3)
+      svelte: 5.61.1
+      svelte2tsx: 0.7.64(svelte@5.61.1)(typescript@6.0.3)
       typescript: 6.0.3
       vite: 8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
     transitivePeerDependencies:
@@ -2527,10 +2527,10 @@ snapshots:
       is-docker: 4.0.0
       package-manager-detector: 1.10.0
 
-  '@astrojs/vercel@12.0.1(astro@7.5.1(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.2))(jiti@2.7.0)(yaml@2.9.1))(svelte@5.60.2)(ws@8.23.2)':
+  '@astrojs/vercel@12.0.1(astro@7.5.1(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.2))(jiti@2.7.0)(yaml@2.9.1))(svelte@5.61.1)(ws@8.23.2)':
     dependencies:
       '@astrojs/internal-helpers': 0.14.0
-      '@vercel/analytics': 2.0.1(svelte@5.60.2)
+      '@vercel/analytics': 2.0.1(svelte@5.61.1)
       '@vercel/functions': 3.13.0(ws@8.23.2)
       '@vercel/nft': 1.11.22
       '@vercel/routing-utils': 6.6.2
@@ -3034,10 +3034,10 @@ snapshots:
     dependencies:
       acorn: 8.19.2
 
-  '@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
+  '@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.1)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       obug: 3.0.0
-      svelte: 5.60.2
+      svelte: 5.61.1
       vite: 8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
       vitefu: 1.1.4(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
 
@@ -3150,9 +3150,9 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
-  '@vercel/analytics@2.0.1(svelte@5.60.2)':
+  '@vercel/analytics@2.0.1(svelte@5.61.1)':
     optionalDependencies:
-      svelte: 5.60.2
+      svelte: 5.61.1
 
   '@vercel/cli-config@0.5.0':
     dependencies:
@@ -3200,9 +3200,9 @@ snapshots:
     optionalDependencies:
       ajv: 6.15.0
 
-  '@vercel/speed-insights@2.1.1(svelte@5.60.2)':
+  '@vercel/speed-insights@2.1.1(svelte@5.61.1)':
     optionalDependencies:
-      svelte: 5.60.2
+      svelte: 5.61.1
 
   '@vitest/mocker@5.1.2(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
@@ -4133,14 +4133,14 @@ snapshots:
 
   strip-final-newline@2.0.0: {}
 
-  svelte2tsx@0.7.64(svelte@5.60.2)(typescript@6.0.3):
+  svelte2tsx@0.7.64(svelte@5.61.1)(typescript@6.0.3):
     dependencies:
       dedent-js: 1.0.1
       scule: 1.3.0
-      svelte: 5.60.2
+      svelte: 5.61.1
       typescript: 6.0.3
 
-  svelte@5.60.2:
+  svelte@5.61.1:
     dependencies:
       '@jridgewell/remapping': 2.3.5
       '@jridgewell/sourcemap-codec': 1.6.0
