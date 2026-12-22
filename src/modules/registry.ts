@@ -80,6 +80,7 @@ export const CONTENT: Record<string, ModuleContent> = {
   lacp: { concepts: laC, quiz: laQ, lessons: pick(laL), challenges: pick(laCh) },
   'rutas-estaticas': { concepts: rtC, quiz: rtQ, lessons: pick(rtL), challenges: pick(rtCh) },
   'nat-pat': { concepts: ntC, quiz: ntQ, lessons: pick(ntL), challenges: pick(ntCh) },
+  'http-tls': { concepts: htC, quiz: htQ, lessons: pick(htL), challenges: pick(htCh) },
   'vlan-8021q': { concepts: vlC, quiz: vlQ, lessons: pick(vlL), challenges: pick(vlCh) },
 };
 
