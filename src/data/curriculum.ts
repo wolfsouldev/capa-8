@@ -176,7 +176,7 @@ export const MODULES: ModuleMeta[] = [
     summary: 'Port security, DHCP snooping, VLAN hopping y ARP spoofing.',
     goals: ['Ataques de capa 2', 'Defensas en el switch', 'Buenas prácticas'],
     prereqs: ['vlan-8021q', 'dhcp'], tags: ['port security', 'snooping', 'spoofing'] }),
-  M({ id: 'diagnostico-avanzado', n: 28, title: 'Diagnóstico avanzado', level: 'avanzado', block: 'seguridad', layer: 8, min: 60,
+  M({ id: 'diagnostico-avanzado', n: 29, title: 'Diagnóstico avanzado', level: 'avanzado', block: 'seguridad', layer: 8, min: 60,
     summary: 'traceroute, MTU, capturas con tcpdump y Wireshark.',
     goals: ['Leer una captura', 'MTU y fragmentación', 'Método por capas'],
     prereqs: ['tcp-udp', 'rutas-estaticas'], tags: ['wireshark', 'tcpdump', 'traceroute', 'mtu'] }),
