@@ -20,7 +20,7 @@ Si te sirve, **dale una ⭐ al repositorio**: ayuda a que más estudiantes lo en
 
 ## Qué es
 
-Capa 8 es un curso de redes de **29 módulos en tres niveles** (Básico, Intermedio y Avanzado). Cada módulo trae:
+Capa 8 es un curso de redes de **30 módulos en tres niveles** (Básico, Intermedio y Avanzado). Cada módulo trae:
 
 - **Conceptos**: la teoría con diagramas y sin prisas.
 - **Aprender**: lecciones guiadas paso a paso dentro de un laboratorio.
@@ -93,7 +93,7 @@ Para trabajar en el curso no hace falta ninguna variable de entorno; solo el log
 
 ## Dónde está cada cosa
 
-- `src/data/curriculum.ts`: los 29 módulos (nivel, bloque, capa, prerrequisitos). `ready: true` = tiene laboratorio.
+- `src/data/curriculum.ts`: los 30 módulos (nivel, bloque, capa, prerrequisitos). `ready: true` = tiene laboratorio.
 - `src/engine/net.ts`: motor L1/L2 (cables, hub, switch, tabla MAC, broadcast, bucles).
 - `src/modules/vlan/engine.svelte.ts`: motor 802.1Q (PVID, Untagged/Tagged, ingress, egress).
 - `src/labs/shell/`: `LabShell` genérico (guía, retos, escenarios, consola, carrusel).
