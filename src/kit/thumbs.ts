@@ -72,6 +72,7 @@ const B: Record<string, string> = {
   nat: `${[14, 26, 38].map((y) => `<circle cx="9" cy="${y}" r="4" fill="${G}"/><path d="M13 ${y}L26 26" stroke="${G}" stroke-width="2"/>`).join('')}<rect x="26" y="17" width="16" height="18" rx="3" fill="${INK}"/><path d="M42 26h10" stroke="${A}" stroke-width="3"/><circle cx="56" cy="26" r="5" fill="${A}"/>`,
   filter: `<path d="M10 10h44L38 28v14l-12 5V28z" fill="#fbf0d8" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><circle cx="22" cy="17" r="2.5" fill="${G}"/><circle cx="32" cy="16" r="2.5" fill="${A}"/><circle cx="42" cy="17" r="2.5" fill="${R}"/>`,
   web: `<rect x="6" y="8" width="52" height="36" rx="4" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M6 17h52" stroke="${INK}" stroke-width="2"/><circle cx="11" cy="12.5" r="1.6" fill="${R}"/><circle cx="16" cy="12.5" r="1.6" fill="${O}"/><circle cx="21" cy="12.5" r="1.6" fill="${G}"/><rect x="12" y="23" width="22" height="4" rx="2" fill="${A}"/><rect x="12" y="31" width="38" height="3" rx="1.5" fill="${P}"/><rect x="12" y="37" width="30" height="3" rx="1.5" fill="${P}"/>`,
+  lock: `<rect x="18" y="22" width="28" height="22" rx="4" fill="${G}"/><path d="M23 22v-6a9 9 0 0 1 18 0v6" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="32" cy="31" r="3" fill="#fff"/><path d="M32 33v5" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`,
 };
 
 export const thumb = (k?: string) => `<svg viewBox="0 0 64 52" width="54" height="44" aria-hidden="true">${B[k || 'switch'] || B.switch}</svg>`;
