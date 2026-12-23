@@ -49,6 +49,7 @@ const names = { aprender: 'Aprender', retos: 'Retos', libre: 'Modo libre' };
   {m.id === 'nat-pat' && <NatLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></NatLab>}
   {m.id === 'http-tls' && <WebLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></WebLab>}
   {m.id === 'ntp-snmp-syslog' && <MonLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></MonLab>}
+  {m.id === 'firewall-reglas' && <FwLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></FwLab>}
   {m.id === 'ethernet-mac-switch' && <EthLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></EthLab>}
   {m.id === 'vlan-8021q' && <VlanLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></VlanLab>}
   <Gate client:load id={m.id} />
