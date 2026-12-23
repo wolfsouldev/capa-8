@@ -77,6 +77,7 @@ const B: Record<string, string> = {
   chain: `${[10, 26, 42].map((x, i) => `<rect x="${x}" y="${18 + (i % 2) * 6}" width="14" height="10" rx="5" fill="none" stroke="${i === 2 ? R : A}" stroke-width="3"${i === 2 ? ' stroke-dasharray="4 3"' : ''}/>`).join('')}`,
   ntp: `<circle cx="32" cy="26" r="17" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M32 15v11l7 5" stroke="${A}" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M8 12a26 26 0 0 1 10-7M56 12a26 26 0 0 0-10-7" stroke="${G}" stroke-width="2.5" stroke-linecap="round" fill="none"/>`,
   syslog: `${[0, 1, 2, 3, 4].map((i) => `<rect x="8" y="${7 + i * 8}" width="7" height="5" rx="1.5" fill="${[R, O, A, P, P][i]}"/><rect x="18" y="${7 + i * 8}" width="${[36, 28, 38, 24, 32][i]}" height="5" rx="2" fill="${i < 2 ? INK : P}"/>`).join('')}`,
+  snmp: `<rect x="6" y="8" width="52" height="36" rx="4" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M11 36l9-10 7 6 9-14 8 8 9-10" fill="none" stroke="${A}" stroke-width="2.5" stroke-linejoin="round"/><path d="M11 40h42" stroke="${P}" stroke-width="1.5"/>`,
 };
 
 export const thumb = (k?: string) => `<svg viewBox="0 0 64 52" width="54" height="44" aria-hidden="true">${B[k || 'switch'] || B.switch}</svg>`;
