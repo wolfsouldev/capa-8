@@ -88,6 +88,7 @@ export const CONTENT: Record<string, ModuleContent> = {
   'nat-pat': { concepts: ntC, quiz: ntQ, lessons: pick(ntL), challenges: pick(ntCh) },
   'http-tls': { concepts: htC, quiz: htQ, lessons: pick(htL), challenges: pick(htCh) },
   'ntp-snmp-syslog': { concepts: nsC, quiz: nsQ, lessons: pick(nsL), challenges: pick(nsCh) },
+  'firewall-reglas': { concepts: fwC, quiz: fwQ, lessons: pick(fwL), challenges: pick(fwCh) },
   'vlan-8021q': { concepts: vlC, quiz: vlQ, lessons: pick(vlL), challenges: pick(vlCh) },
 };
 
