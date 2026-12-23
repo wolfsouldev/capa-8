@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@astrojs/svelte": "^9.1.7",
-    "@astrojs/vercel": "^12.0.1",
+    "@astrojs/vercel": "^12.0.2",
     "@fontsource/atkinson-hyperlegible": "^5.3.1",
     "@fontsource/bricolage-grotesque": "^5.3.2",
     "@fontsource/caveat": "^5.3.1",
@@ -21,7 +21,7 @@
     "@libsql/client": "^0.18.0",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.1",
-    "astro": "^7.5.1",
+    "astro": "^7.5.2",
     "modern-screenshot": "^4.7.0",
     "svelte": "^5.61.1",
     "uqr": "^0.1.3"
