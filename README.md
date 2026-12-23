@@ -70,6 +70,7 @@ Además hay guías de comandos con una **terminal Linux simulada** (`ip`, `ping`
 | 16 | Rutas estáticas | Intermedio |
 | 17 | NAT y PAT | Intermedio |
 | 18 | HTTP y TLS | Intermedio |
+| 19 | NTP, SNMP y syslog | Intermedio |
 
 El resto del temario (OSPF, IPv6, VPN…) está en marcha. [Mira el catálogo](https://capa-8.vercel.app/catalogo/) o propón algo en un [issue](https://github.com/wolfsouldev/capa-8/issues/new/choose).
 
