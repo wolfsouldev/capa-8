@@ -75,6 +75,7 @@ const B: Record<string, string> = {
   lock: `<rect x="18" y="22" width="28" height="22" rx="4" fill="${G}"/><path d="M23 22v-6a9 9 0 0 1 18 0v6" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="32" cy="31" r="3" fill="#fff"/><path d="M32 33v5" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`,
   cert: `<rect x="8" y="8" width="44" height="32" rx="3" fill="#fbf0d8" stroke="${O}" stroke-width="2"/><rect x="14" y="14" width="24" height="3.5" rx="1.5" fill="${INK}"/><rect x="14" y="21" width="30" height="3" rx="1.5" fill="${P}"/><rect x="14" y="27" width="18" height="3" rx="1.5" fill="${P}"/><circle cx="46" cy="38" r="7" fill="${A}"/><path d="M42 44l-2 6 6-3 6 3-2-6" fill="${A}"/>`,
   chain: `${[10, 26, 42].map((x, i) => `<rect x="${x}" y="${18 + (i % 2) * 6}" width="14" height="10" rx="5" fill="none" stroke="${i === 2 ? R : A}" stroke-width="3"${i === 2 ? ' stroke-dasharray="4 3"' : ''}/>`).join('')}`,
+  ntp: `<circle cx="32" cy="26" r="17" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M32 15v11l7 5" stroke="${A}" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M8 12a26 26 0 0 1 10-7M56 12a26 26 0 0 0-10-7" stroke="${G}" stroke-width="2.5" stroke-linecap="round" fill="none"/>`,
 };
 
 export const thumb = (k?: string) => `<svg viewBox="0 0 64 52" width="54" height="44" aria-hidden="true">${B[k || 'switch'] || B.switch}</svg>`;
