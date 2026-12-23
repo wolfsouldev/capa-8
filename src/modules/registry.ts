@@ -54,6 +54,9 @@ import { LESSONS as ntL, CHALLENGES as ntCh } from './nat-pat/lab';
 import { CONCEPTS as htC } from './http-tls/concepts';
 import { QUIZ as htQ } from './http-tls/quiz';
 import { LESSONS as htL, CHALLENGES as htCh } from './http-tls/lab';
+import { CONCEPTS as nsC } from './ntp-snmp-syslog/concepts';
+import { QUIZ as nsQ } from './ntp-snmp-syslog/quiz';
+import { LESSONS as nsL, CHALLENGES as nsCh } from './ntp-snmp-syslog/lab';
 
 export interface ModuleContent {
   concepts: ConceptSet;
