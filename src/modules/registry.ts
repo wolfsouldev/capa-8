@@ -57,6 +57,9 @@ import { LESSONS as htL, CHALLENGES as htCh } from './http-tls/lab';
 import { CONCEPTS as nsC } from './ntp-snmp-syslog/concepts';
 import { QUIZ as nsQ } from './ntp-snmp-syslog/quiz';
 import { LESSONS as nsL, CHALLENGES as nsCh } from './ntp-snmp-syslog/lab';
+import { CONCEPTS as fwC } from './firewall-reglas/concepts';
+import { QUIZ as fwQ } from './firewall-reglas/quiz';
+import { LESSONS as fwL, CHALLENGES as fwCh } from './firewall-reglas/lab';
 
 export interface ModuleContent {
   concepts: ConceptSet;
