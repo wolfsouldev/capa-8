@@ -139,6 +139,12 @@
   --color-term-warn: var(--term-warn);
   --color-term-prompt: var(--term-prompt);
   --color-term-sel: var(--term-sel);
+  --color-term-line: var(--term-line);
+  --color-term-seg: var(--term-seg);
+  --color-term-seg2: var(--term-seg2);
+  --color-term-root: var(--term-root);
+  --color-term-on: var(--term-on);
+  --color-term-on2: var(--term-on2);
   --color-fiber: var(--fiber);
   --color-fiber-glow: var(--fiber-glow);
   --color-radio: var(--radio);
@@ -318,18 +324,24 @@
   --paper-glass: rgba(246, 241, 230, 0.92);
   --scrim: rgba(29, 35, 48, 0.45);
   --hl-soft: rgba(242, 165, 65, 0.25);
-  --term-bg: #1b1f29;
-  --term-bar: #262b37;
-  --term-ink: #e6e1d3;
-  --term-mute: #8b91a0;
-  --term-key: #8fb8ff;
-  --term-val: #e9c46a;
-  --term-hl: #7ee0b5;
-  --term-ok: #6fd39b;
-  --term-err: #ff8a80;
-  --term-warn: #f6b65a;
-  --term-prompt: #b9a4ff;
-  --term-sel: rgba(143, 184, 255, 0.28);
+  --term-bg: #1d2330;
+  --term-bar: #272e3d;
+  --term-ink: #f3eddf;
+  --term-mute: #a09f9c;
+  --term-key: #8db4ff;
+  --term-val: #f5bd6b;
+  --term-hl: #6fd6a3;
+  --term-ok: #6fd6a3;
+  --term-err: #ff9189;
+  --term-warn: #f2a541;
+  --term-prompt: #c4a5f7;
+  --term-sel: rgba(242, 165, 65, 0.3);
+  --term-line: #434b5c;
+  --term-seg: #2b59c3;
+  --term-seg2: #f2a541;
+  --term-root: #b23a34;
+  --term-on: #fffdf8;
+  --term-on2: #1d2330;
   --fiber: #d6336c;
   --fiber-glow: rgba(255, 120, 170, 0.55);
   --radio: #2b59c3;
@@ -366,6 +378,23 @@
   --zone-f: #e9f6f6;
   --zone-f-line: #a9d6d6;
   --zone-f-ink: #1f6b6b;
+}
+
+/* la terminal con fondo de papel: los mismos papeles de color, con las tintas del curso */
+[data-term-theme='papel'] {
+  --term-bg: var(--sheet);
+  --term-bar: var(--sheet-2);
+  --term-ink: var(--ink);
+  --term-mute: var(--mute);
+  --term-key: var(--acc);
+  --term-val: var(--warn-ink);
+  --term-hl: var(--lv-basico-ink);
+  --term-ok: var(--ok-ink);
+  --term-err: #b8322c;
+  --term-warn: var(--note-ink);
+  --term-prompt: var(--lv-avanzado-ink);
+  --term-sel: var(--hl);
+  --term-line: var(--line-2);
 }
 
 @layer base {
