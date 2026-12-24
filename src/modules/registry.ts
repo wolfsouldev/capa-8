@@ -63,6 +63,9 @@ import { LESSONS as fwL, CHALLENGES as fwCh } from './firewall-reglas/lab';
 import { CONCEPTS as aclC } from './acl/concepts';
 import { QUIZ as aclQ } from './acl/quiz';
 import { LESSONS as aclL, CHALLENGES as aclCh } from './acl/lab';
+import { CONCEPTS as osC } from './ospf/concepts';
+import { QUIZ as osQ } from './ospf/quiz';
+import { LESSONS as osL, CHALLENGES as osCh } from './ospf/lab';
 
 export interface ModuleContent {
   concepts: ConceptSet;
