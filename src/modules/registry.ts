@@ -96,6 +96,7 @@ export const CONTENT: Record<string, ModuleContent> = {
   'ntp-snmp-syslog': { concepts: nsC, quiz: nsQ, lessons: pick(nsL), challenges: pick(nsCh) },
   'firewall-reglas': { concepts: fwC, quiz: fwQ, lessons: pick(fwL), challenges: pick(fwCh) },
   acl: { concepts: aclC, quiz: aclQ, lessons: pick(aclL), challenges: pick(aclCh) },
+  ospf: { concepts: osC, quiz: osQ, lessons: pick(osL), challenges: pick(osCh) },
   'vlan-8021q': { concepts: vlC, quiz: vlQ, lessons: pick(vlL), challenges: pick(vlCh) },
 };
 
