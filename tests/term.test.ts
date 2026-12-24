@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { SimNet, demoSpec, netOf, bcastOf } from '../src/engine/term/net';
-import { exec, complete } from '../src/engine/term/shell';
+import { exec } from '../src/engine/term/shell';
 
 const text = (r: ReturnType<typeof exec>) => r.chunks.flatMap((c) => c.lines.map((l) => l.map((s) => s[0]).join(''))).join('\n');
 const run = (line: string, over = {}) => exec(line, new SimNet(demoSpec(over)));
@@ -160,10 +160,9 @@ describe('shell', () => {
   it('clear', () => {
     expect(run('clear').clear).toBe(true);
   });
-  it('autocompletado', () => {
-    expect(complete('nsl')).toBe('nslookup ');
-    expect(complete('ip ro')).toBe('ip route ');
-    expect(complete('c')).toBe('c');
-    expect(complete('tr')).toBe('trace');
+  it('ls, pwd y date', () => {
+    expect(text(run('ls /etc'))).toContain('resolv.conf');
+    expect(text(run('pwd'))).toMatch(/^\/home\//);
+    expect(run('ls /nada').ok).toBe(false);
   });
 });

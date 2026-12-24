@@ -23,7 +23,7 @@ const plain = (t: string): Line => [[t]];
 const err = (t: string): Line => [[t, 'err']];
 const done = (cmd: string, args: string[], lines: Line[], ok = true, wait = 0): RunResult => ({ cmd, args, chunks: [{ lines, wait }], ok });
 
-export const COMMANDS = ['ip', 'ipcalc', 'ping', 'nslookup', 'dig', 'host', 'traceroute', 'tracepath', 'ethtool', 'curl', 'nc', 'ss', 'hostname', 'whoami', 'cat', 'clear', 'help', 'history', 'man', 'ifconfig', 'ipconfig', 'sudo', 'exit', 'echo', 'uname'];
+export const COMMANDS = ['ip', 'ipcalc', 'ping', 'nslookup', 'dig', 'host', 'traceroute', 'tracepath', 'ethtool', 'curl', 'nc', 'ss', 'hostname', 'whoami', 'cat', 'clear', 'help', 'history', 'man', 'ifconfig', 'ipconfig', 'sudo', 'exit', 'echo', 'uname', 'pwd', 'date', 'ls'];
 
 const HELP: [string, string][] = [
   ['ip a', 'direcciones IP y estado de cada interfaz'],
@@ -501,7 +501,7 @@ export function exec(lineIn: string, net: SimNet, history: string[] = []): RunRe
   }
   switch (cmd) {
     case 'help':
-      return done('help', args, [L(['Órdenes que entiende este simulador:', 'mute']), ...HELP.map(([c, d]) => L(['  ' + c.padEnd(24, ' '), 'key'], d)), L(['Usa ↑ y ↓ para el historial y Tab para completar.', 'mute'])]);
+      return done('help', args, [L(['Órdenes que entiende este simulador:', 'mute']), ...HELP.map(([c, d]) => L(['  ' + c.padEnd(24, ' '), 'key'], d)), L(['Tab completa, ↑ y ↓ recorren el historial y Ctrl+R busca en él.', 'mute'])]);
     case 'clear':
       return { cmd, args, chunks: [], ok: true, clear: true };
     case 'history':
@@ -545,6 +545,15 @@ export function exec(lineIn: string, net: SimNet, history: string[] = []): RunRe
       return done(cmd, args, [args.includes('-I') ? plain((net.i.up && net.i.ip ? net.i.ip + ' ' : '') + '') : plain(net.s.hostname)]);
     case 'whoami':
       return done(cmd, args, [plain(sudo ? 'root' : net.s.user)]);
+    case 'pwd':
+      return done(cmd, args, [plain(net.s.user === 'root' ? '/root' : `/home/${net.s.user}`)]);
+    case 'date':
+      return done(cmd, args, [plain(new Date().toString().replace(/ GMT.*/, ''))]);
+    case 'ls': {
+      const f = args.find((x) => !x.startsWith('-'));
+      if (f && /^\/etc\/?$/.test(f)) return done(cmd, args, [L(['hostname  hosts  resolv.conf', 'val'])]);
+      return f && !/^(~|\.|\/home.*)$/.test(f) ? done(cmd, args, [err(`ls: cannot access '${f}': No such file or directory`)], false) : done(cmd, args, [L(['(tu carpeta está vacía; prueba con ', 'mute'], ['ls /etc', 'key'], [')', 'mute'])]);
+    }
     case 'uname':
       return done(cmd, args, [plain(args.includes('-a') ? `Linux ${net.s.hostname} 6.8.0-49-generic #49-Ubuntu SMP x86_64 GNU/Linux` : 'Linux')]);
     case 'echo':
@@ -560,21 +569,4 @@ export function exec(lineIn: string, net: SimNet, history: string[] = []): RunRe
     default:
       return done(cmd, args, [err(`${cmd}: orden no encontrada`), L(['Escribe ', 'mute'], ['help', 'key'], [' para ver las órdenes disponibles.', 'mute'])], false);
   }
-}
-
-/** Autocompleta la palabra actual con órdenes conocidas. */
-export function complete(line: string): string {
-  const parts = line.split(' ');
-  const lcp = (a: string[]) => a.reduce((p, w) => { let k = 0; while (k < p.length && p[k] === w[k]) k++; return p.slice(0, k); });
-  if (parts.length === 1) {
-    const hits = COMMANDS.filter((c) => c.startsWith(parts[0]));
-    return hits.length === 1 ? hits[0] + ' ' : hits.length ? lcp(hits) : line;
-  }
-  const subs: Record<string, string[]> = { ip: ['addr', 'link', 'route', 'neigh'], cat: ['/etc/resolv.conf', '/etc/hosts'], ethtool: ['eth0'] };
-  const s = subs[parts[0]];
-  if (s && parts.length === 2) {
-    const hits = s.filter((x) => x.startsWith(parts[1]));
-    if (hits.length === 1) return parts[0] + ' ' + hits[0] + ' ';
-  }
-  return line;
 }
