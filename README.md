@@ -73,8 +73,9 @@ Además hay guías de comandos con una **terminal Linux simulada** (`ip`, `ping`
 | 19 | NTP, SNMP y syslog | Intermedio |
 | 20 | Firewall y reglas | Intermedio |
 | 21 | Listas de control de acceso | Intermedio |
+| 22 | OSPF | Avanzado |
 
-El resto del temario (OSPF, IPv6, VPN…) está en marcha. [Mira el catálogo](https://capa-8.vercel.app/catalogo/) o propón algo en un [issue](https://github.com/wolfsouldev/capa-8/issues/new/choose).
+El resto del temario (IPv6, VPN…) está en marcha. [Mira el catálogo](https://capa-8.vercel.app/catalogo/) o propón algo en un [issue](https://github.com/wolfsouldev/capa-8/issues/new/choose).
 
 El progreso vive en `localStorage` (`capa8:v1`, `capa8:lab:<módulo>` para el estado de cada laboratorio y `capa8:lab-layout` para el diseño de los paneles que elige el estudiante) y, si el estudiante entra con GitHub, también en su cuenta (ver [Cuenta con GitHub](#cuenta-con-github)).
 
