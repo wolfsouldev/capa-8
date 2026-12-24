@@ -21,8 +21,7 @@
     <text x="360" y="44" class="fill-acc-d font-hand text-[19px]" text-anchor="middle">{MS.S.crimp ? 'el cable que hiciste en el taller' : 'latiguillo de fábrica, Cat6'}</text>
     {#if cable && cable.kind !== 'directo' && cable.kind !== 'cruzado'}<text x="360" y="116" class="fill-bad-ink font-hand text-[19px]" text-anchor="middle">el tester dio: {cable.kind.replace('-', ' ')}</text>{/if}
     <g transform="translate(560 30)">
-      <!-- w-4 h-2: el CSS anterior le daba este tamaño (compartía clase con la leyenda) -->
-      <rect width="190" height="60" rx="8" class="h-2 w-4 fill-hw-body" />
+      <rect width="190" height="60" rx="8" class="fill-hw-body" />
       {#each [0, 1, 2, 3, 4, 5, 6, 7] as i}
         <rect x={14 + i * 21} y="14" width="16" height="14" rx="2" class={['fill-hw-port', i === 4 ? 'stroke-l2 stroke-2' : 'stroke-hw-port-line']} />
       {/each}
