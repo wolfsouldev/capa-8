@@ -1,0 +1,19 @@
+import type { QuizQ } from '../types';
+
+export const QUIZ: QuizQ[] = [
+  { q: '¿Qué comparten entre sí los routers OSPF de un área?', opts: ['Sus tablas de rutas', 'El mapa de la red (las LSA)', 'Sus configuraciones'], a: 1, why: 'Es un protocolo de estado de enlace: el mismo mapa en todos, y cada uno calcula sus rutas.' },
+  { q: '¿Qué hace «network 10.34.255.0 0.0.0.3 area 0»?', opts: ['Anuncia un /30', 'Mete en OSPF las interfaces con IP entre 10.34.255.0 y .3', 'Crea una ruta hacia esa red'], a: 1, why: 'network elige interfaces. La wildcard 0.0.0.3 abarca cuatro direcciones.' },
+  { kind: 'many', q: '¿Qué tiene que coincidir para que dos routers sean vecinos? (varias)', opts: ['El área', 'Los temporizadores hello y dead', 'El número de proceso', 'El router-id'], a: [0, 1], why: 'También la red, la máscara y la clave. El proceso es local, y el router-id tiene que ser distinto.' },
+  { q: 'Un vecino se queda en EXSTART. ¿Qué miras primero?', opts: ['El área', 'La MTU de los dos lados', 'El coste'], a: 1, why: 'Si el área o los tiempos fallaran, ni aparecería. En ExStart ya se oyen, pero no pueden pasarse el mapa.' },
+  { q: 'En la troncal, un vecino sale como 2WAY/DROTHER. ¿Es un problema?', opts: ['Sí, tiene que llegar a FULL', 'No: entre dos que no son DR ni BDR es lo normal', 'Sí, falta el BDR'], a: 1, why: 'Cada uno se sincroniza solo con el DR y el BDR.' },
+  { q: 'R9 llega a la troncal con prioridad 200. El DR actual tiene 1. ¿Qué pasa?', opts: ['R9 pasa a ser DR al momento', 'Nada: el DR sigue hasta que caiga o se reinicie', 'Se quedan sin DR'], a: 1, why: 'En OSPF no hay apropiación. Y al caer el DR sube el BDR.' },
+  { q: 'Con la referencia de fábrica (100 Mb/s), ¿cuánto cuesta un enlace de 1 Gb/s?', opts: ['0,1', '1', '10'], a: 1, why: 'El mínimo es 1: cuesta igual que uno de 100 Mb/s. Por eso se cambia la referencia, en todos.' },
+  { q: 'De R2 a R3 hay un cable de coste 10. Por R1, dos de coste 1. ¿Por dónde va R2?', opts: ['Directo: menos saltos', 'Por R1: coste 2', 'Se reparte'], a: 1, why: 'OSPF suma costes, no cuenta saltos.' },
+  { q: 'En show ip route: O 10.34.10.0/24 [110/3]. ¿Qué es el 110?', opts: ['El coste', 'La distancia administrativa de OSPF', 'El área'], a: 1, why: 'El 3 es el coste. Una estática, con distancia 1, le ganaría para esa misma red.' },
+  { q: 'Hay un switch entre dos routers y uno se apaga. Con los valores de fábrica, ¿cuándo lo nota el otro?', opts: ['Al momento', 'A los 40 segundos', 'A los 10 segundos'], a: 1, why: 'Su interfaz sigue encendida gracias al switch: tiene que esperar el dead interval.' },
+  { q: '¿Qué es un ABR?', opts: ['Un router con interfaces en el área 0 y en otra', 'El que tiene la salida a Internet', 'El portavoz de una red'], a: 0, why: 'El que trae rutas de fuera es el ASBR, y el portavoz, el DR.' },
+  { q: 'Una ruta aparece como O IA. ¿De dónde viene?', opts: ['De Internet', 'De otra área de OSPF', 'De una estática'], a: 1, why: 'IA, inter area. Las de fuera de OSPF son E1 o E2.' },
+  { q: 'Quieres que todos salgan a Internet por R4. ¿Qué haces?', opts: ['Una ruta por defecto a mano en cada router', 'default-information originate en R4, que ya tiene la suya', 'network 0.0.0.0 en R4'], a: 1, why: 'Y si R4 pierde su salida, la ruta desaparece de los demás.' },
+  { kind: 'many', q: '¿Qué hace passive-interface en la red de las aulas? (varias)', opts: ['Deja de mandar hello por ahí', 'Deja de anunciar la red de las aulas', 'Evita que un portátil se haga vecino', 'Apaga la interfaz'], a: [0, 2], why: 'La red se sigue anunciando: solo se callan los hello.' },
+  { q: 'Cambias el router-id y show ip ospf sigue enseñando el viejo. ¿Qué falta?', opts: ['Guardar la configuración', 'Reiniciar el proceso: clear ip ospf process', 'Cambiar el área'], a: 1, why: 'El router-id se toma al arrancar el proceso. Reiniciarlo corta un momento las vecindades: hazlo a una hora tranquila.' },
+];
