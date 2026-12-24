@@ -92,6 +92,7 @@ export const CONTENT: Record<string, ModuleContent> = {
   'http-tls': { concepts: htC, quiz: htQ, lessons: pick(htL), challenges: pick(htCh) },
   'ntp-snmp-syslog': { concepts: nsC, quiz: nsQ, lessons: pick(nsL), challenges: pick(nsCh) },
   'firewall-reglas': { concepts: fwC, quiz: fwQ, lessons: pick(fwL), challenges: pick(fwCh) },
+  acl: { concepts: aclC, quiz: aclQ, lessons: pick(aclL), challenges: pick(aclCh) },
   'vlan-8021q': { concepts: vlC, quiz: vlQ, lessons: pick(vlL), challenges: pick(vlCh) },
 };
 
