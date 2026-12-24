@@ -148,10 +148,10 @@ export const MODULES: ModuleMeta[] = [
     prereqs: ['firewall-reglas'], tags: ['acl', 'cisco', 'ios', 'wildcard', 'access-list', 'access-group', 'established', 'access-class', 'vty', 'filtro'] }),
 
   // ---------------- Avanzado ----------------
-  M({ id: 'ospf', n: 22, title: 'OSPF', level: 'avanzado', block: 'ip', layer: 3, min: 80,
-    summary: 'Routing dinámico: los routers se cuentan las rutas entre ellos.',
-    goals: ['Vecinos y LSA', 'Áreas', 'Coste y convergencia'],
-    prereqs: ['rutas-estaticas'], tags: ['routing dinamico'] }),
+  M({ id: 'ospf', n: 22, title: 'OSPF', level: 'avanzado', block: 'ip', layer: 3, min: 90, ready: true,
+    summary: 'Los seis routers del campus se cuentan el mapa entre ellos y buscan otro camino cuando se corta un cable. Vecinos que no se hablan, un portavoz en la troncal, Dijkstra paso a paso, el coste que viene mal de fábrica, la sede en su área y un portátil que se hace pasar por router.',
+    goals: ['Hello, vecinos y por qué no llegan a FULL', 'LSA y LSDB: el mismo mapa en todos', 'Dijkstra y el coste, con la referencia bien puesta', 'DR, BDR y la elección sin apropiación', 'Convergencia: qué pasa al cortar un cable', 'Áreas, resumen y la salida a Internet', 'Interfaces pasivas y el intruso'],
+    prereqs: ['rutas-estaticas'], tags: ['routing dinamico', 'ospf', 'lsa', 'lsdb', 'dijkstra', 'spf', 'dr', 'bdr', 'abr', 'asbr', 'area', 'hello', 'coste', 'router-id', 'cisco'] }),
   M({ id: 'ipv6', n: 23, title: 'IPv6', level: 'avanzado', block: 'ip', layer: 3, min: 70,
     summary: 'Direcciones de 128 bits, SLAAC y la vida sin NAT.',
     goals: ['Formato y abreviación', 'SLAAC y DHCPv6', 'Vecinos (NDP)'],
