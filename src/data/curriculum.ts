@@ -142,10 +142,10 @@ export const MODULES: ModuleMeta[] = [
     summary: 'El OPNsense del campus con cuatro patas: Internet, la LAN de las aulas, la DMZ con Moodle y el correo, y la Wi-Fi de invitados. Reglas por interfaz, la primera que coincide, alias, estados que sobreviven a las reglas, publicar un servidor y echar a un intruso.',
     goals: ['Reglas por interfaz: lo que entra por cada pata', 'La primera que coincide y el bloqueo por defecto', 'Bloquear o rechazar, y lo que ve un escaneo', 'Alias y «todo menos las redes privadas»', 'Firewall con estado y cómo cortar una sesión abierta', 'DMZ, redirección de puertos y la consola solo para informática'],
     prereqs: ['nat-pat', 'inter-vlan'], tags: ['opnsense', 'pfsense', 'pf', 'reglas', 'stateful', 'alias', 'dmz', 'nat', 'nmap', 'seguridad'] }),
-  M({ id: 'acl', n: 21, title: 'Listas de control de acceso', level: 'intermedio', block: 'seguridad', layer: 8, min: 45,
-    summary: 'Filtrar tráfico en routers y switches.',
-    goals: ['ACL estándar y extendida', 'Dónde aplicarlas', 'Wildcards'],
-    prereqs: ['firewall-reglas'], tags: ['acl', 'filtro'] }),
+  M({ id: 'acl', n: 21, title: 'Listas de control de acceso', level: 'intermedio', block: 'seguridad', layer: 8, min: 80, ready: true,
+    summary: 'R1, el router del núcleo del campus, separa las aulas, los profesores, los servidores y la red de gestión. ACL estándar y extendidas como en un Cisco de verdad: wildcards, el deny invisible, números de línea, in y out, la vuelta que nadie recuerda y la consola solo para informática.',
+    goals: ['Wildcards: qué bits importan', 'ACL estándar y extendida, numeradas y con nombre', 'El orden, el deny implícito y los números de línea', 'in y out: dónde poner cada una', 'Sin estado: la vuelta y established', 'access-class, contadores y log'],
+    prereqs: ['firewall-reglas'], tags: ['acl', 'cisco', 'ios', 'wildcard', 'access-list', 'access-group', 'established', 'access-class', 'vty', 'filtro'] }),
 
   // ---------------- Avanzado ----------------
   M({ id: 'ospf', n: 22, title: 'OSPF', level: 'avanzado', block: 'ip', layer: 3, min: 80,
