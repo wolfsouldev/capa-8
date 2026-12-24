@@ -48,8 +48,8 @@
       </div>
     {/if}
   </div>
-  <div class="grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] items-start gap-3 max-[1100px]:grid-cols-1">
-    <ol class="m-0 grid list-none gap-1 p-0" aria-label="Escalera de diagnóstico, de abajo arriba">
+  <div class="grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] gap-3 max-[1100px]:grid-cols-1">
+    <ol class="m-0 grid list-none content-start gap-1 p-0" aria-label="Escalera de diagnóstico, de abajo arriba">
       {#each LADDER as r}
         <li class="flex gap-2 rounded-lg border border-line bg-sheet p-2">
           <span class="grid size-7 flex-none place-items-center rounded-lg font-mono font-bold {LN[r.n]}">{r.n}</span>
@@ -61,7 +61,7 @@
         </li>
       {/each}
     </ol>
-    <div class="min-w-0">
+    <div class="flex min-w-0 flex-col">
       <Terminal bind:this={term} net={diagNet} onrun={(r) => diagRan(r)} rows={17} label="Terminal de pc-aula" hello="Empieza por abajo: ¿hay enlace? Pulsa las órdenes de la escalera o escríbelas tú." />
     </div>
   </div>

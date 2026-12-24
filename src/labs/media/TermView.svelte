@@ -8,8 +8,8 @@
   const sw = 'inline-block h-2 w-4 rounded-xs border border-hw-dim align-[1px]';
 </script>
 
-<div class="grid min-h-0 flex-1 content-start gap-2 overflow-auto px-4 py-3">
-  <svg viewBox="0 0 760 120" class="max-h-35 w-full" role="img" aria-label={`Puesto pc-taller conectado al puerto 5 del switch. LED ${led === 'off' ? 'apagado' : led === 'g' ? 'verde' : 'ámbar'}`}>
+<div class="flex min-h-0 flex-1 flex-col gap-2 overflow-auto p-3">
+  <svg viewBox="0 0 760 120" class="max-h-35 w-full flex-none" role="img" aria-label={`Puesto pc-taller conectado al puerto 5 del switch. LED ${led === 'off' ? 'apagado' : led === 'g' ? 'verde' : 'ámbar'}`}>
     <g transform="translate(90 60)">
       <rect x="-70" y="-30" width="140" height="60" rx="10" class="fill-sheet stroke-line-2 stroke-[1.4]" />
       <rect x="-60" y="-20" width="36" height="36" rx="8" class="fill-paper-2" />
@@ -30,7 +30,7 @@
       <text x="14" y="54" class="fill-hw-text-2 font-mono text-[9px] tracking-[0.03em]">SWITCH, PUERTO 5</text>
     </g>
   </svg>
-  <div class="min-w-0">
+  <div class="flex min-w-0 flex-[1_0_auto] flex-col">
     <Terminal net={termNet} pre={(l) => termPre(l)} onrun={(r) => termRan(r)} suggest={['ip link show eth0', 'ethtool eth0', 'ping -c 4 192.168.10.1']} rows={13} label="Terminal de pc-taller" hello="Este es el terminal de pc-taller. Escribe help o pulsa una de las órdenes de abajo." />
   </div>
   <p class="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] text-mute">LED del switch: <span class="{sw} bg-led" aria-hidden="true"></span> verde, 1 Gbps <span class="{sw} bg-l2" aria-hidden="true"></span> ámbar, 10 o 100 Mbps <span class="{sw} bg-hw-port" aria-hidden="true"></span> apagado, sin enlace</p>

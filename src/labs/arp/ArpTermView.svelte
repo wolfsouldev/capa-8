@@ -22,7 +22,7 @@
 </script>
 
 <!-- el select lleva una clase (inocua) para no recibir el estilo global de select:not([class]) -->
-<div class="flex-1 min-h-0 overflow-auto py-3 px-4 grid gap-2 content-start">
+<div class="flex min-h-0 flex-1 flex-col gap-2 overflow-auto p-3">
   <div class="flex flex-wrap gap-x-4 gap-y-2 items-center text-[15px]">
     {#if UI.mode === 'libre'}
       <label class="flex gap-2 items-center text-mute text-[14px]">Terminal de
