@@ -76,6 +76,7 @@ Además hay guías de comandos con una **terminal Linux simulada** (`ip`, `ping`
 | 20 | Firewall y reglas | Intermedio |
 | 21 | Listas de control de acceso | Intermedio |
 | 22 | OSPF | Avanzado |
+| 23 | IPv6 | Avanzado |
 
 El resto del temario (IPv6, VPN…) está en marcha. [Mira el catálogo](https://capa-8.vercel.app/catalogo/) o propón algo en un [issue](https://github.com/wolfsouldev/capa-8/issues/new/choose).
 
