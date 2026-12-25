@@ -66,6 +66,9 @@ import { LESSONS as aclL, CHALLENGES as aclCh } from './acl/lab';
 import { CONCEPTS as osC } from './ospf/concepts';
 import { QUIZ as osQ } from './ospf/quiz';
 import { LESSONS as osL, CHALLENGES as osCh } from './ospf/lab';
+import { CONCEPTS as v6C } from './ipv6/concepts';
+import { QUIZ as v6Q } from './ipv6/quiz';
+import { LESSONS as v6L, CHALLENGES as v6Ch } from './ipv6/lab';
 
 export interface ModuleContent {
   concepts: ConceptSet;
@@ -97,6 +100,7 @@ export const CONTENT: Record<string, ModuleContent> = {
   'firewall-reglas': { concepts: fwC, quiz: fwQ, lessons: pick(fwL), challenges: pick(fwCh) },
   acl: { concepts: aclC, quiz: aclQ, lessons: pick(aclL), challenges: pick(aclCh) },
   ospf: { concepts: osC, quiz: osQ, lessons: pick(osL), challenges: pick(osCh) },
+  ipv6: { concepts: v6C, quiz: v6Q, lessons: pick(v6L), challenges: pick(v6Ch) },
   'vlan-8021q': { concepts: vlC, quiz: vlQ, lessons: pick(vlL), challenges: pick(vlCh) },
 };
 
