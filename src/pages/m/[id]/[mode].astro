@@ -22,6 +22,7 @@ import MonLab from '../../../modules/ntp-snmp-syslog/Lab.svelte';
 import FwLab from '../../../modules/firewall-reglas/Lab.svelte';
 import AclLab from '../../../modules/acl/Lab.svelte';
 import OspfLab from '../../../modules/ospf/Lab.svelte';
+import Ipv6Lab from '../../../modules/ipv6/Lab.svelte';
 import Gate from '../../../components/Gate.svelte';
 import { MODULES, type ModuleMeta } from '../../../data/curriculum';
 
@@ -54,6 +55,7 @@ const names = { aprender: 'Aprender', retos: 'Retos', libre: 'Modo libre' };
   {m.id === 'firewall-reglas' && <FwLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></FwLab>}
   {m.id === 'acl' && <AclLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></AclLab>}
   {m.id === 'ospf' && <OspfLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></OspfLab>}
+  {m.id === 'ipv6' && <Ipv6Lab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></Ipv6Lab>}
   {m.id === 'ethernet-mac-switch' && <EthLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></EthLab>}
   {m.id === 'vlan-8021q' && <VlanLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></VlanLab>}
   <Gate client:load id={m.id} />
