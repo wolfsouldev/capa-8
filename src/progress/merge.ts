@@ -6,6 +6,7 @@
 // (merge(a, a) = a), así que da igual cuántas veces se sincronice.
 import type { ExamResult, ModProgress, Progress } from './store.svelte';
 import type { LevelId } from '../data/curriculum';
+import { RUNS_MAX, type End, type RetoRun } from '../engine/reto';
 
 type Obj = Record<string, unknown>;
 const LEVELS: LevelId[] = ['basico', 'intermedio', 'avanzado'];
@@ -57,6 +58,35 @@ function cleanExam(x: unknown): ExamResult | undefined {
   return e;
 }
 
+const count = (x: unknown, max = 100_000) => (typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= max ? x : undefined);
+function pair(x: unknown): [number, number] | undefined {
+  if (!Array.isArray(x) || x.length !== 2) return;
+  const a = count(x[0]);
+  const b = count(x[1]);
+  return a === undefined || b === undefined || a > b ? undefined : [a, b];
+}
+const ENDS: End[] = ['fin', 'tiempo', 'salida'];
+function cleanRun(x: unknown): RetoRun | undefined {
+  if (!isObj(x)) return;
+  const at = str(x.at);
+  const score = num01(x.score);
+  const q = pair(x.q);
+  const labs = pair(x.labs);
+  const used = count(x.used);
+  const limit = count(x.limit);
+  const end = ENDS.find((e) => e === x.end);
+  if (!at || score === undefined || !q || !labs || used === undefined || limit === undefined || !end) return;
+  const by: RetoRun['by'] = {};
+  for (const [k, v] of entries(x.by).slice(0, 60)) {
+    const p = pair(v);
+    if (p) by[k] = p;
+  }
+  const hints = count(x.hints, 1000);
+  return { at, score, q, labs, used, limit, end, ...(hints ? { hints } : {}), by };
+}
+/** un intento por fecha, en orden y solo los últimos */
+const tidyRuns = (a: RetoRun[]) => [...new Map(a.map((r) => [r.at, r])).values()].sort((x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : 0)).slice(-RUNS_MAX);
+
 /** convierte cualquier valor en un Progress válido, descartando lo que no se reconoce */
 export function sanitize(x: unknown): Progress {
   const p = empty();
@@ -84,6 +114,10 @@ export function sanitize(x: unknown): Progress {
     const mode = str(x.last.mode, 20);
     const at = str(x.last.at);
     if (module && mode && at) p.last = { module, mode, at };
+  }
+  if (Array.isArray(x.runs)) {
+    const runs = tidyRuns(x.runs.slice(-200).map(cleanRun).filter((r): r is RetoRun => !!r));
+    if (runs.length) p.runs = runs;
   }
   return p;
 }
@@ -128,6 +162,7 @@ export function merge(a: Progress, b: Progress): Progress {
   }
   const last = !a.last ? b.last : !b.last ? a.last : later(a.last.at, b.last.at) === a.last.at ? a.last : b.last;
   if (last) p.last = { ...last };
+  if (a.runs || b.runs) p.runs = structuredClone(tidyRuns([...(b.runs ?? []), ...(a.runs ?? [])]));
   return p;
 }
 
