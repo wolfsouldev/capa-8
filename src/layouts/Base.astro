@@ -12,11 +12,12 @@ const { title, desc = 'Aprende redes de cero a cien con conceptos, laboratorios 
 const full = title ? `${title} · Capa 8` : 'Capa 8 · Aprende redes de 0 a 100';
 const nav = [
   { href: '/catalogo/', label: 'Catálogo', id: 'catalogo' },
+  { href: '/reto/', label: 'Ponte a prueba', id: 'reto' },
   { href: '/comandos/', label: 'Comandos', id: 'comandos' },
   { href: '/ubicacion/', label: '¿Por dónde empiezo?', id: 'ubicacion' },
   { href: '/perfil/', label: 'Mi progreso', id: 'perfil' },
 ];
-// en móvil «Mi progreso» se oculta: sigue a mano en el marcador de XP de la cabecera
+// en pantallas medianas y móvil «Mi progreso» se oculta: sigue a mano en el marcador de XP de la cabecera
 ---
 <!doctype html>
 <html lang="es">
@@ -43,18 +44,25 @@ const nav = [
   </head>
   <body class={bare ? 'bare' : ''}>
     <header class="top sticky top-0 z-20 bg-paper-glass backdrop-blur-sm border-b border-line max-[60rem]:relative">
-      <div class="wrap flex items-center gap-6 h-16 max-[60rem]:h-auto max-[60rem]:flex-wrap max-[60rem]:gap-x-3 max-[60rem]:gap-y-2 max-[60rem]:py-2">
+      <div class="wrap flex items-center gap-3 h-16 max-[60rem]:h-auto max-[60rem]:flex-wrap max-[60rem]:gap-x-2 max-[60rem]:gap-y-2 max-[60rem]:py-2">
         <a href="/" class="no-underline" aria-label="Capa 8, inicio"><Logo /></a>
-        <nav aria-label="Principal" class="flex gap-1 mr-auto max-[60rem]:order-3 max-[60rem]:w-full max-[60rem]:overflow-x-auto max-[60rem]:mr-0 max-[60rem]:scrollbar-none">
+        <nav aria-label="Principal" class="flex gap-1 mr-auto max-[60rem]:order-3 max-[60rem]:w-full max-[60rem]:overflow-x-auto max-[60rem]:py-1 max-[60rem]:mr-0 max-[60rem]:scrollbar-none">
           {nav.map((n) => (
             <a
               href={n.href}
               class:list={[
-                'font-display font-bold text-[15.5px] no-underline py-2 px-3 rounded-full whitespace-nowrap max-[60rem]:flex-none max-sm:text-[14.5px] max-sm:px-2',
-                active === n.id ? 'on text-ink bg-sheet shadow-[inset_0_0_0_1.5px_var(--ink)]' : 'text-ink-2 hover:bg-paper-2 hover:text-ink',
-                n.id === 'perfil' && 'max-sm:hidden',
+                'font-display font-bold text-[15.5px] no-underline py-2 px-2.5 rounded-full whitespace-nowrap max-[60rem]:flex-none max-[78rem]:text-[14.5px] max-[78rem]:px-2',
+                n.id === 'reto'
+                  ? ['reto group inline-flex items-center gap-1.5 border-[1.5px] border-ink shadow-[0_2px_0_var(--ink)] mx-1', active === n.id ? 'on bg-ink text-paper' : 'bg-l2 text-ink hover:-translate-y-px hover:shadow-[0_3px_0_var(--ink)] active:translate-y-px active:shadow-none']
+                  : active === n.id ? 'on text-ink bg-sheet shadow-[inset_0_0_0_1.5px_var(--ink)]' : 'text-ink-2 hover:bg-paper-2 hover:text-ink',
+                n.id === 'perfil' && 'max-[78rem]:hidden',
               ]}
-            >{n.label}</a>
+            >{n.id === 'reto' && (
+              <svg class="size-4.5 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="14" r="7.5" /><path d="M9.5 2.5h5M12 2.5v4M18.2 7.8l1.4-1.4" />
+                <path class="origin-[12px_14px] motion-safe:transition-transform motion-safe:duration-500 group-hover:rotate-360" d="M12 14V10" />
+              </svg>
+            )}{n.label}</a>
           ))}
         </nav>
         <HudXp client:load />
