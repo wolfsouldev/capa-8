@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { onMount, untrack } from 'svelte';
+  import { getContext, onMount, untrack } from 'svelte';
+  import { EXAM, type ExamHost } from '../../components/reto/exam';
+  import { HINT_PTS } from '../../engine/reto';
   import { UI, toast, type LabDef } from './ui.svelte';
   import { store, labLoad, labSave } from '../../progress/store.svelte';
   import { thumb } from '../../kit/thumbs';
@@ -17,6 +19,8 @@
     lab: LabDef;
   }
   let { mod, mode, lessons, challenges, presets, lab }: Props = $props();
+  /** dentro de «Ponte a prueba»: un solo reto, sin pistas ni menús y sin tocar lo guardado del módulo */
+  const exam = getContext<ExamHost | undefined>(EXAM);
 
   // ---------- datos guardados del laboratorio (no reactivos) ----------
   type Saved = {
@@ -47,6 +51,7 @@
   const items = $derived(mode === 'aprender' ? lessons : mode === 'retos' ? challenges : presets);
 
   function persist() {
+    if (exam) return exam.save(D.reto.st[exam.challenge]);
     D.learn.i = li;
     D.reto.i = ri;
     D.learn.quiz = $state.snapshot(quiz);
@@ -91,8 +96,14 @@
   onMount(() => {
     store.init();
     UI.mode = mode;
-    const s = labLoad<Saved>(mod.id);
-    if (s && s.learn && s.reto && s.free) {
+    const s = exam ? null : labLoad<Saved>(mod.id);
+    if (exam) {
+      UI.side = 'guia';
+      UI.toasts = [];
+      ri = Math.max(0, challenges.findIndex((c) => c.id === exam.challenge));
+      D.reto.st[exam.challenge] = exam.state();
+      hints = { [exam.challenge]: exam.hints ?? 0 };
+    } else if (s && s.learn && s.reto && s.free) {
       Object.assign(D, s);
       li = Math.min(Math.max(0, s.learn.i | 0), lessons.length - 1);
       ri = Math.min(Math.max(0, s.reto.i | 0), challenges.length - 1);
@@ -102,14 +113,20 @@
       UI.speed = s.speed || 1;
     } else preset = presets[0]?.id || '';
     const q = new URLSearchParams(location.search);
-    const n = Number(q.get('n'));
+    const n = exam ? 0 : Number(q.get('n'));
     if (n >= 1) {
       if (mode === 'aprender' && n <= lessons.length) li = n - 1;
       if (mode === 'retos' && n <= challenges.length) ri = n - 1;
     }
-    store.visit(mod.id, mode);
+    if (!exam) store.visit(mod.id, mode);
     enter();
     ready = true;
+    exam?.ready(() =>
+      untrack(() => {
+        const g = grade();
+        return C.checks.map(([t], k) => [t, g[k]]);
+      }),
+    );
     const mo = new MutationObserver(() => requestAnimationFrame(coach));
     mo.observe(document.body, { childList: true, subtree: true });
     // en pantallas estrechas el escenario queda encima de la consola: al enviar, se muestra para ver la animación
@@ -123,6 +140,7 @@
     return () => {
       mo.disconnect();
       document.removeEventListener('click', onSend);
+      if (exam) lab.cancel();
     };
   });
 
@@ -221,14 +239,16 @@
   }
 
   // ---------- retos ----------
-  function check() {
-    res = C.checks.map(([, f]) => {
+  const grade = () =>
+    C.checks.map(([, f]) => {
       try {
         return !!f();
       } catch {
         return false;
       }
     });
+  function check() {
+    res = grade();
     lab.note('checked');
     if (res.every(Boolean)) {
       const stars = Math.max(1, 3 - (hints[C.id] || 0));
@@ -239,6 +259,7 @@
   }
   function hint() {
     hints[C.id] = Math.min(C.hints.length, (hints[C.id] || 0) + 1);
+    exam?.onhint(hints[C.id]);
     persist();
   }
 
@@ -341,6 +362,17 @@
   const ntp = 'm-0 line-clamp-3';
 </script>
 
+{#snippet clues(cost: string)}
+  <h3 class={sh}>Pistas <span class={shn}>{hints[C.id] || 0}/{C.hints.length}</span></h3>
+  <p class="mut text-[14px]">{cost}</p>
+  <ol class="pl-[1.2em] mt-0 mb-2 text-[15px]">
+    {#each C.hints.slice(0, hints[C.id] || 0) as h}<li class="my-1">{h}</li>{/each}
+  </ol>
+  {#if (hints[C.id] || 0) < C.hints.length}
+    <button class="btn sm" onclick={hint} data-hint>Ver una pista</button>
+  {/if}
+{/snippet}
+
 {#snippet pager(what: string, i: number, n: number, tail: string, st = 0)}
   <div class="flex items-center gap-1 mb-3">
     <p class="flex-1 m-0 text-[14.5px] text-mute">{what} {i + 1} de {n}{tail}{#if st}<span class="ml-2 text-note-ink tracking-[0.02em]" aria-label="{st} estrellas">{'★'.repeat(st)}</span>{/if}</p>
@@ -356,11 +388,13 @@
 <div
   class="lab-app grid gap-2 px-2 pb-2"
   class:left={LAY.w.left}
-  class:nocar={!LAY.w.car}
+  class:nocar={!LAY.w.car && !exam}
+  class:exam={!!exam}
   class:labfirst={LAY.n.labFirst}
   class:select-none={dragging}
   style:--side={LAY.w.side ? `min(${LAY.w.side}px, 62vw)` : undefined}
 >
+  {#if !exam}
   <header class="lt [grid-area:top] flex items-center gap-4 -mx-2 px-4 border-b border-line bg-paper-glass max-[60rem]:flex-wrap max-[60rem]:gap-2 max-[60rem]:px-3 max-[60rem]:py-2">
     <a class="grid size-9 place-items-center rounded-full border-[1.5px] border-ink bg-sheet text-ink" href={`/m/${mod.id}/`} title="Volver a la ficha del módulo">
       <svg class="w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
@@ -379,8 +413,9 @@
       {/each}
     </nav>
     <LayoutMenu />
-    <HudXp compact />
+    <HudXp />
   </header>
+  {/if}
 
   <section class="stage [grid-area:stage] {card}">
     {#if lab.views.length > 1}
@@ -530,16 +565,17 @@
         {:else if mode === 'retos'}
           {@const st = doneMap?.challenges[C.id]?.stars ?? 0}
           <h2 class={ttl}>{C.title}</h2>
-          {@render pager('Reto', ri, challenges.length, `, nivel ${C.lvl.toLowerCase()}`, st)}
-          <div class="intro prose">{@html C.brief}</div>
-          <h3 class={sh}>Pistas <span class={shn}>{hints[C.id] || 0}/{C.hints.length}</span></h3>
-          <p class="mut text-[14px]">Cada pista que abras quita una estrella (mínimo una).</p>
-          <ol class="pl-[1.2em] mt-0 mb-2 text-[15px]">
-            {#each C.hints.slice(0, hints[C.id] || 0) as h}<li class="my-1">{h}</li>{/each}
-          </ol>
-          {#if (hints[C.id] || 0) < C.hints.length}
-            <button class="btn sm" onclick={hint}>Ver una pista</button>
+          {#if exam}
+            <p class="mut mb-3 text-[14.5px]">Nivel {C.lvl.toLowerCase()}</p>
+          {:else}
+            {@render pager('Reto', ri, challenges.length, `, nivel ${C.lvl.toLowerCase()}`, st)}
           {/if}
+          <div class="intro prose">{@html C.brief}</div>
+          {#if exam}
+            <p class="mt-4 rounded-[10px] bg-paper-2 px-3 py-2 text-[14.5px]" data-exam-note>Se corrige solo cuando termines el reto, tal como dejes la red. Si el laboratorio tiene su propio botón de comprobar respuestas, púlsalo. Puedes pasar a otro punto y volver: aquí se queda todo como estaba.</p>
+            {#if exam.hints != null}{@render clues(`Cada pista que abras quita ${String(HINT_PTS).replace('.', ',')} puntos.`)}{/if}
+          {:else}
+          {@render clues('Cada pista que abras quita una estrella (mínimo una).')}
           <h3 class={sh}>Comprobación</h3>
           {#if res}
             <ul class="grid gap-1 list-none p-0 mt-0 mb-3 text-[14.5px]">
@@ -556,6 +592,7 @@
                 <a class="btn pri sm" href={`/m/${mod.id}/test/`}>Hacer el test del módulo</a>
               {/if}
             </div>
+          {/if}
           {/if}
         {:else}
           <h2 class={ttl}>{P.title}</h2>
@@ -575,6 +612,7 @@
     </div>
   </aside>
 
+  {#if !exam}
   <footer class="[grid-area:car] flex items-center gap-3 min-w-0 max-[60rem]:flex-col max-[60rem]:items-stretch max-[60rem]:gap-1 max-[60rem]:pb-2" aria-label={mode === 'aprender' ? 'Lecciones' : mode === 'retos' ? 'Retos' : 'Escenarios'}>
     <span class="font-body text-[12px] text-mute [writing-mode:vertical-rl] rotate-180 max-[60rem]:[writing-mode:horizontal-tb] max-[60rem]:rotate-none max-[60rem]:pl-1 max-[60rem]:text-[14px]">{mode === 'aprender' ? 'Lecciones' : mode === 'retos' ? 'Retos' : 'Escenarios'}</span>
     <div class="flex flex-1 gap-2 overflow-x-auto px-0.5 pt-1 pb-2">
@@ -595,8 +633,9 @@
       {/each}
     </div>
   </footer>
+  {/if}
 
-  {#if ready && mode !== 'libre'}
+  {#if ready && mode !== 'libre' && !exam}
     {@const s = mode === 'aprender' && cur >= 0 ? L.steps[cur] : null}
     <div
       class="now hidden max-[60rem]:flex [grid-area:now] sticky bottom-0 z-30 items-center gap-2 -mx-2 -mb-2 px-3 pt-2 pb-[calc(8px+env(safe-area-inset-bottom))] bg-sheet border-t border-line shadow-sheet-lg"
@@ -685,6 +724,11 @@
     .lab-app.nocar { grid-template-rows: 58px minmax(0, 1fr); grid-template-areas: 'top top' 'stage side'; }
     .lab-app.left.nocar { grid-template-areas: 'top top' 'side stage'; }
     .lab-app.nocar > footer { display: none; }
+  }
+  /* dentro de un reto a medida: sin cabecera ni barra de abajo; el alto lo da quien lo aloja */
+  @media (width >= 60rem) {
+    .lab-app.exam { height: 100%; padding-top: 8px; grid-template-rows: minmax(0, 1fr); grid-template-areas: 'stage side'; }
+    .lab-app.exam.left { grid-template-areas: 'side stage'; }
   }
   /* pantallas estrechas: la guía primero y entera, el laboratorio debajo y el paso actual siempre a mano */
   @media (width < 60rem) {
