@@ -1,0 +1,19 @@
+import type { QuizQ } from '../types';
+
+export const QUIZ: QuizQ[] = [
+  { q: 'A Ana no le abre la página y a Luis, en la misma aula, sí. ¿Dónde NO hace falta mirar?', opts: ['En el cable de Ana', 'En el router del aula y en el servidor', 'En la puerta de enlace de Ana'], a: 1, why: 'Los usan los dos. Si fallaran, Luis tampoco entraría.' },
+  { q: 'En la captura sale un SYN y, al momento, un RST. ¿Qué pasa?', opts: ['Un cortafuegos lo tira en silencio', 'El equipo contesta, pero en ese puerto no hay ningún servicio', 'No hay ruta'], a: 1, why: 'Un RST es una respuesta: ha ido y ha vuelto.' },
+  { q: 'Cuatro SYN iguales, a 1, 2 y 4 segundos, y nada más. ¿Qué buscas?', opts: ['Un cortafuegos que tire ese puerto, o un equipo apagado', 'Un servicio parado', 'Un DNS mal puesto'], a: 0, why: 'Silencio. Un servicio parado habría contestado con un RST.' },
+  { q: 'El ping va, una página pequeña abre y otra conecta y se queda cargando. ¿Qué pruebas?', opts: ['<code>ping -M do -s 1472</code>', '<code>dig</code>', 'Reiniciar el servidor'], a: 0, why: 'Tiene toda la pinta de un agujero negro de MTU: lo pequeño pasa y lo grande no.' },
+  { q: '<code>ping -M do -s 1392</code> pasa y 1393 no. ¿Qué MSS ajustas?', opts: ['1392', '1380', '1420'], a: 1, why: 'La MTU es 1392 + 28 = 1420. El MSS es la MTU menos 40.' },
+  { q: 'En mtr, el salto 3 pierde el 40 % y los saltos 4, 5 y 6, el 0 %. ¿Qué haces?', opts: ['Cambiar el enlace del salto 3', 'Nada: ese router contesta a pocos ICMP'], a: 1, why: 'La pérdida de verdad sigue hasta el final.' },
+  { kind: 'many', q: '¿Qué filtros valen en Wireshark? (varias)', opts: ['tcp.port == 443', 'port 443', 'tcp.flags.reset == 1', 'host 10.34.30.10'], a: [0, 2], why: 'Los otros dos son de tcpdump, que se escribe distinto.' },
+  { q: 'traceroute desde Ana enseña R1, R2, R3 y el servidor. ¿Por dónde vuelve la respuesta?', opts: ['Por los mismos, al revés', 'No se sabe: solo enseña la ida'], a: 1, why: 'Para ver la vuelta, trázalo desde el otro lado.' },
+  { q: 'Ping sí, web no. En R2 hay un cortafuegos con estado que ve pasar el SYN y nunca el SYN, ACK. ¿Qué es?', opts: ['El servidor no contesta', 'La respuesta vuelve por otro camino', 'La MTU'], a: 1, why: 'Como no ha visto la respuesta, lo que viene después le parece colado, y lo tira.' },
+  { q: 'El saludo tarda 9 ms. El ACK de la petición, 9 ms. El primer dato, 3 segundos. ¿Quién tarda?', opts: ['La red', 'El DNS', 'La aplicación del servidor'], a: 2, why: 'La petición llegó en 9 ms. Los 3 segundos son del programa.' },
+  { q: 'Un compañero bloquea todo el ICMP «por seguridad». ¿Qué puede romper?', opts: ['Nada, solo el ping', 'El aviso de «no cabe», y con él las conexiones que pasan por un túnel'], a: 1, why: 'El ping se puede limitar. Los errores de ICMP hacen falta.' },
+  { q: 'En la captura de R3 la respuesta del DNS llega y no sale. En la de Ana no aparece. ¿Dónde miras?', opts: ['En la tabla de rutas de R3', 'En el servidor DNS', 'En el cable de Ana'], a: 0, why: 'Ha llegado hasta R3 y ahí se queda. Lo más probable es que no sepa volver al aula.' },
+  { q: 'Tres «Dup ACK» y después una «Fast Retransmission». ¿Qué cuenta?', opts: ['Que se perdió un trozo y se volvió a mandar', 'Que alguien duplica paquetes', 'Que el servidor está lleno'], a: 0, why: 'Quien recibe repite cuál le falta. Al tercer aviso, se lo mandan.' },
+  { kind: 'many', q: 'Vas a capturar en la red de la universidad. ¿Qué haces? (varias)', opts: ['Pedir permiso', 'Grabar solo el equipo y el puerto que buscas', 'Subir la captura a un foro para que te ayuden', 'Borrarla al terminar'], a: [0, 1, 3], why: 'Dentro van datos de otras personas.' },
+  { q: 'Arreglas una ruta y la página sigue sin abrir, pero ahora con otro error. ¿Qué significa?', opts: ['Que lo de la ruta no era', 'Que has avanzado: había dos averías'], a: 1, why: 'Un error distinto suele ser la siguiente capa. Sigue desde ahí.' },
+];
