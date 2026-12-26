@@ -72,6 +72,24 @@ import { LESSONS as v6L, CHALLENGES as v6Ch } from './ipv6/lab';
 import { CONCEPTS as vpC } from './vpn/concepts';
 import { QUIZ as vpQ } from './vpn/quiz';
 import { LESSONS as vpL, CHALLENGES as vpCh } from './vpn/lab';
+import { CONCEPTS as wfC } from './wifi-empresarial/concepts';
+import { QUIZ as wfQ } from './wifi-empresarial/quiz';
+import { LESSONS as wfL, CHALLENGES as wfCh } from './wifi-empresarial/lab';
+import { CONCEPTS as pvC } from './redes-proxmox/concepts';
+import { QUIZ as pvQ } from './redes-proxmox/quiz';
+import { LESSONS as pvL, CHALLENGES as pvCh } from './redes-proxmox/lab';
+import { CONCEPTS as dkC } from './redes-docker/concepts';
+import { QUIZ as dkQ } from './redes-docker/quiz';
+import { LESSONS as dkL, CHALLENGES as dkCh } from './redes-docker/lab';
+import { CONCEPTS as seC } from './seguridad-l2/concepts';
+import { QUIZ as seQ } from './seguridad-l2/quiz';
+import { LESSONS as seL, CHALLENGES as seCh } from './seguridad-l2/lab';
+import { CONCEPTS as dgC } from './diagnostico-avanzado/concepts';
+import { QUIZ as dgQ } from './diagnostico-avanzado/quiz';
+import { LESSONS as dgL, CHALLENGES as dgCh } from './diagnostico-avanzado/lab';
+import { CONCEPTS as cpC } from './proyecto-campus/concepts';
+import { QUIZ as cpQ } from './proyecto-campus/quiz';
+import { LESSONS as cpL, CHALLENGES as cpCh } from './proyecto-campus/lab';
 
 export interface ModuleContent {
   concepts: ConceptSet;
@@ -105,6 +123,12 @@ export const CONTENT: Record<string, ModuleContent> = {
   ospf: { concepts: osC, quiz: osQ, lessons: pick(osL), challenges: pick(osCh) },
   ipv6: { concepts: v6C, quiz: v6Q, lessons: pick(v6L), challenges: pick(v6Ch) },
   vpn: { concepts: vpC, quiz: vpQ, lessons: pick(vpL), challenges: pick(vpCh) },
+  'wifi-empresarial': { concepts: wfC, quiz: wfQ, lessons: pick(wfL), challenges: pick(wfCh) },
+  'redes-proxmox': { concepts: pvC, quiz: pvQ, lessons: pick(pvL), challenges: pick(pvCh) },
+  'redes-docker': { concepts: dkC, quiz: dkQ, lessons: pick(dkL), challenges: pick(dkCh) },
+  'seguridad-l2': { concepts: seC, quiz: seQ, lessons: pick(seL), challenges: pick(seCh) },
+  'diagnostico-avanzado': { concepts: dgC, quiz: dgQ, lessons: pick(dgL), challenges: pick(dgCh) },
+  'proyecto-campus': { concepts: cpC, quiz: cpQ, lessons: pick(cpL), challenges: pick(cpCh) },
   'vlan-8021q': { concepts: vlC, quiz: vlQ, lessons: pick(vlL), challenges: pick(vlCh) },
 };
 
