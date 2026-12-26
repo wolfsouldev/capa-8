@@ -2,6 +2,7 @@
 // ver sync.svelte.ts); se comparte entre las islas de una misma página (mismo módulo ES) y
 // entre pestañas con el evento `storage`.
 import { MODULES, byId, modulesOfLevel, type LevelId } from '../data/curriculum';
+import { RUNS_MAX, type RetoRun } from '../engine/reto';
 
 export const KEY = 'capa8:v1';
 export const LAB_PREFIX = 'capa8:lab:';
@@ -29,6 +30,8 @@ export interface Progress {
   placement?: { level: LevelId | 'fin'; score: number; at: string };
   exams: Partial<Record<LevelId, ExamResult>>;
   last?: { module: string; mode: string; at: string };
+  /** retos a medida («Ponte a prueba»), del más antiguo al más reciente */
+  runs?: RetoRun[];
 }
 
 const fresh = (): Progress => ({ v: 1, modules: {}, badges: {}, days: [], exams: {} });
@@ -127,6 +130,10 @@ class Store {
     const prev = this.p.exams[level];
     if (prev && prev.score >= score) return;
     this.p.exams[level] = { score, passed: score >= 0.75, at: new Date().toISOString(), name: name ?? prev?.name };
+    this.save();
+  }
+  addRun(r: RetoRun) {
+    this.p.runs = [...(this.p.runs ?? []), r].slice(-RUNS_MAX);
     this.save();
   }
   setExamName(level: LevelId, name: string) {
@@ -267,6 +274,8 @@ export const BADGES: Record<string, { name: string; desc: string }> = {
   'modulo-1': { name: 'Módulo completo', desc: 'Aprueba el test de un módulo.' },
   'racha-3': { name: 'Racha de 3', desc: 'Estudia 3 días seguidos.' },
   'racha-7': { name: 'Racha de 7', desc: 'Estudia 7 días seguidos.' },
+  'a-prueba': { name: 'A prueba', desc: 'Saca un 80 % en un reto a medida con laboratorio.' },
+  'diez-retos': { name: 'Diez asaltos', desc: 'Termina 10 retos a medida.' },
   ubicado: { name: 'Ubicado', desc: 'Haz la prueba de ubicación.' },
   'nivel-basico': { name: 'Nivel básico', desc: 'Aprueba el examen del nivel Básico.' },
   'nivel-intermedio': { name: 'Nivel intermedio', desc: 'Aprueba el examen del nivel Intermedio.' },
@@ -285,6 +294,8 @@ function computeBadges(p: Progress) {
   const s = streakOf(p);
   if (s >= 3) out.push('racha-3');
   if (s >= 7) out.push('racha-7');
+  if (p.runs?.some((r) => r.score >= 0.8 && r.labs[1] > 0)) out.push('a-prueba');
+  if ((p.runs?.filter((r) => r.end !== 'salida').length ?? 0) >= 10) out.push('diez-retos');
   if (p.placement) out.push('ubicado');
   for (const l of ['basico', 'intermedio', 'avanzado'] as LevelId[]) if (p.exams[l]?.passed) out.push('nivel-' + l);
   return out;
