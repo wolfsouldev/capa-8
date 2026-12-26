@@ -30,6 +30,8 @@ Capa 8 es un curso de redes de **30 módulos en tres niveles** (Básico, Interme
 - **Libre**: el laboratorio entero para probar lo que quieras.
 - **Test**: para completar el módulo y desbloquear los siguientes.
 
+Y en **Ponte a prueba** (`/reto/`) cada uno se monta su reto: elige los temas, cuántas preguntas y cuántos laboratorios, y lo hace a pantalla completa y contra el reloj, las veces que quiera. Puede activar las pistas: cada una quita un cuarto de punto.
+
 Además hay guías de comandos con una **terminal Linux simulada** (`ip`, `ping`, `arping`, `traceroute`, `dig`…), XP y rangos, un test de ubicación, exámenes de nivel con certificado imprimible y una credencial 3D para compartir tu progreso.
 
 ## Así se ve
@@ -78,8 +80,14 @@ Además hay guías de comandos con una **terminal Linux simulada** (`ip`, `ping`
 | 22 | OSPF | Avanzado |
 | 23 | IPv6 | Avanzado |
 | 24 | VPN: WireGuard e IPsec | Avanzado |
+| 25 | Wi-Fi empresarial | Avanzado |
+| 26 | Redes en Proxmox | Avanzado |
+| 27 | Redes en Docker | Avanzado |
+| 28 | Seguridad en capa 2 | Avanzado |
+| 29 | Diagnóstico avanzado | Avanzado |
+| 30 | Proyecto: la red de un campus | Avanzado |
 
-El resto del temario (IPv6, VPN…) está en marcha. [Mira el catálogo](https://capa-8.vercel.app/catalogo/) o propón algo en un [issue](https://github.com/wolfsouldev/capa-8/issues/new/choose).
+Los 30 módulos del temario están disponibles. [Mira el catálogo](https://capa-8.vercel.app/catalogo/) o propón algo en un [issue](https://github.com/wolfsouldev/capa-8/issues/new/choose).
 
 El progreso se guarda en tu navegador y, si entras con GitHub, también en tu cuenta (ver [Cuenta con GitHub](#cuenta-con-github)).
 
