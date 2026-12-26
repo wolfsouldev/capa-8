@@ -63,6 +63,6 @@
   data-starred={done}
 >
   <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill={done ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" /></svg>
-  <span class="max-[48rem]:sr-only">{done ? 'Gracias' : 'Estrella'}</span>
-  {#if stars != null}<span class="font-mono text-[13px] font-normal text-mute">{stars}</span>{/if}
+  <span class="max-[48rem]:sr-only min-[60rem]:max-[78rem]:sr-only">{done ? 'Gracias' : 'Estrella'}</span>
+  {#if stars != null}<span class="font-mono text-[13px] font-normal text-mute max-sm:hidden min-[60rem]:hidden">{stars}</span>{/if}
 </a>
