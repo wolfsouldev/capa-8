@@ -24,6 +24,12 @@ import AclLab from '../../../modules/acl/Lab.svelte';
 import OspfLab from '../../../modules/ospf/Lab.svelte';
 import Ipv6Lab from '../../../modules/ipv6/Lab.svelte';
 import VpnLab from '../../../modules/vpn/Lab.svelte';
+import WifiLab from '../../../modules/wifi-empresarial/Lab.svelte';
+import PveLab from '../../../modules/redes-proxmox/Lab.svelte';
+import DockerLab from '../../../modules/redes-docker/Lab.svelte';
+import SecLab from '../../../modules/seguridad-l2/Lab.svelte';
+import DiagLab from '../../../modules/diagnostico-avanzado/Lab.svelte';
+import CampusLab from '../../../modules/proyecto-campus/Lab.svelte';
 import Gate from '../../../components/Gate.svelte';
 import { MODULES, type ModuleMeta } from '../../../data/curriculum';
 
@@ -58,6 +64,12 @@ const names = { aprender: 'Aprender', retos: 'Retos', libre: 'Modo libre' };
   {m.id === 'ospf' && <OspfLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></OspfLab>}
   {m.id === 'ipv6' && <Ipv6Lab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></Ipv6Lab>}
   {m.id === 'vpn' && <VpnLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></VpnLab>}
+  {m.id === 'wifi-empresarial' && <WifiLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></WifiLab>}
+  {m.id === 'redes-proxmox' && <PveLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></PveLab>}
+  {m.id === 'redes-docker' && <DockerLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></DockerLab>}
+  {m.id === 'seguridad-l2' && <SecLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></SecLab>}
+  {m.id === 'diagnostico-avanzado' && <DiagLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></DiagLab>}
+  {m.id === 'proyecto-campus' && <CampusLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></CampusLab>}
   {m.id === 'ethernet-mac-switch' && <EthLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></EthLab>}
   {m.id === 'vlan-8021q' && <VlanLab client:only="svelte" {mod} {mode}><div class="lab-loading" slot="fallback">Cargando el laboratorio…</div></VlanLab>}
   <Gate client:load id={m.id} />
