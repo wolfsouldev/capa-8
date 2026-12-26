@@ -355,7 +355,7 @@ iface vmbr0 inet static
  <p>Si alguna vez quisieras que la IP del host fuera etiquetada en lugar de nativa, se usaría una interfaz como <code>vmbr0.8</code>, y en el switch la VLAN 8 tendría que pasar a Tagged.</p>`,
  k:['vmbr0 con VLAN aware = switch virtual 802.1Q.','Host: lo que llega sin etiqueta.','VM: campo VLAN Tag.'],
  net:'Es justo pve50: puerto 20 con la VLAN 8 nativa para el host y la 172 Tagged para las VM.',
- err:'Marcar el puerto del switch como Tagged en la 172 y no activar VLAN aware en vmbr0 (o al revés). Las VM con tag 172 no reciben nada.',
+ err:'Poner el tag 172 en la VM y olvidar marcar la 172 como Tagged en el puerto del switch (o al revés). La VM no recibe nada.',
  rel:['hybrid','native','trunk'],les:5},
 {id:'mgmt',sec:3,t:'VLAN de administración',s:'El switch también tiene una IP para que lo configures, y esa IP vive en una VLAN.',
  cap:'La interfaz de gestión del switch está en una VLAN. Solo llegas a ella desde esa VLAN o a través de un router.',
