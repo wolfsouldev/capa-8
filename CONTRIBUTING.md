@@ -78,6 +78,7 @@ Reglas que conviene recordar:
 - `src/engine/term/`: terminal Linux simulado. `net.ts` es la red (`SimNet`, `demoSpec`) y `shell.ts` las órdenes (`ip`, `sudo ip addr|route`, `ipcalc`, `ping`, `nslookup`, `dig`, `traceroute`, `ethtool`, `curl`, `nc`, `ss`…).
 - `src/components/Terminal.svelte`: el terminal interactivo (historial, Tab, Ctrl+C, sugerencias).
 - `src/data/commands.ts` y `src/pages/comandos/`: guías de comandos con salida comentada y terminal para probar.
+- `src/engine/reto.ts` y `src/components/reto/`: los retos a medida (sorteo, tiempo, puntos, corredor a pantalla completa y corrección). Los laboratorios son los mismos: `LabShell` recibe el modo reto por contexto (`exam.ts`).
 - `src/progress/store.svelte.ts`: XP, rangos, insignias, prerrequisitos, ubicación y exámenes.
 - `src/progress/merge.ts` y `sync.svelte.ts`: fusión de progresos y sincronización con la cuenta.
 - `src/pages/api/` y `src/server/`: login con GitHub, sesiones y progreso en Turso.
