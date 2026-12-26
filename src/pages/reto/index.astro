@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import Reto from '../../components/reto/Reto.svelte';
+import { MODULES } from '../../data/curriculum';
+import { CONTENT } from '../../modules/registry';
+import type { Lvl, ModInfo } from '../../engine/reto';
+
+const infos: ModInfo[] = MODULES.filter((m) => m.ready && CONTENT[m.id]).map((m) => ({
+  id: m.id,
+  n: m.n,
+  title: m.title,
+  level: m.level,
+  block: m.block,
+  quiz: CONTENT[m.id].quiz.length,
+  labs: CONTENT[m.id].challenges.map((c) => ({ id: c.id, title: c.title, lvl: c.lvl as Lvl })),
+}));
+---
+<Base title="Ponte a prueba" active="reto" desc="Elige los temas y crea tu propio reto de redes: preguntas y laboratorios al azar, con reloj y a pantalla completa.">
+  <div class="wrap">
+    <section class="sheet tape mt-6 p-[clamp(20px,4vw,48px)]">
+      <h1 class="text-[clamp(32px,4.4vw,48px)] my-2">Ponte a prueba</h1>
+      <p class="text-[18px] text-ink-2 max-w-[44em] mb-8">Elige los temas y sale un reto al azar, con preguntas y laboratorios de verdad, contra el reloj. Repite cuanto quieras: cada vez toca algo distinto.</p>
+      <Reto client:load infos={infos} />
+    </section>
+  </div>
+</Base>
