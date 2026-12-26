@@ -3,7 +3,6 @@
   import { store, xpOf, rankOf, streakOf, BADGES } from '../progress/store.svelte';
   import { sync } from '../progress/sync.svelte';
   import BadgeIcon from './BadgeIcon.svelte';
-  let { compact = false }: { compact?: boolean } = $props();
 
   onMount(() => {
     store.init();
@@ -27,13 +26,12 @@
   });
 </script>
 
-<a class="hud flex items-center gap-2 rounded-full border border-line bg-sheet py-1 pr-3 pl-1 text-ink no-underline hover:border-ink" href="/perfil/" title="Mi progreso: rango, XP y racha" data-hud>
+<a class="hud flex items-center gap-2 rounded-full border border-line bg-sheet py-1 pr-3 pl-1 text-ink no-underline hover:border-ink" href="/perfil/" title="Mi progreso: {rank.name}, {rank.sub.toLowerCase()}" data-hud>
   <span class="rk relative grid size-9 place-items-center rounded-full before:absolute before:inset-1 before:rounded-full before:bg-sheet before:content-['']" style={`--p:${Math.round(rank.pct * 100)}%`}>
     <b class="relative font-hand text-[22px] leading-none text-ink">{rank.name.replace('Capa ', '')}</b>
   </span>
   <span class="flex flex-col text-[14px] leading-[1.15]">
-    <small class={['font-mono text-[11px] text-mute', compact && 'hidden']}>{rank.name}, {rank.sub.toLowerCase()}</small>
-    <span><b class="font-display" data-xp>{store.loaded ? xp : '…'}</b> XP{#if streak > 1}<span class="ml-2 inline-flex items-center gap-0.5 text-[13px] text-note-ink" title="Días seguidos"><svg class="size-[13px] fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 0-5 0-8z"/></svg>{streak}</span>{/if}</span>
+    <span><b class="font-display" data-xp>{store.loaded ? xp : '…'}</b> XP{#if streak > 1}<span class="ml-2 inline-flex items-center max-sm:hidden min-[60rem]:hidden gap-0.5 text-[13px] text-note-ink" title="Días seguidos"><svg class="size-[13px] fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 0-5 0-8z"/></svg>{streak}</span>{/if}</span>
   </span>
 </a>
 
