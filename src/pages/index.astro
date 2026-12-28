@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Jerry from '../components/Jerry.astro';
 import HomeContinue from '../components/HomeContinue.svelte';
 import { MODULES, LEVELS, MODES, modulesOfLevel } from '../data/curriculum';
 import { CONCEPTS as VC } from '../modules/vlan/concepts';
@@ -22,7 +23,7 @@ const peek = 'wrap grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-8 items-
 const fig = 'sheet p-4 m-0 [&_svg]:w-full [&_svg]:h-auto [&_svg]:block';
 ---
 <Base>
-  <section class="wrap grid grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] gap-8 items-center pt-[clamp(32px,6vw,72px)] max-[960px]:grid-cols-[1fr]">
+  <section class="wrap grid grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] gap-8 items-center pt-[clamp(32px,6vw,72px)] max-[960px]:grid-cols-1">
     <div>
       <h1 class="text-[clamp(40px,6.2vw,76px)] leading-none mt-2 mb-4 tracking-[-0.02em]">Aprende redes de 0 a 100, tocando los cables</h1>
       <p class="text-[20px] text-ink-2 max-w-[34em]">Conceptos con dibujos, lecciones guiadas en un laboratorio animado, retos para pensar solo y tests que desbloquean el siguiente paso. Sin instalar nada y sin cuenta: tu progreso se guarda en este navegador.</p>
@@ -32,8 +33,11 @@ const fig = 'sheet p-4 m-0 [&_svg]:w-full [&_svg]:h-auto [&_svg]:block';
       </div>
       <p class="hand mt-4 text-[26px]">{MODULES.length} módulos, {ready.length} ya con laboratorio</p>
     </div>
-    <figure class="max-[960px]:max-w-[460px]" aria-hidden="true">
-      <svg viewBox="0 -40 520 480" class="w-full h-auto">
+    <figure class="w-full max-w-[470px] my-0 mx-auto">
+      <svg viewBox="0 -142 520 582" class="block w-full h-auto" role="img" aria-label="Jerry, el ratón de Capa 8, saluda sobre un diagrama donde un paquete baja por las capas, cruza el cable y sube hasta su destino.">
+        <g transform="translate(317 -130) scale(.84)"><Jerry /></g>
+        <text x="106" y="-65" transform="rotate(-6 106 -65)" fill="var(--acc-d)" font-family="Caveat" font-size="32">¡Hola, soy Jerry!</text>
+        <path d="M238 -62q24 10 65 0m-11-5 12 5-8 9" fill="none" stroke="var(--acc-d)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" />
         <defs>
           <path id="trip" d="M108 34 V 352 Q108 392 150 392 H 370 Q412 392 412 352 V 34" />
         </defs>
@@ -55,8 +59,8 @@ const fig = 'sheet p-4 m-0 [&_svg]:w-full [&_svg]:h-auto [&_svg]:block';
           <path d="M-12 -7 L0 2 L12 -7" fill="none" stroke="#fff" stroke-width="1.4" />
           <animateMotion dur="6s" repeatCount="indefinite" rotate="0" keyPoints="0;0.32;0.68;1" keyTimes="0;0.35;0.65;1" calcMode="linear"><mpath href="#trip" /></animateMotion>
         </g>
-        <path d="M150 6 C 200 -26, 320 -26, 370 6" fill="none" stroke="#d6336c" stroke-width="2" stroke-dasharray="5 5" />
-        <text x="260" y="-22" text-anchor="middle" font-family="Caveat" font-size="22" fill="#d6336c">baja… cruza… sube</text>
+        <path d="M105 6 C 155 -26, 275 -26, 325 6" fill="none" stroke="var(--l8)" stroke-width="2" stroke-dasharray="5 5" />
+        <text x="215" y="-22" text-anchor="middle" font-family="Caveat" font-size="22" fill="var(--l8)">baja… cruza… sube</text>
       </svg>
     </figure>
   </section>
